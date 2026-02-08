@@ -19,43 +19,24 @@ export default function MemberPage() {
     const router = useRouter();
 
     const [versionInfo, setVersionInfo] = useState<VersionInfo | null>(null);
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
 
     useEffect(() => {
-        // Check if user is logged in
-        const session = localStorage.getItem('vradar_session');
-        if (!session) {
-            router.push(`/${locale}/login`);
-            return;
-        }
-
-        try {
-            const parsed = JSON.parse(session);
-            if (!parsed.loggedIn) {
-                router.push(`/${locale}/login`);
-                return;
-            }
-            setIsAuthenticated(true);
-        } catch {
-            router.push(`/${locale}/login`);
-            return;
-        }
-
+        // Middleware already protects this route, so we can assume user is authenticated
         // Fetch version info
         fetch('/api/version')
             .then(res => res.json())
             .then(data => setVersionInfo(data))
             .catch(console.error);
-    }, [locale, router]);
+    }, []);
 
-    const handleLogout = () => {
-        localStorage.removeItem('vradar_session');
+    const handleLogout = async () => {
+        try {
+            await fetch('/api/auth/logout', { method: 'POST' });
+        } catch (error) {
+            console.error('Logout error:', error);
+        }
         router.push(`/${locale}`);
     };
-
-    if (!isAuthenticated) {
-        return null;
-    }
 
     return (
         <div className={styles.memberContainer}>

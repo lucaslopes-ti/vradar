@@ -1,10 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-// Demo user for testing - in production, this would come from database
-const DEMO_USERS = [
-    { email: 'demo@vradar.com.br', senha: 'demo123', paid: true },
-    { email: 'test@vradar.com.br', senha: 'test123', paid: true },
-];
+import { sql } from '@/lib/db';
+import { comparePassword, signToken, AUTH_COOKIE_NAME, AUTH_COOKIE_OPTIONS } from '@/lib/auth';
 
 export async function POST(request: NextRequest) {
     try {
@@ -19,10 +15,14 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Find user (in production, query database)
-        const user = DEMO_USERS.find(
-            u => u.email.toLowerCase() === email.toLowerCase() && u.senha === senha
-        );
+        // Find user in database
+        const result = await sql`
+            SELECT id, email, password_hash, paid 
+            FROM users 
+            WHERE LOWER(email) = LOWER(${email})
+        `;
+
+        const user = result[0];
 
         if (!user) {
             return NextResponse.json(
@@ -31,6 +31,16 @@ export async function POST(request: NextRequest) {
             );
         }
 
+        // Verify password
+        const isValidPassword = await comparePassword(senha, user.password_hash);
+        if (!isValidPassword) {
+            return NextResponse.json(
+                { status: 'negado', mensagem: 'Email ou senha incorretos' },
+                { status: 401 }
+            );
+        }
+
+        // Check if user has paid
         if (!user.paid) {
             return NextResponse.json(
                 { status: 'negado', mensagem: 'Pagamento não confirmado' },
@@ -38,8 +48,14 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Success - user authenticated and has paid
-        return NextResponse.json({ status: 'aprovado' });
+        // Generate JWT token
+        const token = signToken({ userId: user.id, email: user.email });
+
+        // Create response with cookie
+        const response = NextResponse.json({ status: 'aprovado' });
+        response.cookies.set(AUTH_COOKIE_NAME, token, AUTH_COOKIE_OPTIONS);
+
+        return response;
 
     } catch (error) {
         console.error('Login error:', error);

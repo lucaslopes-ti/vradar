@@ -32,8 +32,7 @@ export default function LoginPage() {
             const data = await response.json();
 
             if (data.status === 'aprovado') {
-                // Store session and redirect to member area
-                localStorage.setItem('vradar_session', JSON.stringify({ email, loggedIn: true }));
+                // Cookie is set by the API, so just redirect to member area
                 router.push(`/${locale}/member`);
             } else {
                 setError(data.mensagem || t('errors.invalidCredentials'));
