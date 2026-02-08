@@ -45,6 +45,8 @@ export default function Hero() {
                         <span className={styles.subtitle}>{t('subtitle')}</span>
                     </h1>
 
+                    <p className={styles.description}>{t('description')}</p>
+
                     <div className={styles.ctas}>
                         <button onClick={scrollToPricing} className={styles.ctaPrimary}>
                             <span className={styles.ctaGlow} />
