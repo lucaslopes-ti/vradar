@@ -45,10 +45,6 @@ export default function Hero() {
                         <span className={styles.subtitle}>{t('subtitle')}</span>
                     </h1>
 
-                    <p className={styles.description}>{t('description')}</p>
-
-                    <p className={styles.highlight}>{t('highlight')}</p>
-
                     <div className={styles.ctas}>
                         <button onClick={scrollToPricing} className={styles.ctaPrimary}>
                             <span className={styles.ctaGlow} />
@@ -63,23 +59,6 @@ export default function Hero() {
                                 <polygon points="5 3 19 12 5 21 5 3" />
                             </svg>
                         </button>
-                    </div>
-
-                    <div className={styles.stats}>
-                        <div className={styles.stat}>
-                            <div className={styles.statValue}>5K+</div>
-                            <div className={styles.statLabel}>{t('stats.users')}</div>
-                        </div>
-                        <div className={styles.statDivider} />
-                        <div className={styles.stat}>
-                            <div className={styles.statValue}>50+</div>
-                            <div className={styles.statLabel}>{t('stats.countries')}</div>
-                        </div>
-                        <div className={styles.statDivider} />
-                        <div className={styles.stat}>
-                            <div className={styles.statValue}>4.9</div>
-                            <div className={styles.statLabel}>{t('stats.rating')}</div>
-                        </div>
                     </div>
                 </div>
 
