@@ -35,12 +35,18 @@ export default async function LocaleLayout({
                 </NextIntlClientProvider>
 
                 {/* VLibras - Tradutor de Libras */}
-                <div vw="true" className="enabled">
-                    <div vw-access-button="true" className="active" />
-                    <div vw-plugin-wrapper="true">
-                        <div className="vw-plugin-top-wrapper" />
-                    </div>
-                </div>
+                <div
+                    dangerouslySetInnerHTML={{
+                        __html: `
+                            <div vw class="enabled">
+                                <div vw-access-button class="active"></div>
+                                <div vw-plugin-wrapper>
+                                    <div class="vw-plugin-top-wrapper"></div>
+                                </div>
+                            </div>
+                        `
+                    }}
+                />
                 <Script
                     src="https://vlibras.gov.br/app/vlibras-plugin.js"
                     strategy="lazyOnload"
