@@ -1,0 +1,182 @@
+{
+    "nav": {
+        "home": "Home",
+        "features": "Features",
+        "pricing": "Pricing",
+        "faq": "FAQ",
+        "login": "Login",
+        "download": "Download"
+    },
+    "hero": {
+        "badge": "🎮 FPS Game Accessibility",
+        "title": "VRadar",
+        "subtitle": "Play FPS Like Never Before",
+        "description": "Visual accessibility tool specially designed for deaf gamers. See in-game sounds represented visually and have the same competitive advantage.",
+        "cta": "Buy Now",
+        "cta_secondary": "Watch Demo",
+        "stats": {
+            "users": "Active Users",
+            "countries": "Countries",
+            "rating": "Rating"
+        }
+    },
+    "features": {
+        "title": "Why Choose VRadar?",
+        "subtitle": "Developed with advanced technology to provide the best gaming experience",
+        "items": {
+            "radar": {
+                "title": "Smart Visual Radar",
+                "description": "Radar system that converts game sounds into precise visual indicators. Know exactly where footsteps and shots come from."
+            },
+            "realtime": {
+                "title": "Real-Time",
+                "description": "Instant processing with no delay. Our technology ensures you receive information at the same time as hearing players."
+            },
+            "games": {
+                "title": "Multiple Games",
+                "description": "Compatible with major FPS titles. CS2, Valorant, Fortnite, Warzone and more."
+            },
+            "customization": {
+                "title": "Full Customization",
+                "description": "Configure colors, position, size, and radar sensitivity. Perfectly adapt to your playstyle."
+            },
+            "lightweight": {
+                "title": "Lightweight & Optimized",
+                "description": "Developed for minimal performance impact. Play without FPS drops."
+            },
+            "support": {
+                "title": "Dedicated Support",
+                "description": "Our team is ready to help. Support in Portuguese and English."
+            }
+        }
+    },
+    "howItWorks": {
+        "title": "How It Works",
+        "subtitle": "Simple setup in 3 steps",
+        "steps": {
+            "step1": {
+                "title": "1. Download & Install",
+                "description": "After purchase, access your member area and download the VRadar installer."
+            },
+            "step2": {
+                "title": "2. Configure",
+                "description": "Customize the radar according to your preferences and playstyle."
+            },
+            "step3": {
+                "title": "3. Play",
+                "description": "Start your favorite game and gain competitive advantage with visual information."
+            }
+        }
+    },
+    "pricing": {
+        "title": "Plans & Pricing",
+        "subtitle": "Choose the ideal plan for you",
+        "popular": "Most Popular",
+        "lifetime": {
+            "title": "Lifetime License",
+            "description": "Permanent access to VRadar",
+            "features": [
+                "Free updates forever",
+                "Priority support",
+                "All supported games",
+                "Full customization"
+            ],
+            "cta": "Buy Now"
+        },
+        "guarantee": "7-day money-back guarantee"
+    },
+    "testimonials": {
+        "title": "What Our Users Say",
+        "subtitle": "Thousands of deaf gamers have already transformed their gaming experience"
+    },
+    "faq": {
+        "title": "Frequently Asked Questions",
+        "subtitle": "Get your questions about VRadar answered",
+        "items": {
+            "q1": {
+                "question": "Is VRadar detected by anti-cheats?",
+                "answer": "VRadar is an accessibility tool that doesn't modify game files. It only captures and processes system audio. However, we recommend checking each game's policies."
+            },
+            "q2": {
+                "question": "Which games are supported?",
+                "answer": "We currently support CS2, Valorant, Fortnite, Call of Duty: Warzone, Apex Legends, PUBG, and many other popular FPS games."
+            },
+            "q3": {
+                "question": "Do I need special hardware?",
+                "answer": "No! VRadar works on any PC with Windows 10 or later. No additional hardware required."
+            },
+            "q4": {
+                "question": "How do I receive updates?",
+                "answer": "VRadar automatically checks for updates on startup. You'll always have access to the latest version."
+            },
+            "q5": {
+                "question": "Can I use it on more than one computer?",
+                "answer": "Yes! Your license allows use on up to 2 computers simultaneously."
+            }
+        }
+    },
+    "cta": {
+        "title": "Ready to revolutionize your gameplay?",
+        "description": "Join thousands of deaf gamers already playing at the same level as hearing players.",
+        "button": "Get Started"
+    },
+    "footer": {
+        "description": "Visual accessibility tool for deaf gamers. Transforming the FPS gaming experience.",
+        "links": {
+            "product": "Product",
+            "features": "Features",
+            "pricing": "Pricing",
+            "download": "Download",
+            "support": "Support",
+            "help": "Help Center",
+            "contact": "Contact",
+            "faq": "FAQ",
+            "legal": "Legal",
+            "terms": "Terms of Service",
+            "privacy": "Privacy",
+            "refund": "Refund Policy"
+        },
+        "copyright": "© 2026 VRadar. All rights reserved."
+    },
+    "login": {
+        "title": "Sign in to your account",
+        "subtitle": "Access your member area to download VRadar",
+        "email": "Email",
+        "emailPlaceholder": "your@email.com",
+        "password": "Password",
+        "passwordPlaceholder": "Your password",
+        "submit": "Sign In",
+        "loading": "Signing in...",
+        "forgotPassword": "Forgot your password?",
+        "noAccount": "Don't have an account yet?",
+        "buyNow": "Buy VRadar",
+        "errors": {
+            "invalidCredentials": "Invalid email or password",
+            "generic": "Error signing in. Please try again."
+        }
+    },
+    "forgotPassword": {
+        "title": "Reset Password",
+        "subtitle": "We'll send you a link to reset your password",
+        "email": "Email",
+        "emailPlaceholder": "your@email.com",
+        "submit": "Send Link",
+        "loading": "Sending...",
+        "success": "Email sent! Check your inbox.",
+        "backToLogin": "Back to login",
+        "errors": {
+            "notFound": "Email not found",
+            "generic": "Error sending email. Please try again."
+        }
+    },
+    "member": {
+        "title": "Member Area",
+        "welcome": "Welcome back!",
+        "downloadTitle": "Download VRadar",
+        "downloadDescription": "Click the button below to download the latest version of VRadar.",
+        "downloadButton": "Download VRadar",
+        "version": "Version",
+        "logout": "Logout",
+        "support": "Need help? Contact our support team."
+    }
+}

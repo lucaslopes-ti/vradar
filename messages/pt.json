@@ -1,0 +1,182 @@
+{
+  "nav": {
+    "home": "Início",
+    "features": "Recursos",
+    "pricing": "Preços",
+    "faq": "FAQ",
+    "login": "Entrar",
+    "download": "Baixar"
+  },
+  "hero": {
+    "badge": "🎮 Acessibilidade em Games FPS",
+    "title": "VRadar",
+    "subtitle": "Jogue FPS como nunca antes",
+    "description": "Ferramenta de acessibilidade visual desenvolvida especialmente para jogadores surdos. Veja os sons do jogo representados visualmente e tenha a mesma vantagem competitiva.",
+    "cta": "Comprar Agora",
+    "cta_secondary": "Ver Demo",
+    "stats": {
+      "users": "Usuários Ativos",
+      "countries": "Países",
+      "rating": "Avaliação"
+    }
+  },
+  "features": {
+    "title": "Por que escolher o VRadar?",
+    "subtitle": "Desenvolvido com tecnologia avançada para proporcionar a melhor experiência de jogo",
+    "items": {
+      "radar": {
+        "title": "Radar Visual Inteligente",
+        "description": "Sistema de radar que converte sons do jogo em indicadores visuais precisos. Saiba exatamente de onde vêm os passos e tiros."
+      },
+      "realtime": {
+        "title": "Tempo Real",
+        "description": "Processamento instantâneo sem delay. Nossa tecnologia garante que você receba as informações no mesmo momento que jogadores ouvintes."
+      },
+      "games": {
+        "title": "Múltiplos Jogos",
+        "description": "Compatível com os principais títulos FPS do mercado. CS2, Valorant, Fortnite, Warzone e muito mais."
+      },
+      "customization": {
+        "title": "Personalização Total",
+        "description": "Configure cores, posição, tamanho e sensibilidade do radar. Adapte perfeitamente ao seu estilo de jogo."
+      },
+      "lightweight": {
+        "title": "Leve e Otimizado",
+        "description": "Desenvolvido para ter impacto mínimo no desempenho. Jogue sem perda de FPS."
+      },
+      "support": {
+        "title": "Suporte Dedicado",
+        "description": "Nossa equipe está pronta para ajudar. Atendimento em português e inglês."
+      }
+    }
+  },
+  "howItWorks": {
+    "title": "Como Funciona",
+    "subtitle": "Configuração simples em 3 passos",
+    "steps": {
+      "step1": {
+        "title": "1. Baixe e Instale",
+        "description": "Após a compra, acesse sua área de membro e baixe o instalador do VRadar."
+      },
+      "step2": {
+        "title": "2. Configure",
+        "description": "Personalize o radar de acordo com suas preferências e estilo de jogo."
+      },
+      "step3": {
+        "title": "3. Jogue",
+        "description": "Inicie seu jogo favorito e tenha vantagem competitiva com informações visuais."
+      }
+    }
+  },
+  "pricing": {
+    "title": "Planos e Preços",
+    "subtitle": "Escolha o plano ideal para você",
+    "popular": "Mais Popular",
+    "lifetime": {
+      "title": "Licença Vitalícia",
+      "description": "Acesso permanente ao VRadar",
+      "features": [
+        "Atualizações gratuitas para sempre",
+        "Suporte prioritário",
+        "Todos os jogos suportados",
+        "Personalização completa"
+      ],
+      "cta": "Comprar Agora"
+    },
+    "guarantee": "Garantia de 7 dias ou seu dinheiro de volta"
+  },
+  "testimonials": {
+    "title": "O que nossos usuários dizem",
+    "subtitle": "Milhares de jogadores surdos já transformaram sua experiência de jogo"
+  },
+  "faq": {
+    "title": "Perguntas Frequentes",
+    "subtitle": "Tire suas dúvidas sobre o VRadar",
+    "items": {
+      "q1": {
+        "question": "O VRadar é detectado pelos anti-cheats?",
+        "answer": "O VRadar é uma ferramenta de acessibilidade que não modifica arquivos do jogo. Ele apenas captura e processa áudio do sistema. No entanto, recomendamos verificar as políticas de cada jogo."
+      },
+      "q2": {
+        "question": "Quais jogos são suportados?",
+        "answer": "Atualmente suportamos CS2, Valorant, Fortnite, Call of Duty: Warzone, Apex Legends, PUBG, e muitos outros jogos FPS populares."
+      },
+      "q3": {
+        "question": "Preciso de hardware especial?",
+        "answer": "Não! O VRadar funciona em qualquer PC com Windows 10 ou superior. Não requer hardware adicional."
+      },
+      "q4": {
+        "question": "Como recebo as atualizações?",
+        "answer": "O VRadar verifica automaticamente por atualizações ao iniciar. Você sempre terá acesso à versão mais recente."
+      },
+      "q5": {
+        "question": "Posso usar em mais de um computador?",
+        "answer": "Sim! Sua licença permite uso em até 2 computadores simultaneamente."
+      }
+    }
+  },
+  "cta": {
+    "title": "Pronto para revolucionar sua gameplay?",
+    "description": "Junte-se a milhares de jogadores surdos que já estão jogando no mesmo nível que jogadores ouvintes.",
+    "button": "Começar Agora"
+  },
+  "footer": {
+    "description": "Ferramenta de acessibilidade visual para jogadores surdos. Transformando a experiência de games FPS.",
+    "links": {
+      "product": "Produto",
+      "features": "Recursos",
+      "pricing": "Preços",
+      "download": "Download",
+      "support": "Suporte",
+      "help": "Central de Ajuda",
+      "contact": "Contato",
+      "faq": "FAQ",
+      "legal": "Legal",
+      "terms": "Termos de Uso",
+      "privacy": "Privacidade",
+      "refund": "Política de Reembolso"
+    },
+    "copyright": "© 2026 VRadar. Todos os direitos reservados."
+  },
+  "login": {
+    "title": "Entrar na sua conta",
+    "subtitle": "Acesse sua área de membro para baixar o VRadar",
+    "email": "E-mail",
+    "emailPlaceholder": "seu@email.com",
+    "password": "Senha",
+    "passwordPlaceholder": "Sua senha",
+    "submit": "Entrar",
+    "loading": "Entrando...",
+    "forgotPassword": "Esqueceu sua senha?",
+    "noAccount": "Ainda não tem uma conta?",
+    "buyNow": "Comprar VRadar",
+    "errors": {
+      "invalidCredentials": "E-mail ou senha incorretos",
+      "generic": "Erro ao fazer login. Tente novamente."
+    }
+  },
+  "forgotPassword": {
+    "title": "Recuperar Senha",
+    "subtitle": "Enviaremos um link para redefinir sua senha",
+    "email": "E-mail",
+    "emailPlaceholder": "seu@email.com",
+    "submit": "Enviar Link",
+    "loading": "Enviando...",
+    "success": "E-mail enviado! Verifique sua caixa de entrada.",
+    "backToLogin": "Voltar para o login",
+    "errors": {
+      "notFound": "E-mail não encontrado",
+      "generic": "Erro ao enviar e-mail. Tente novamente."
+    }
+  },
+  "member": {
+    "title": "Área do Membro",
+    "welcome": "Bem-vindo de volta!",
+    "downloadTitle": "Baixar VRadar",
+    "downloadDescription": "Clique no botão abaixo para baixar a versão mais recente do VRadar.",
+    "downloadButton": "Baixar VRadar",
+    "version": "Versão",
+    "logout": "Sair",
+    "support": "Precisa de ajuda? Entre em contato com nosso suporte."
+  }
+}

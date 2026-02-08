@@ -1,0 +1,65 @@
+'use client';
+
+import { useTranslations, useLocale } from 'next-intl';
+import styles from './Pricing.module.css';
+
+export default function Pricing() {
+    const t = useTranslations('pricing');
+    const locale = useLocale();
+
+    // Price placeholder - will be replaced with actual payment integration
+    const price = locale === 'pt' ? '97' : '19';
+    const currency = locale === 'pt' ? 'R$' : '$';
+
+    const features = t.raw('lifetime.features') as string[];
+
+    return (
+        <section id="pricing" className={styles.pricing}>
+            <div className={styles.inner}>
+                <div className={styles.header}>
+                    <h2 className={styles.title}>{t('title')}</h2>
+                    <p className={styles.subtitle}>{t('subtitle')}</p>
+                </div>
+
+                <div className={styles.card}>
+                    <div className={styles.popularBadge}>{t('popular')}</div>
+
+                    <h3 className={styles.planTitle}>{t('lifetime.title')}</h3>
+                    <p className={styles.planDescription}>{t('lifetime.description')}</p>
+
+                    <div className={styles.priceWrapper}>
+                        <div className={styles.price}>
+                            <span className={styles.currency}>{currency}</span>
+                            {price}
+                        </div>
+                        <p className={styles.priceNote}>
+                            {locale === 'pt' ? 'Pagamento único' : 'One-time payment'}
+                        </p>
+                    </div>
+
+                    <ul className={styles.features}>
+                        {features.map((feature, index) => (
+                            <li key={index} className={styles.feature}>
+                                <svg className={styles.checkIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                                    <path d="M20 6L9 17l-5-5" />
+                                </svg>
+                                {feature}
+                            </li>
+                        ))}
+                    </ul>
+
+                    <button className={styles.ctaButton}>
+                        {t('lifetime.cta')}
+                    </button>
+                </div>
+
+                <div className={styles.guarantee}>
+                    <svg className={styles.shieldIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                    {t('guarantee')}
+                </div>
+            </div>
+        </section>
+    );
+}

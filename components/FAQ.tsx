@@ -1,0 +1,51 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import styles from './FAQ.module.css';
+
+const faqKeys = ['q1', 'q2', 'q3', 'q4', 'q5'] as const;
+
+export default function FAQ() {
+    const t = useTranslations('faq');
+    const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+    return (
+        <section id="faq" className={styles.faq}>
+            <div className={styles.inner}>
+                <div className={styles.header}>
+                    <h2 className={styles.title}>{t('title')}</h2>
+                    <p className={styles.subtitle}>{t('subtitle')}</p>
+                </div>
+
+                <div className={styles.items}>
+                    {faqKeys.map((key, index) => (
+                        <div
+                            key={key}
+                            className={`${styles.item} ${openIndex === index ? styles.itemOpen : ''}`}
+                        >
+                            <button
+                                className={styles.question}
+                                onClick={() => setOpenIndex(openIndex === index ? null : index)}
+                            >
+                                {t(`items.${key}.question`)}
+                                <svg
+                                    className={`${styles.icon} ${openIndex === index ? styles.iconOpen : ''}`}
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                >
+                                    <path d="M6 9l6 6 6-6" />
+                                </svg>
+                            </button>
+                            <div className={`${styles.answer} ${openIndex === index ? styles.answerOpen : ''}`}>
+                                <p className={styles.answerContent}>{t(`items.${key}.answer`)}</p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </section>
+    );
+}
