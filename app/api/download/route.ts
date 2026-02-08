@@ -6,24 +6,28 @@ import { sql } from '@/lib/db';
 const DOWNLOAD_FILE_URL = process.env.VRADAR_DOWNLOAD_URL || '/download/VRadar_Setup.zip';
 
 export async function GET(request: NextRequest) {
+    // Helper to get the login URL
+    const getLoginUrl = () => {
+        const url = new URL(request.url);
+        return `${url.origin}/pt/login`;
+    };
+
     try {
         // Check for auth token
         const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
 
         if (!token) {
-            return NextResponse.json(
-                { error: 'Não autorizado. Faça login primeiro.' },
-                { status: 401 }
-            );
+            // Redirect to login page instead of showing JSON
+            return NextResponse.redirect(getLoginUrl());
         }
 
         // Verify token
         const payload = verifyToken(token);
         if (!payload) {
-            return NextResponse.json(
-                { error: 'Sessão expirada. Faça login novamente.' },
-                { status: 401 }
-            );
+            // Token expired - redirect to login
+            const response = NextResponse.redirect(getLoginUrl());
+            response.cookies.set(AUTH_COOKIE_NAME, '', { maxAge: 0, path: '/' });
+            return response;
         }
 
         // Check if user has paid
@@ -33,10 +37,9 @@ export async function GET(request: NextRequest) {
 
         const user = result[0];
         if (!user || !user.paid) {
-            return NextResponse.json(
-                { error: 'Pagamento não confirmado.' },
-                { status: 403 }
-            );
+            // User hasn't paid - redirect to pricing page
+            const url = new URL(request.url);
+            return NextResponse.redirect(`${url.origin}/pt#pricing`);
         }
 
         // Redirect to the download file
@@ -44,9 +47,7 @@ export async function GET(request: NextRequest) {
 
     } catch (error) {
         console.error('Download error:', error);
-        return NextResponse.json(
-            { error: 'Erro ao processar download.' },
-            { status: 500 }
-        );
+        // On error, redirect to login
+        return NextResponse.redirect(getLoginUrl());
     }
 }
