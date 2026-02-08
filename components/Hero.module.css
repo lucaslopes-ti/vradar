@@ -81,9 +81,18 @@
     font-size: 1.25rem;
     color: var(--color-text-secondary);
     max-width: 700px;
-    margin-bottom: var(--space-2xl);
+    margin-bottom: var(--space-lg);
     line-height: 1.7;
     animation: fadeIn 0.6s ease 0.3s forwards;
+    opacity: 0;
+}
+
+.highlight {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    margin-bottom: var(--space-2xl);
+    animation: fadeIn 0.6s ease 0.35s forwards;
     opacity: 0;
 }
 

@@ -29,6 +29,8 @@ export default function Hero() {
 
                 <p className={styles.description}>{t('description')}</p>
 
+                <p className={styles.highlight}>{t('highlight')}</p>
+
                 <div className={styles.ctas}>
                     <button onClick={scrollToPricing} className={styles.ctaPrimary}>
                         {t('cta')}
