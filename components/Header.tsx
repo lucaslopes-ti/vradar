@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations, useLocale } from 'next-intl';
-import { useRouter, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
@@ -10,9 +10,9 @@ import styles from './Header.module.css';
 export default function Header() {
     const t = useTranslations('nav');
     const locale = useLocale();
-    const router = useRouter();
     const pathname = usePathname();
     const [scrolled, setScrolled] = useState(false);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -20,6 +20,17 @@ export default function Header() {
         };
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
+
+    // Close mobile menu on resize to desktop
+    useEffect(() => {
+        const handleResize = () => {
+            if (window.innerWidth > 900) {
+                setMobileMenuOpen(false);
+            }
+        };
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
     }, []);
 
     const switchLocale = () => {
@@ -30,14 +41,19 @@ export default function Header() {
             currentPath = pathname.substring(locale.length + 1) || '/';
         }
         // Navigate to the new locale
-        window.location.href = `/${newLocale}${currentPath === '/' ? '' : currentPath}`;
+        globalThis.location.href = `/${newLocale}${currentPath === '/' ? '' : currentPath}`;
     };
 
     const scrollToSection = (id: string) => {
+        setMobileMenuOpen(false);
         const element = document.getElementById(id);
         if (element) {
             element.scrollIntoView({ behavior: 'smooth' });
         }
+    };
+
+    const toggleMobileMenu = () => {
+        setMobileMenuOpen(!mobileMenuOpen);
     };
 
     return (
@@ -74,7 +90,7 @@ export default function Header() {
                     </ul>
 
                     <div className={styles.navActions}>
-                        <button onClick={switchLocale} className={styles.langButton}>
+                        <button onClick={switchLocale} className={styles.langButton} aria-label={locale === 'pt' ? 'Switch to English' : 'Mudar para Português'}>
                             {locale === 'pt' ? '🇧🇷 PT' : '🇺🇸 EN'}
                         </button>
                         <Link href={`/${locale}/login`} className={styles.loginButton}>
@@ -82,13 +98,55 @@ export default function Header() {
                         </Link>
                     </div>
 
-                    <button className={styles.mobileMenuButton}>
-                        <svg className={styles.mobileMenuIcon} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                        </svg>
+                    <button
+                        className={`${styles.mobileMenuButton} ${mobileMenuOpen ? styles.mobileMenuButtonOpen : ''}`}
+                        onClick={toggleMobileMenu}
+                        aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+                        aria-expanded={mobileMenuOpen}
+                    >
+                        {mobileMenuOpen ? (
+                            <svg className={styles.mobileMenuIcon} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        ) : (
+                            <svg className={styles.mobileMenuIcon} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                        )}
                     </button>
                 </nav>
             </div>
+
+            {/* Mobile Menu Overlay */}
+            {mobileMenuOpen && (
+                <div className={styles.mobileMenu}>
+                    <ul className={styles.mobileNavLinks}>
+                        <li>
+                            <button onClick={() => scrollToSection('features')} className={styles.mobileNavLink}>
+                                {t('features')}
+                            </button>
+                        </li>
+                        <li>
+                            <button onClick={() => scrollToSection('pricing')} className={styles.mobileNavLink}>
+                                {t('pricing')}
+                            </button>
+                        </li>
+                        <li>
+                            <button onClick={() => scrollToSection('faq')} className={styles.mobileNavLink}>
+                                {t('faq')}
+                            </button>
+                        </li>
+                    </ul>
+                    <div className={styles.mobileActions}>
+                        <button onClick={switchLocale} className={styles.langButton} aria-label={locale === 'pt' ? 'Switch to English' : 'Mudar para Português'}>
+                            {locale === 'pt' ? '🇧🇷 PT' : '🇺🇸 EN'}
+                        </button>
+                        <Link href={`/${locale}/login`} className={styles.mobileLoginButton} onClick={() => setMobileMenuOpen(false)}>
+                            {t('login')}
+                        </Link>
+                    </div>
+                </div>
+            )}
         </header>
     );
 }

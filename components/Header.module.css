@@ -126,11 +126,98 @@
     border: none;
     color: var(--color-text);
     cursor: pointer;
+    transition: color var(--transition-fast);
+}
+
+.mobileMenuButton:hover {
+    color: var(--color-primary);
+}
+
+.mobileMenuButtonOpen {
+    color: var(--color-primary);
 }
 
 .mobileMenuIcon {
     width: 24px;
     height: 24px;
+}
+
+/* Mobile Menu Overlay */
+.mobileMenu {
+    display: none;
+    flex-direction: column;
+    gap: var(--space-lg);
+    padding: var(--space-xl) var(--space-lg);
+    background: rgba(10, 10, 10, 0.98);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--color-border);
+    animation: mobileMenuFadeIn 0.25s ease forwards;
+}
+
+@keyframes mobileMenuFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.mobileNavLinks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    list-style: none;
+}
+
+.mobileNavLink {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: var(--space-md) var(--space-md);
+    color: var(--color-text-secondary);
+    font-size: 1.1rem;
+    font-weight: 500;
+    background: none;
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all var(--transition-fast);
+}
+
+.mobileNavLink:hover {
+    color: var(--color-primary);
+    background: rgba(0, 210, 106, 0.08);
+}
+
+.mobileActions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border);
+}
+
+.mobileLoginButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-md) var(--space-lg);
+    background: var(--gradient-primary);
+    color: var(--color-background);
+    font-weight: 700;
+    font-size: 1rem;
+    border-radius: var(--radius-lg);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+}
+
+.mobileLoginButton:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-glow);
 }
 
 @media (max-width: 900px) {
@@ -143,6 +230,10 @@
     }
 
     .mobileMenuButton {
+        display: flex;
+    }
+
+    .mobileMenu {
         display: flex;
     }
 }

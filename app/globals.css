@@ -1,5 +1,36 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 
+/* Accessibility - Skip Link */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: var(--color-primary);
+  color: var(--color-background);
+  padding: var(--space-md) var(--space-lg);
+  text-decoration: none;
+  z-index: 10000;
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+/* Focus states para acessibilidade */
+*:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-lg);
+}
+
 :root {
   /* VRadar Color Palette */
   --color-primary: #00D26A;
@@ -64,11 +95,15 @@
   --transition-slow: 350ms ease;
 }
 
-
 * {
   box-sizing: border-box;
   padding: 0;
   margin: 0;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 html,

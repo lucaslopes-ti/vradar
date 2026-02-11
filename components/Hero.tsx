@@ -1,7 +1,6 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import Image from 'next/image';
 import styles from './Hero.module.css';
 
 export default function Hero() {
@@ -35,11 +34,6 @@ export default function Hero() {
             <div className={styles.heroContainer}>
                 {/* Left Content */}
                 <div className={styles.heroContent}>
-                    <span className={styles.badge}>
-                        <span className={styles.badgePulse} />
-                        {t('badge')}
-                    </span>
-
                     <h1 className={styles.title}>
                         <span className={styles.titleLine}>{t('title')}</span>
                         <span className={styles.subtitle}>{t('subtitle')}</span>
@@ -48,49 +42,39 @@ export default function Hero() {
                     <p className={styles.description}>{t('description')}</p>
 
                     <div className={styles.ctas}>
-                        <button onClick={scrollToPricing} className={styles.ctaPrimary}>
+                        <button onClick={scrollToPricing} className={styles.ctaPrimary} aria-label={t('cta')}>
                             <span className={styles.ctaGlow} />
                             {t('cta')}
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                                 <path d="M5 12h14M12 5l7 7-7 7" />
                             </svg>
                         </button>
-                        <button onClick={scrollToFeatures} className={styles.ctaSecondary}>
+                        <button onClick={scrollToFeatures} className={styles.ctaSecondary} aria-label={t('cta_secondary')}>
                             {t('cta_secondary')}
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                                 <polygon points="5 3 19 12 5 21 5 3" />
                             </svg>
                         </button>
                     </div>
                 </div>
 
-                {/* Right - Radar Mockup */}
+                {/* Right - Video Demo */}
                 <div className={styles.heroVisual}>
-                    <div className={styles.radarContainer}>
-                        <div className={styles.radarGlow} />
-                        <Image
-                            src="/images/radar-mockup.png"
-                            alt="VRadar Visual Radar"
-                            width={500}
-                            height={500}
-                            className={styles.radarImage}
-                            priority
-                        />
-                        <div className={styles.radarSweep} />
-                    </div>
-
-                    {/* Floating labels */}
-                    <div className={`${styles.floatingLabel} ${styles.labelFootsteps}`}>
-                        <span className={styles.labelIcon}>👟</span>
-                        <span>Passos detectados</span>
-                    </div>
-                    <div className={`${styles.floatingLabel} ${styles.labelGunshot}`}>
-                        <span className={styles.labelIcon}>🔫</span>
-                        <span>Tiros ao norte</span>
-                    </div>
-                    <div className={`${styles.floatingLabel} ${styles.labelExplosion}`}>
-                        <span className={styles.labelIcon}>💥</span>
-                        <span>Explosão próxima</span>
+                    <div className={styles.videoDemo}>
+                        <h3 className={styles.videoDemoTitle}>{t('videoDemo')}</h3>
+                        <div className={styles.videoContainer}>
+                            <div className={styles.videoGlow} />
+                            <div className={styles.videoOverlay} />
+                            <iframe
+                                className={styles.videoEmbed}
+                                src="https://www.youtube.com/embed/IfDlvfYXWK8?rel=0&modestbranding=1&showinfo=0&controls=1&cc_load_policy=1&iv_load_policy=3&fs=0&disablekb=0&color=&playsinline=1"
+                                title="VRadar - Demonstração do Software"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowFullScreen={false}
+                                loading="lazy"
+                                sandbox="allow-same-origin allow-scripts allow-popups allow-presentation"
+                            />
+                        </div>
                     </div>
                 </div>
             </div>
