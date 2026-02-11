@@ -26,6 +26,11 @@ export default async function LocaleLayout({
     return (
         <html lang={locale}>
             <head>
+                <link rel="icon" href="/favicon.ico" sizes="any" />
+                <link rel="icon" href="/favicon.png" type="image/png" sizes="256x256" />
+                <link rel="apple-touch-icon" href="/favicon.png" />
+                <meta name="apple-mobile-web-app-title" content="VRadar" />
+                <meta name="application-name" content="VRadar" />
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
                 <link rel="dns-prefetch" href="https://www.youtube.com" />
@@ -38,7 +43,29 @@ export default async function LocaleLayout({
                 <NextIntlClientProvider messages={messages}>
                     {children}
                 </NextIntlClientProvider>
-                <VLibras />
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{
+                        __html: JSON.stringify({
+                            "@context": "https://schema.org",
+                            "@type": "SoftwareApplication",
+                            "name": "VRadar",
+                            "description": "Ferramenta de acessibilidade visual para jogadores surdos em jogos FPS",
+                            "url": "https://vradar.com.br",
+                            "applicationCategory": "GameApplication",
+                            "offers": {
+                                "@type": "Offer",
+                                "price": "97",
+                                "priceCurrency": "BRL"
+                            },
+                            "aggregateRating": {
+                                "@type": "AggregateRating",
+                                "ratingValue": "4.9",
+                                "ratingCount": "5000"
+                            }
+                        })
+                    }}
+                />
             </body>
         </html>
     );

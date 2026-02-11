@@ -180,5 +180,18 @@
     "version": "Versão",
     "logout": "Sair",
     "support": "Precisa de ajuda? Entre em contato com nosso suporte."
+  },
+  "contact": {
+    "title": "Entre em Contato",
+    "name": "Nome",
+    "namePlaceholder": "Seu nome",
+    "email": "E-mail",
+    "emailPlaceholder": "seu@email.com",
+    "message": "Mensagem",
+    "messagePlaceholder": "Como podemos ajudar?",
+    "submit": "Enviar Mensagem",
+    "sending": "Enviando...",
+    "success": "Mensagem enviada com sucesso!",
+    "error": "Erro ao enviar. Tente novamente."
   }
 }

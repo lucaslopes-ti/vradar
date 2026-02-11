@@ -207,29 +207,23 @@
     box-shadow: 0 0 30px rgba(0, 210, 106, 0.3);
     position: relative;
     overflow: hidden;
-}
-
-.ctaGlow {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-    transform: translateX(-100%);
-    animation: shimmer 3s infinite;
-}
-
-@keyframes shimmer {
-    0% {
-        transform: translateX(-100%);
-    }
-
-    100% {
-        transform: translateX(100%);
-    }
+    border: none;
+    cursor: pointer;
 }
 
 .ctaPrimary:hover {
     transform: translateY(-3px);
     box-shadow: 0 0 50px rgba(0, 210, 106, 0.5);
+}
+
+.ctaPrimary:active {
+    transform: translateY(-1px);
+    box-shadow: 0 0 30px rgba(0, 210, 106, 0.4);
+}
+
+.ctaPrimary:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
 }
 
 .ctaSecondary {
@@ -248,12 +242,23 @@
     font-family: inherit;
     text-decoration: none;
     transition: all var(--transition-base);
+    cursor: pointer;
 }
 
 .ctaSecondary:hover {
     border-color: var(--color-primary);
     color: var(--color-primary);
     background: rgba(0, 210, 106, 0.1);
+}
+
+.ctaSecondary:active {
+    background: rgba(0, 210, 106, 0.15);
+    transform: scale(0.98);
+}
+
+.ctaSecondary:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
 }
 
 /* Stats */
