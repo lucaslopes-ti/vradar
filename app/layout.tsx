@@ -15,6 +15,9 @@ export const metadata: Metadata = {
   authors: [{ name: "VRadar" }],
   metadataBase: new URL('https://vradar.com.br'),
   icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
     apple: [
       { url: "/images/Logotipo sem fundo Vradar.png" },
     ],
