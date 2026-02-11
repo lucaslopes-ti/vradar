@@ -3,18 +3,23 @@
 /* Accessibility - Skip Link */
 .skip-link {
   position: absolute;
-  top: -40px;
-  left: 0;
+  top: -9999px;
+  left: -9999px;
   background: var(--color-primary);
   color: var(--color-background);
   padding: var(--space-md) var(--space-lg);
   text-decoration: none;
   z-index: 10000;
   font-weight: 700;
+  display: block;
+  width: auto;
+  height: auto;
 }
 
 .skip-link:focus {
   top: 0;
+  left: 0;
+  right: auto;
 }
 
 /* Focus states para acessibilidade */
