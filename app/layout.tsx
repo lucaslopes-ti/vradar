@@ -14,6 +14,11 @@ export const metadata: Metadata = {
   keywords: ["VRadar", "acessibilidade", "deaf gamers", "FPS", "radar visual", "jogadores surdos", "accessibility", "gaming", "CS2", "Valorant"],
   authors: [{ name: "VRadar" }],
   metadataBase: new URL('https://vradar.com.br'),
+  icons: {
+    apple: [
+      { url: "/images/Logotipo sem fundo Vradar.png" },
+    ],
+  },
   robots: {
     index: true,
     follow: true,

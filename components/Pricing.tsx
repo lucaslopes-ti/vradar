@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations, useLocale } from 'next-intl';
+import Link from 'next/link';
 import styles from './Pricing.module.css';
 
 export default function Pricing() {
@@ -48,9 +49,9 @@ export default function Pricing() {
                         ))}
                     </ul>
 
-                    <button className={styles.ctaButton}>
+                    <Link href={`/${locale}/login`} className={styles.ctaButton}>
                         {t('lifetime.cta')}
-                    </button>
+                    </Link>
                 </div>
 
                 <div className={styles.guarantee}>

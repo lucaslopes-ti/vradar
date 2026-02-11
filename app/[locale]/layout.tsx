@@ -32,7 +32,9 @@ export default async function LocaleLayout({
                 <link rel="preload" href="/images/Logotipo sem fundo Vradar.png" as="image" />
             </head>
             <body>
-                <a href="#main-content" className="skip-link">Pular para conteúdo principal</a>
+                <a href="#main-content" className="skip-link">
+                    {locale === 'pt' ? 'Pular para conteúdo principal' : 'Skip to main content'}
+                </a>
                 <NextIntlClientProvider messages={messages}>
                     {children}
                 </NextIntlClientProvider>
