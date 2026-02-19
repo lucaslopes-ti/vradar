@@ -258,5 +258,160 @@
         "sending": "Sending...",
         "success": "Message sent successfully!",
         "error": "Error sending message. Please try again."
+    },
+    "terms": {
+        "title": "Terms of Use",
+        "lastUpdated": "Last updated: February 19, 2026",
+        "back": "Back to home",
+        "acceptance": {
+            "title": "1. Acceptance of Terms",
+            "text": "By accessing and using VRadar, you agree to these Terms of Use. If you do not agree with any of the terms below, do not use our software. Continued use of VRadar constitutes full acceptance of the terms described herein."
+        },
+        "license": {
+            "title": "2. License",
+            "text": "Upon purchasing VRadar, you receive a personal, non-exclusive, non-transferable, lifetime license to use the software. The license includes:",
+            "items": [
+                "Permanent access to VRadar software",
+                "Free future updates included",
+                "Personal use on one device at a time",
+                "Technical support via email"
+            ]
+        },
+        "restrictions": {
+            "title": "3. Usage Restrictions",
+            "text": "The user agrees not to:",
+            "items": [
+                "Redistribute, resell, or sublicense the software",
+                "Reverse engineer, decompile, or disassemble the software",
+                "Share your license or access credentials with third parties",
+                "Use the software for illegal purposes or that violate third-party rights",
+                "Remove or alter intellectual property notices from the software"
+            ]
+        },
+        "payment": {
+            "title": "4. Payment and Pricing",
+            "text": "VRadar is sold as a lifetime license with a one-time payment. Prices are subject to change without prior notice, but price changes do not affect already purchased licenses. All payments are securely processed by Stripe."
+        },
+        "disclaimer": {
+            "title": "5. Disclaimer",
+            "text": "VRadar is provided \"as is\", without warranties of any kind, express or implied. We are not liable for any direct or indirect damages arising from the use or inability to use the software. VRadar is an auxiliary tool and does not guarantee improved gaming performance."
+        },
+        "changes": {
+            "title": "6. Changes to Terms",
+            "text": "We reserve the right to modify these Terms of Use at any time. Changes will take effect after publication on this page. Continued use of the software after changes constitutes acceptance of the new terms."
+        },
+        "contact": {
+            "title": "Questions?",
+            "text": "If you have questions about these Terms of Use, contact us:"
+        }
+    },
+    "privacy": {
+        "title": "Privacy Policy",
+        "lastUpdated": "Last updated: February 19, 2026",
+        "back": "Back to home",
+        "intro": {
+            "title": "1. Introduction",
+            "text": "VRadar respects your privacy and is committed to protecting your personal data, in compliance with applicable data protection laws. This policy describes how we collect, use, store, and protect your information."
+        },
+        "dataCollected": {
+            "title": "2. Data Collected",
+            "text": "We collect only the data strictly necessary for the service to function:",
+            "items": [
+                "Full name (provided during registration)",
+                "Email address (for authentication and communication)",
+                "Payment data (processed directly by Stripe — we do not store card data)",
+                "Account creation date and payment status"
+            ]
+        },
+        "usage": {
+            "title": "3. Purpose of Data Usage",
+            "text": "Your data is used exclusively for:",
+            "items": [
+                "Managing your account and authentication",
+                "Processing payments and issuing licenses",
+                "Sending verification codes and security messages",
+                "Communicating important software updates",
+                "Providing technical support"
+            ]
+        },
+        "sharing": {
+            "title": "4. Data Sharing",
+            "text": "Your personal data is not sold, rented, or shared with third parties for marketing purposes. Sharing occurs only with:",
+            "items": [
+                "Stripe — for secure payment processing",
+                "Resend — for transactional email delivery (verification, password recovery)",
+                "Neon — for secure account data storage",
+                "Competent authorities — when required by law"
+            ]
+        },
+        "security": {
+            "title": "5. Data Security",
+            "text": "We adopt technical and organizational measures to protect your data, including: password encryption (bcrypt), HTTPS/SSL connections, JWT token authentication, and restricted database access. Despite our efforts, no system is 100% secure, and we cannot guarantee absolute security."
+        },
+        "rights": {
+            "title": "6. Your Rights",
+            "text": "You have the right to:",
+            "items": [
+                "Access your stored personal data",
+                "Correct incomplete or inaccurate data",
+                "Request deletion of your personal data",
+                "Revoke consent for data processing",
+                "Request data portability"
+            ]
+        },
+        "cookies": {
+            "title": "7. Cookies",
+            "text": "We use only strictly necessary cookies for the service to function, such as the authentication cookie (vradar_token). We do not use tracking, advertising, or third-party analytics cookies."
+        },
+        "contact": {
+            "title": "Data Protection Contact",
+            "text": "To exercise your rights or clarify questions about this policy, contact us:"
+        }
+    },
+    "refund": {
+        "title": "Refund Policy",
+        "lastUpdated": "Last updated: February 19, 2026",
+        "back": "Back to home",
+        "summary": "We offer a full 7-day money-back guarantee after purchase, no questions asked.",
+        "guarantee": {
+            "title": "1. 7-Day Guarantee",
+            "text": "You may request a full refund of the amount paid within 7 (seven) calendar days after the purchase date, without needing to provide justification. This guarantee demonstrates our confidence in VRadar's quality and our commitment to customer satisfaction."
+        },
+        "eligibility": {
+            "title": "2. Refund Conditions",
+            "text": "To be eligible for a refund, the following conditions must be met:",
+            "items": [
+                "The request must be made within 7 calendar days of payment",
+                "The email used in the request must match the purchase account email",
+                "Each customer is entitled to one refund per product"
+            ]
+        },
+        "process": {
+            "title": "3. How to Request",
+            "text": "The refund process is simple and straightforward:",
+            "steps": [
+                "Send an email to vradar.oficial@gmail.com with the subject \"Refund Request\"",
+                "Include the email used for the purchase",
+                "Our team will process the request within 2 business days",
+                "The refund will be credited to the same payment method used for the purchase"
+            ]
+        },
+        "timeline": {
+            "title": "4. Processing Timeline",
+            "text": "After approval, the refund will be processed within 2 business days. The time for the amount to appear in your account depends on the payment method and financial institution, and may take an additional 5 to 10 business days."
+        },
+        "exceptions": {
+            "title": "5. Exceptions",
+            "text": "Refunds will not be granted in the following cases:",
+            "items": [
+                "Requests made after the 7-day calendar period",
+                "Attempts to obtain multiple refunds for the same product",
+                "Violation of VRadar's Terms of Use"
+            ]
+        },
+        "contact": {
+            "title": "Questions about refunds?",
+            "text": "We're available to help with any refund-related questions:"
+        }
     }
 }

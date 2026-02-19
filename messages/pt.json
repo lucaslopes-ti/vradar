@@ -259,5 +259,160 @@
     "sending": "Enviando...",
     "success": "Mensagem enviada com sucesso!",
     "error": "Erro ao enviar. Tente novamente."
+  },
+  "terms": {
+    "title": "Termos de Uso",
+    "lastUpdated": "Última atualização: 19 de fevereiro de 2026",
+    "back": "Voltar ao início",
+    "acceptance": {
+      "title": "1. Aceitação dos Termos",
+      "text": "Ao acessar e utilizar o VRadar, você concorda com estes Termos de Uso. Se você não concorda com algum dos termos abaixo, não utilize nosso software. O uso contínuo do VRadar constitui a aceitação integral dos termos aqui descritos."
+    },
+    "license": {
+      "title": "2. Licença de Uso",
+      "text": "Ao adquirir o VRadar, você recebe uma licença pessoal, não exclusiva, intransferível e vitalícia para uso do software. A licença inclui:",
+      "items": [
+        "Acesso permanente ao software VRadar",
+        "Atualizações gratuitas futuras incluídas",
+        "Uso pessoal em um único dispositivo por vez",
+        "Suporte técnico por email"
+      ]
+    },
+    "restrictions": {
+      "title": "3. Restrições de Uso",
+      "text": "O usuário compromete-se a não:",
+      "items": [
+        "Redistribuir, revender ou sublicenciar o software",
+        "Fazer engenharia reversa, descompilar ou desmontar o software",
+        "Compartilhar sua licença ou credenciais de acesso com terceiros",
+        "Utilizar o software para fins ilegais ou que violem direitos de terceiros",
+        "Remover ou alterar avisos de propriedade intelectual do software"
+      ]
+    },
+    "payment": {
+      "title": "4. Pagamento e Preços",
+      "text": "O VRadar é vendido como uma licença vitalícia por pagamento único. Os preços estão sujeitos a alteração sem aviso prévio, mas mudanças de preço não afetam licenças já adquiridas. Todos os pagamentos são processados de forma segura pelo Stripe."
+    },
+    "disclaimer": {
+      "title": "5. Isenção de Responsabilidade",
+      "text": "O VRadar é fornecido \"como está\", sem garantias de qualquer tipo, expressas ou implícitas. Não nos responsabilizamos por danos diretos ou indiretos decorrentes do uso ou da impossibilidade de uso do software. O VRadar é uma ferramenta auxiliar e não garante melhoria de desempenho em jogos."
+    },
+    "changes": {
+      "title": "6. Alterações dos Termos",
+      "text": "Reservamo-nos o direito de modificar estes Termos de Uso a qualquer momento. As alterações entrarão em vigor após a publicação nesta página. O uso contínuo do software após as alterações constitui aceitação dos novos termos."
+    },
+    "contact": {
+      "title": "Dúvidas?",
+      "text": "Se você tiver dúvidas sobre estes Termos de Uso, entre em contato conosco:"
+    }
+  },
+  "privacy": {
+    "title": "Política de Privacidade",
+    "lastUpdated": "Última atualização: 19 de fevereiro de 2026",
+    "back": "Voltar ao início",
+    "intro": {
+      "title": "1. Introdução",
+      "text": "A VRadar respeita a sua privacidade e está comprometida com a proteção dos seus dados pessoais, em conformidade com a Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018). Esta política descreve como coletamos, usamos, armazenamos e protegemos suas informações."
+    },
+    "dataCollected": {
+      "title": "2. Dados Coletados",
+      "text": "Coletamos apenas os dados estritamente necessários para o funcionamento do serviço:",
+      "items": [
+        "Nome completo (fornecido no cadastro)",
+        "Endereço de email (para autenticação e comunicação)",
+        "Dados de pagamento (processados diretamente pelo Stripe — não armazenamos dados de cartão)",
+        "Data de criação da conta e status de pagamento"
+      ]
+    },
+    "usage": {
+      "title": "3. Finalidade do Uso dos Dados",
+      "text": "Seus dados são utilizados exclusivamente para:",
+      "items": [
+        "Gerenciar sua conta e autenticação",
+        "Processar pagamentos e emitir licenças",
+        "Enviar códigos de verificação e mensagens de segurança",
+        "Comunicar atualizações importantes do software",
+        "Fornecer suporte técnico"
+      ]
+    },
+    "sharing": {
+      "title": "4. Compartilhamento de Dados",
+      "text": "Seus dados pessoais não são vendidos, alugados ou compartilhados com terceiros para fins de marketing. O compartilhamento ocorre apenas com:",
+      "items": [
+        "Stripe — para processamento seguro de pagamentos",
+        "Resend — para envio de emails transacionais (verificação, recuperação de senha)",
+        "Neon — para armazenamento seguro dos dados da conta",
+        "Autoridades competentes — quando exigido por lei"
+      ]
+    },
+    "security": {
+      "title": "5. Segurança dos Dados",
+      "text": "Adotamos medidas técnicas e organizacionais para proteger seus dados, incluindo: criptografia de senhas (bcrypt), conexões HTTPS/SSL, autenticação via tokens JWT, e acesso restrito ao banco de dados. Apesar de nossos esforços, nenhum sistema é 100% seguro, e não podemos garantir segurança absoluta."
+    },
+    "rights": {
+      "title": "6. Seus Direitos (LGPD)",
+      "text": "De acordo com a LGPD, você tem direito a:",
+      "items": [
+        "Acessar seus dados pessoais armazenados",
+        "Corrigir dados incompletos ou inexatos",
+        "Solicitar a exclusão dos seus dados pessoais",
+        "Revogar o consentimento para tratamento de dados",
+        "Solicitar a portabilidade dos seus dados"
+      ]
+    },
+    "cookies": {
+      "title": "7. Cookies",
+      "text": "Utilizamos cookies estritamente necessários para o funcionamento do serviço, como o cookie de autenticação (vradar_token). Não utilizamos cookies de rastreamento, publicidade ou análise de terceiros."
+    },
+    "contact": {
+      "title": "Contato do Encarregado de Dados",
+      "text": "Para exercer seus direitos ou esclarecer dúvidas sobre esta política, entre em contato:"
+    }
+  },
+  "refund": {
+    "title": "Política de Reembolso",
+    "lastUpdated": "Última atualização: 19 de fevereiro de 2026",
+    "back": "Voltar ao início",
+    "summary": "Oferecemos garantia de reembolso integral de 7 dias após a compra, sem necessidade de justificativa.",
+    "guarantee": {
+      "title": "1. Garantia de 7 Dias",
+      "text": "Você pode solicitar o reembolso total do valor pago em até 7 (sete) dias corridos após a data da compra, sem necessidade de apresentar justificativa. Esta garantia demonstra nossa confiança na qualidade do VRadar e nosso compromisso com a satisfação do cliente."
+    },
+    "eligibility": {
+      "title": "2. Condições para Reembolso",
+      "text": "Para ter direito ao reembolso, as seguintes condições devem ser atendidas:",
+      "items": [
+        "A solicitação deve ser feita em até 7 dias corridos após o pagamento",
+        "O email utilizado na solicitação deve ser o mesmo da conta de compra",
+        "Cada cliente tem direito a um único reembolso por produto"
+      ]
+    },
+    "process": {
+      "title": "3. Como Solicitar",
+      "text": "O processo de reembolso é simples e direto:",
+      "steps": [
+        "Envie um email para vradar.oficial@gmail.com com o assunto \"Solicitação de Reembolso\"",
+        "Informe o email utilizado na compra",
+        "Nossa equipe processará a solicitação em até 2 dias úteis",
+        "O reembolso será creditado na mesma forma de pagamento utilizada na compra"
+      ]
+    },
+    "timeline": {
+      "title": "4. Prazo de Processamento",
+      "text": "Após a aprovação da solicitação, o reembolso será processado em até 2 dias úteis. O prazo para o valor aparecer na sua conta depende do método de pagamento e da instituição financeira, podendo levar de 5 a 10 dias úteis adicionais."
+    },
+    "exceptions": {
+      "title": "5. Exceções",
+      "text": "O reembolso não será concedido nos seguintes casos:",
+      "items": [
+        "Solicitação realizada após o prazo de 7 dias corridos",
+        "Tentativa de obter múltiplos reembolsos para o mesmo produto",
+        "Violação dos Termos de Uso do VRadar"
+      ]
+    },
+    "contact": {
+      "title": "Dúvidas sobre reembolso?",
+      "text": "Estamos disponíveis para ajudar com qualquer questão relacionada ao reembolso:"
+    }
   }
 }
