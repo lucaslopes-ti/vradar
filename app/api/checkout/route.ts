@@ -38,9 +38,14 @@ export async function POST(request: NextRequest) {
 
         const origin = request.headers.get('origin') || 'https://vradar.com.br';
 
+        // Payment methods: card + boleto for Brazil, card only for international
+        const paymentMethodTypes: ('card' | 'boleto')[] = isBRL
+            ? ['card', 'boleto']
+            : ['card'];
+
         // Create Stripe Checkout session
         const session = await getStripe().checkout.sessions.create({
-            payment_method_types: ['card'],
+            payment_method_types: paymentMethodTypes,
             line_items: [
                 {
                     price_data: {
