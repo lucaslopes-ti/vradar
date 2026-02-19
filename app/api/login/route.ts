@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
 
         // Find user in database
         const result = await sql`
-            SELECT id, email, password_hash, paid 
+            SELECT id, email, password_hash, paid, email_verified 
             FROM users 
             WHERE LOWER(email) = LOWER(${email})
         `;
@@ -37,6 +37,14 @@ export async function POST(request: NextRequest) {
             return NextResponse.json(
                 { status: 'negado', mensagem: 'Email ou senha incorretos' },
                 { status: 401 }
+            );
+        }
+
+        // Check if email is verified
+        if (!user.email_verified) {
+            return NextResponse.json(
+                { status: 'negado', mensagem: 'Email não verificado. Verifique sua caixa de entrada.' },
+                { status: 403 }
             );
         }
 

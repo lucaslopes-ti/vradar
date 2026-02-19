@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
-import { hashPassword, signToken, AUTH_COOKIE_NAME, AUTH_COOKIE_OPTIONS } from '@/lib/auth';
+import { hashPassword } from '@/lib/auth';
+import { Resend } from 'resend';
+
+function generateCode(): string {
+    return Math.floor(100000 + Math.random() * 900000).toString();
+}
 
 export async function POST(request: NextRequest) {
     try {
@@ -24,10 +29,42 @@ export async function POST(request: NextRequest) {
 
         // Check if user already exists
         const existing = await sql`
-            SELECT id FROM users WHERE LOWER(email) = LOWER(${email})
+            SELECT id, email_verified FROM users WHERE LOWER(email) = LOWER(${email})
         `;
 
         if (existing.length > 0) {
+            // If user exists but hasn't verified email, resend code
+            if (!existing[0].email_verified) {
+                const code = generateCode();
+                const expires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+
+                await sql`
+                    UPDATE users SET verification_code = ${code}, verification_expires = ${expires.toISOString()}
+                    WHERE id = ${existing[0].id}
+                `;
+
+                // Send verification email
+                const resend = new Resend(process.env.RESEND_API_KEY);
+                await resend.emails.send({
+                    from: 'VRadar <onboarding@resend.dev>',
+                    to: [email],
+                    subject: 'Código de verificação - VRadar',
+                    html: `
+                        <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px;">
+                            <h2 style="color: #6366f1;">🔐 Código de Verificação</h2>
+                            <p>Seu código de verificação é:</p>
+                            <div style="background: #1a1a2e; color: #6366f1; font-size: 32px; font-weight: bold; text-align: center; padding: 20px; border-radius: 12px; letter-spacing: 8px; margin: 24px 0;">
+                                ${code}
+                            </div>
+                            <p style="color: #666;">Este código expira em <strong>15 minutos</strong>.</p>
+                            <p style="color: #999; font-size: 12px;">Se você não solicitou este código, ignore este email.</p>
+                        </div>
+                    `,
+                });
+
+                return NextResponse.json({ status: 'verification_required', message: 'Código reenviado para seu email' });
+            }
+
             return NextResponse.json(
                 { status: 'error', message: 'Este email já está cadastrado' },
                 { status: 409 }
@@ -36,23 +73,34 @@ export async function POST(request: NextRequest) {
 
         // Hash password and create user
         const passwordHash = await hashPassword(password);
+        const code = generateCode();
+        const expires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
 
-        const result = await sql`
-            INSERT INTO users (name, email, password_hash, paid)
-            VALUES (${name}, ${email}, ${passwordHash}, false)
-            RETURNING id, email
+        await sql`
+            INSERT INTO users (name, email, password_hash, paid, email_verified, verification_code, verification_expires)
+            VALUES (${name}, ${email}, ${passwordHash}, false, false, ${code}, ${expires.toISOString()})
         `;
 
-        const user = result[0];
+        // Send verification email
+        const resend = new Resend(process.env.RESEND_API_KEY);
+        await resend.emails.send({
+            from: 'VRadar <onboarding@resend.dev>',
+            to: [email],
+            subject: 'Código de verificação - VRadar',
+            html: `
+                <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px;">
+                    <h2 style="color: #6366f1;">🔐 Bem-vindo ao VRadar!</h2>
+                    <p>Olá <strong>${name}</strong>, seu código de verificação é:</p>
+                    <div style="background: #1a1a2e; color: #6366f1; font-size: 32px; font-weight: bold; text-align: center; padding: 20px; border-radius: 12px; letter-spacing: 8px; margin: 24px 0;">
+                        ${code}
+                    </div>
+                    <p style="color: #666;">Este código expira em <strong>15 minutos</strong>.</p>
+                    <p style="color: #999; font-size: 12px;">Se você não solicitou este código, ignore este email.</p>
+                </div>
+            `,
+        });
 
-        // Generate JWT token (auto-login)
-        const token = signToken({ userId: user.id, email: user.email });
-
-        // Create response with cookie
-        const response = NextResponse.json({ status: 'success' });
-        response.cookies.set(AUTH_COOKIE_NAME, token, AUTH_COOKIE_OPTIONS);
-
-        return response;
+        return NextResponse.json({ status: 'verification_required' });
 
     } catch (error) {
         console.error('Registration error:', error);

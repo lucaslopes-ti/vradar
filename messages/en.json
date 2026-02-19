@@ -172,9 +172,19 @@
         "loading": "Creating account...",
         "hasAccount": "Already have an account?",
         "loginLink": "Sign In",
+        "verifyTitle": "Verify your email",
+        "verifySent": "We sent a 6-digit code to",
+        "codeLabel": "Verification code",
+        "verifyButton": "Verify",
+        "verifying": "Verifying...",
+        "noCode": "Didn't receive the code?",
+        "resendCode": "Resend code",
+        "resending": "Resending...",
+        "codeResent": "Code resent! Check your email.",
         "errors": {
             "passwordMismatch": "Passwords don't match",
             "passwordTooShort": "Password must be at least 6 characters",
+            "invalidCode": "Invalid code. Please try again.",
             "generic": "Error creating account. Please try again."
         }
     },
@@ -190,6 +200,26 @@
         "errors": {
             "notFound": "Email not found",
             "generic": "Error sending email. Please try again."
+        }
+    },
+    "resetPassword": {
+        "title": "Reset Password",
+        "subtitle": "Enter your new password below",
+        "newPassword": "New Password",
+        "newPasswordPlaceholder": "Minimum 6 characters",
+        "confirmPassword": "Confirm New Password",
+        "confirmPasswordPlaceholder": "Repeat new password",
+        "submit": "Reset Password",
+        "loading": "Resetting...",
+        "success": "Password reset successfully! You can now sign in.",
+        "goToLogin": "Go to Login",
+        "invalidLink": "Invalid Link",
+        "invalidLinkDescription": "This reset link is invalid or has expired.",
+        "requestNew": "Request New Reset",
+        "errors": {
+            "passwordMismatch": "Passwords don't match",
+            "passwordTooShort": "Password must be at least 6 characters",
+            "generic": "Error resetting password. Please try again."
         }
     },
     "member": {
