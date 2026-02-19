@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
             subject: 'Redefinir sua senha - VRadar',
             html: `
                 <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px;">
-                    <h2 style="color: #6366f1;">🔑 Redefinir Senha</h2>
+                    <h2 style="color: #6366f1;">Redefinir Senha</h2>
                     <p>Olá <strong>${user.name || ''}</strong>, recebemos uma solicitação para redefinir sua senha.</p>
                     <p>Clique no botão abaixo para criar uma nova senha:</p>
                     <div style="text-align: center; margin: 32px 0;">

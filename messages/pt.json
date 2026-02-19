@@ -12,7 +12,7 @@
     "title": "VRadar",
     "subtitle": "Ouça com os olhos. Jogue sem limites.",
     "description": "Chega de morrer por não ouvir os passos do inimigo. O VRadar transforma TODOS os sons do jogo em um radar visual preciso — saiba exatamente de onde vem cada tiro, cada passo, cada explosão. Desenvolvido para jogadores surdos que querem competir de igual para igual.",
-    "highlight": "🔥 Usado por mais de 5.000 gamers em 50+ países",
+    "highlight": "Usado por mais de 5.000 gamers em 50+ países",
     "cta": "Quero Jogar Melhor",
     "cta_secondary": "Ver Como Funciona",
     "videoDemo": "Veja o VRadar em Ação",
@@ -233,12 +233,12 @@
     "downloadButton": "Baixar VRadar",
     "version": "Versão",
     "logout": "Sair",
-    "support": "Precisa de ajuda? Entre em contato com nosso suporte.",
+    "support": "Precisa de ajuda? Entre em contato:",
     "paymentRequired": "Pagamento Necessário",
     "paymentDescription": "Para acessar o download do VRadar, finalize seu pagamento. Pagamento seguro via Stripe.",
     "payNow": "Pagar Agora — R$ 79",
     "redirecting": "Redirecionando...",
-    "guarantee": "🛡️ Garantia de 7 dias ou seu dinheiro de volta"
+    "guarantee": "Garantia de 7 dias ou seu dinheiro de volta"
   },
   "checkout": {
     "processing": "Processando pagamento...",

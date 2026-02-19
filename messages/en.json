@@ -12,7 +12,7 @@
         "title": "VRadar",
         "subtitle": "See with your ears. Play without limits.",
         "description": "Stop dying because you can't hear enemy footsteps. VRadar transforms ALL game sounds into a precise visual radar — know exactly where every shot, step, and explosion comes from. Built for deaf gamers who want to compete on equal footing.",
-        "highlight": "🔥 Used by 5,000+ gamers in 50+ countries",
+        "highlight": "Used by 5,000+ gamers in 50+ countries",
         "cta": "I Want to Play Better",
         "cta_secondary": "See How It Works",
         "videoDemo": "Watch VRadar in Action",
@@ -232,12 +232,12 @@
         "downloadButton": "Download VRadar",
         "version": "Version",
         "logout": "Logout",
-        "support": "Need help? Contact our support team.",
+        "support": "Need help? Contact us:",
         "paymentRequired": "Payment Required",
         "paymentDescription": "To access VRadar download, complete your payment. Secure payment via Stripe.",
         "payNow": "Pay Now — $20",
         "redirecting": "Redirecting...",
-        "guarantee": "🛡️ 7-day money-back guarantee"
+        "guarantee": "7-day money-back guarantee"
     },
     "checkout": {
         "processing": "Processing payment...",

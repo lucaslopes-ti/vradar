@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
                     subject: 'Código de verificação - VRadar',
                     html: `
                         <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px;">
-                            <h2 style="color: #6366f1;">🔐 Código de Verificação</h2>
+                            <h2 style="color: #6366f1;">Código de Verificação</h2>
                             <p>Seu código de verificação é:</p>
                             <div style="background: #1a1a2e; color: #6366f1; font-size: 32px; font-weight: bold; text-align: center; padding: 20px; border-radius: 12px; letter-spacing: 8px; margin: 24px 0;">
                                 ${code}
@@ -89,7 +89,7 @@ export async function POST(request: NextRequest) {
             subject: 'Código de verificação - VRadar',
             html: `
                 <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px;">
-                    <h2 style="color: #6366f1;">🔐 Bem-vindo ao VRadar!</h2>
+                    <h2 style="color: #6366f1;">Bem-vindo ao VRadar!</h2>
                     <p>Olá <strong>${name}</strong>, seu código de verificação é:</p>
                     <div style="background: #1a1a2e; color: #6366f1; font-size: 32px; font-weight: bold; text-align: center; padding: 20px; border-radius: 12px; letter-spacing: 8px; margin: 24px 0;">
                         ${code}

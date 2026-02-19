@@ -151,9 +151,9 @@ export default function MemberPage() {
                     )}
 
                     <p className={styles.supportNote}>
-                        {t('support').split('suporte')[0]}
-                        <a href="mailto:suporte@vradar.com.br" className={styles.supportLink}>
-                            suporte@vradar.com.br
+                        {t('support')}{' '}
+                        <a href="mailto:vradar.oficial@gmail.com" className={styles.supportLink}>
+                            vradar.oficial@gmail.com
                         </a>
                     </p>
                 </div>
