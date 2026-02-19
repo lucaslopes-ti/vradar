@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     }
 
     const data = await resend.emails.send({
-      from: 'VRADAR Contact <onboarding@resend.dev>', // Update this if you have a verified domain
+      from: 'VRadar <noreply@vradar.com.br>',
       to: ['vradar.oficial@gmail.com'],
       subject: `New Contact from ${name}`,
       text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,

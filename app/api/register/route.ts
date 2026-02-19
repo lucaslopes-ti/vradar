@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
                 // Send verification email
                 const resend = new Resend(process.env.RESEND_API_KEY);
                 await resend.emails.send({
-                    from: 'VRadar <onboarding@resend.dev>',
+                    from: 'VRadar <noreply@vradar.com.br>',
                     to: [email],
                     subject: 'Código de verificação - VRadar',
                     html: `
