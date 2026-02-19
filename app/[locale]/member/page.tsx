@@ -71,7 +71,7 @@ export default function MemberPage() {
                 <p className={styles.downloadDescription}>{t('downloadDescription')}</p>
 
                 <a
-                    href={versionInfo?.url || '/download/VRadar_Setup.exe'}
+                    href={versionInfo?.url || '/download/VRadar_Setup.zip'}
                     className={styles.downloadButton}
                     download
                 >
