@@ -4,18 +4,35 @@ import { useEffect, useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
 import styles from '../../(auth)/auth.module.css';
 
 export default function CheckoutSuccessPage() {
     const t = useTranslations('checkout');
     const locale = useLocale();
+    const searchParams = useSearchParams();
+    const sessionId = searchParams.get('session_id');
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        // Small delay to let webhook process
-        const timer = setTimeout(() => setLoading(false), 2000);
-        return () => clearTimeout(timer);
-    }, []);
+        // Verify payment with Stripe directly (fallback if webhook didn't fire)
+        async function verifyPayment() {
+            if (sessionId) {
+                try {
+                    await fetch('/api/verify-payment', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ session_id: sessionId }),
+                    });
+                } catch (error) {
+                    console.error('Payment verification error:', error);
+                }
+            }
+            setLoading(false);
+        }
+
+        verifyPayment();
+    }, [sessionId]);
 
     return (
         <div className={styles.memberContainer}>
