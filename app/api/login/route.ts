@@ -40,14 +40,6 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Check if user has paid
-        if (!user.paid) {
-            return NextResponse.json(
-                { status: 'negado', mensagem: 'Pagamento não confirmado' },
-                { status: 403 }
-            );
-        }
-
         // Generate JWT token
         const token = signToken({ userId: user.id, email: user.email });
 

@@ -13,20 +13,36 @@ interface VersionInfo {
     mandatory: boolean;
 }
 
+interface UserInfo {
+    name: string;
+    email: string;
+    paid: boolean;
+}
+
 export default function MemberPage() {
     const t = useTranslations('member');
     const locale = useLocale();
     const router = useRouter();
 
     const [versionInfo, setVersionInfo] = useState<VersionInfo | null>(null);
+    const [user, setUser] = useState<UserInfo | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [checkoutLoading, setCheckoutLoading] = useState(false);
 
     useEffect(() => {
-        // Middleware already protects this route, so we can assume user is authenticated
-        // Fetch version info
-        fetch('/api/version')
-            .then(res => res.json())
-            .then(data => setVersionInfo(data))
-            .catch(console.error);
+        // Fetch user info and version info
+        Promise.all([
+            fetch('/api/me').then(res => res.json()),
+            fetch('/api/version').then(res => res.json()),
+        ])
+            .then(([userData, versionData]) => {
+                if (userData.status === 'success') {
+                    setUser(userData.user);
+                }
+                setVersionInfo(versionData);
+            })
+            .catch(console.error)
+            .finally(() => setLoading(false));
     }, []);
 
     const handleLogout = async () => {
@@ -37,6 +53,47 @@ export default function MemberPage() {
         }
         router.push(`/${locale}`);
     };
+
+    const handleCheckout = async () => {
+        setCheckoutLoading(true);
+        try {
+            const response = await fetch('/api/checkout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ locale }),
+            });
+            const data = await response.json();
+            if (data.url) {
+                window.location.href = data.url;
+            }
+        } catch (error) {
+            console.error('Checkout error:', error);
+        } finally {
+            setCheckoutLoading(false);
+        }
+    };
+
+    if (loading) {
+        return (
+            <div className={styles.memberContainer}>
+                <header className={styles.memberHeader}>
+                    <Link href={`/${locale}`} className={styles.logo}>
+                        <Image
+                            src="/images/Logotipo sem fundo Vradar.png"
+                            alt="VRadar"
+                            width={40}
+                            height={40}
+                            className={styles.logoIcon}
+                        />
+                        <span className={styles.logoText}>VRadar</span>
+                    </Link>
+                </header>
+                <div className={styles.downloadCard}>
+                    <p className={styles.downloadDescription}>{t('loading')}</p>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className={styles.memberContainer}>
@@ -53,49 +110,80 @@ export default function MemberPage() {
                 </Link>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <span className={styles.welcome}>{t('welcome')}</span>
+                    <span className={styles.welcome}>
+                        {user?.name ? `${t('welcomeName')}, ${user.name}!` : t('welcome')}
+                    </span>
                     <button onClick={handleLogout} className={styles.logoutButton}>
                         {t('logout')}
                     </button>
                 </div>
             </header>
 
-            <div className={styles.downloadCard}>
-                <svg className={styles.downloadIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                    <polyline points="7 10 12 15 17 10" />
-                    <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-
-                <h1 className={styles.downloadTitle}>{t('downloadTitle')}</h1>
-                <p className={styles.downloadDescription}>{t('downloadDescription')}</p>
-
-                <a
-                    href={versionInfo?.url || '/download/VRadar_Setup.zip'}
-                    className={styles.downloadButton}
-                    download
-                >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            {user?.paid ? (
+                /* PAID USER - Show download card */
+                <div className={styles.downloadCard}>
+                    <svg className={styles.downloadIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                         <polyline points="7 10 12 15 17 10" />
                         <line x1="12" y1="15" x2="12" y2="3" />
                     </svg>
-                    {t('downloadButton')}
-                </a>
 
-                {versionInfo && (
-                    <p className={styles.version}>
-                        {t('version')}: {versionInfo.version}
-                    </p>
-                )}
+                    <h1 className={styles.downloadTitle}>{t('downloadTitle')}</h1>
+                    <p className={styles.downloadDescription}>{t('downloadDescription')}</p>
 
-                <p className={styles.supportNote}>
-                    {t('support').split('suporte')[0]}
-                    <a href="mailto:suporte@vradar.com.br" className={styles.supportLink}>
-                        suporte@vradar.com.br
+                    <a
+                        href={versionInfo?.url || '/download/VRadar_Setup.zip'}
+                        className={styles.downloadButton}
+                        download
+                    >
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        {t('downloadButton')}
                     </a>
-                </p>
-            </div>
+
+                    {versionInfo && (
+                        <p className={styles.version}>
+                            {t('version')}: {versionInfo.version}
+                        </p>
+                    )}
+
+                    <p className={styles.supportNote}>
+                        {t('support').split('suporte')[0]}
+                        <a href="mailto:suporte@vradar.com.br" className={styles.supportLink}>
+                            suporte@vradar.com.br
+                        </a>
+                    </p>
+                </div>
+            ) : (
+                /* UNPAID USER - Show payment required card */
+                <div className={styles.downloadCard}>
+                    <svg className={styles.downloadIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ color: '#f59e0b' }}>
+                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
+                        <line x1="1" y1="10" x2="23" y2="10" />
+                    </svg>
+
+                    <h1 className={styles.downloadTitle}>{t('paymentRequired')}</h1>
+                    <p className={styles.downloadDescription}>{t('paymentDescription')}</p>
+
+                    <button
+                        onClick={handleCheckout}
+                        className={styles.downloadButton}
+                        disabled={checkoutLoading}
+                    >
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        </svg>
+                        {checkoutLoading ? t('redirecting') : t('payNow')}
+                    </button>
+
+                    <p className={styles.supportNote}>
+                        {t('guarantee')}
+                    </p>
+                </div>
+            )}
         </div>
     );
 }

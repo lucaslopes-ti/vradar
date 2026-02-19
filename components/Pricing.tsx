@@ -8,9 +8,10 @@ export default function Pricing() {
     const t = useTranslations('pricing');
     const locale = useLocale();
 
-    // Price placeholder - will be replaced with actual payment integration
-    const price = locale === 'pt' ? '97' : '19';
-    const currency = locale === 'pt' ? 'R$' : '$';
+    const isBR = locale === 'pt';
+    const currency = isBR ? 'R$' : '$';
+    const originalPrice = isBR ? '99' : null;
+    const promoPrice = isBR ? '79' : '20';
 
     const features = t.raw('lifetime.features') as string[];
 
@@ -25,16 +26,28 @@ export default function Pricing() {
                 <div className={styles.card}>
                     <div className={styles.popularBadge}>{t('popular')}</div>
 
+                    {isBR && (
+                        <div className={styles.promoBadge}>
+                            🔥 {t('promoBadge')}
+                        </div>
+                    )}
+
                     <h3 className={styles.planTitle}>{t('lifetime.title')}</h3>
                     <p className={styles.planDescription}>{t('lifetime.description')}</p>
 
                     <div className={styles.priceWrapper}>
+                        {originalPrice && (
+                            <div className={styles.originalPrice}>
+                                <span className={styles.currency}>{currency}</span>
+                                {originalPrice}
+                            </div>
+                        )}
                         <div className={styles.price}>
                             <span className={styles.currency}>{currency}</span>
-                            {price}
+                            {promoPrice}
                         </div>
                         <p className={styles.priceNote}>
-                            {locale === 'pt' ? 'Pagamento único' : 'One-time payment'}
+                            {isBR ? 'Pagamento único' : 'One-time payment'}
                         </p>
                     </div>
 
@@ -49,7 +62,7 @@ export default function Pricing() {
                         ))}
                     </ul>
 
-                    <Link href={`/${locale}/login`} className={styles.ctaButton}>
+                    <Link href={`/${locale}/registro`} className={styles.ctaButton}>
                         {t('lifetime.cta')}
                     </Link>
                 </div>

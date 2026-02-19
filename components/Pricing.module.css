@@ -50,6 +50,39 @@
     transform: rotate(45deg);
 }
 
+.promoBadge {
+    display: inline-block;
+    background: linear-gradient(135deg, #ff6b35, #f7c948);
+    color: #1a1a2e;
+    padding: 6px 20px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: var(--space-lg);
+    animation: promoPulse 2s ease-in-out infinite;
+}
+
+@keyframes promoPulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+.originalPrice {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-decoration: line-through;
+    opacity: 0.6;
+    margin-bottom: var(--space-xs);
+}
+
 .planTitle {
     font-size: 1.75rem;
     font-weight: 800;

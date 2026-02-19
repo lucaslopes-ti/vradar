@@ -57,16 +57,16 @@
         "subtitle": "Simple setup in 3 steps",
         "steps": {
             "step1": {
-                "title": "1. Download & Install",
-                "description": "After purchase, access your member area and download the VRadar installer."
+                "title": "1. Create Your Account",
+                "description": "Sign up for free and access your member area."
             },
             "step2": {
-                "title": "2. Configure",
-                "description": "Customize the radar according to your preferences and playstyle."
+                "title": "2. Make Payment",
+                "description": "Complete secure payment via Stripe and get immediate access to download."
             },
             "step3": {
                 "title": "3. Play",
-                "description": "Start your favorite game and gain competitive advantage with visual information."
+                "description": "Download, install, configure, and gain competitive advantage with visual information."
             }
         }
     },
@@ -151,10 +151,31 @@
         "loading": "Signing in...",
         "forgotPassword": "Forgot your password?",
         "noAccount": "Don't have an account yet?",
-        "buyNow": "Buy VRadar",
+        "buyNow": "Create Account",
         "errors": {
             "invalidCredentials": "Invalid email or password",
             "generic": "Error signing in. Please try again."
+        }
+    },
+    "register": {
+        "title": "Create your account",
+        "subtitle": "Sign up to get VRadar",
+        "name": "Name",
+        "namePlaceholder": "Your full name",
+        "email": "Email",
+        "emailPlaceholder": "your@email.com",
+        "password": "Password",
+        "passwordPlaceholder": "Minimum 6 characters",
+        "confirmPassword": "Confirm Password",
+        "confirmPasswordPlaceholder": "Repeat your password",
+        "submit": "Create Account",
+        "loading": "Creating account...",
+        "hasAccount": "Already have an account?",
+        "loginLink": "Sign In",
+        "errors": {
+            "passwordMismatch": "Passwords don't match",
+            "passwordTooShort": "Password must be at least 6 characters",
+            "generic": "Error creating account. Please try again."
         }
     },
     "forgotPassword": {
@@ -174,12 +195,26 @@
     "member": {
         "title": "Member Area",
         "welcome": "Welcome back!",
+        "welcomeName": "Welcome",
+        "loading": "Loading...",
         "downloadTitle": "Download VRadar",
         "downloadDescription": "Click the button below to download the latest version of VRadar.",
         "downloadButton": "Download VRadar",
         "version": "Version",
         "logout": "Logout",
-        "support": "Need help? Contact our support team."
+        "support": "Need help? Contact our support team.",
+        "paymentRequired": "Payment Required",
+        "paymentDescription": "To access VRadar download, complete your payment. Secure payment via Stripe.",
+        "payNow": "Pay Now — $20",
+        "redirecting": "Redirecting...",
+        "guarantee": "🛡️ 7-day money-back guarantee"
+    },
+    "checkout": {
+        "processing": "Processing payment...",
+        "processingDescription": "Please wait while we confirm your payment.",
+        "successTitle": "Payment Confirmed! 🎉",
+        "successDescription": "Your payment was processed successfully. You can now download VRadar.",
+        "goToDownload": "Go to Download"
     },
     "contact": {
         "title": "Contact Us",

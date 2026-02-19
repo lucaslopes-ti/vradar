@@ -104,7 +104,7 @@ export default function LoginPage() {
 
                 <p className={styles.footer}>
                     {t('noAccount')}{' '}
-                    <Link href={`/${locale}#pricing`} className={styles.footerLink}>
+                    <Link href={`/${locale}/registro`} className={styles.footerLink}>
                         {t('buyNow')}
                     </Link>
                 </p>

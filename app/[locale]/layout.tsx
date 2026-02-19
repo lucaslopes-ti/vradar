@@ -55,7 +55,7 @@ export default async function LocaleLayout({
                             "applicationCategory": "GameApplication",
                             "offers": {
                                 "@type": "Offer",
-                                "price": "97",
+                                "price": "79",
                                 "priceCurrency": "BRL"
                             },
                             "aggregateRating": {

@@ -1,0 +1,61 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useTranslations, useLocale } from 'next-intl';
+import Link from 'next/link';
+import Image from 'next/image';
+import styles from '../../(auth)/auth.module.css';
+
+export default function CheckoutSuccessPage() {
+    const t = useTranslations('checkout');
+    const locale = useLocale();
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        // Small delay to let webhook process
+        const timer = setTimeout(() => setLoading(false), 2000);
+        return () => clearTimeout(timer);
+    }, []);
+
+    return (
+        <div className={styles.memberContainer}>
+            <header className={styles.memberHeader}>
+                <Link href={`/${locale}`} className={styles.logo}>
+                    <Image
+                        src="/images/Logotipo sem fundo Vradar.png"
+                        alt="VRadar"
+                        width={40}
+                        height={40}
+                        className={styles.logoIcon}
+                    />
+                    <span className={styles.logoText}>VRadar</span>
+                </Link>
+            </header>
+
+            <div className={styles.downloadCard}>
+                <svg className={styles.downloadIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ color: '#22c55e' }}>
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                    <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+
+                <h1 className={styles.downloadTitle}>
+                    {loading ? t('processing') : t('successTitle')}
+                </h1>
+                <p className={styles.downloadDescription}>
+                    {loading ? t('processingDescription') : t('successDescription')}
+                </p>
+
+                {!loading && (
+                    <Link href={`/${locale}/member`} className={styles.downloadButton}>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        {t('goToDownload')}
+                    </Link>
+                )}
+            </div>
+        </div>
+    );
+}
