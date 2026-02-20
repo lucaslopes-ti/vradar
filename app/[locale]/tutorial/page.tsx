@@ -40,9 +40,14 @@ export default function TutorialPage() {
                 <p className={styles.lastUpdated}>{t('subtitle')}</p>
 
                 <div className={styles.section} style={{ margin: '2rem 0', padding: '56.25% 0 0 0', position: 'relative' }}>
-                    <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', backgroundColor: 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)' }}>
-                        <p style={{ color: 'rgba(255,255,255,0.6)' }}>{t('videoPlaceholder')}</p>
-                    </div>
+                    <iframe
+                        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)' }}
+                        src="https://www.youtube.com/embed/S_23O-jI65k?rel=0&modestbranding=1&cc_load_policy=1"
+                        title={t('title')}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                        allowFullScreen
+                        loading="lazy"
+                    />
                 </div>
 
                 <section className={styles.section}>

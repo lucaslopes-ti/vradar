@@ -67,12 +67,11 @@ export default function Hero() {
                             <div className={styles.videoOverlay} />
                             <iframe
                                 className={styles.videoEmbed}
-                                src="https://www.youtube.com/embed/IiwogwG3G6k?rel=0&modestbranding=1&showinfo=0&controls=1&cc_load_policy=1&iv_load_policy=3&fs=0&disablekb=0&color=&playsinline=1"
+                                src="https://www.youtube.com/embed/IiwogwG3G6k?rel=0&modestbranding=1&showinfo=0&controls=1&cc_load_policy=1&iv_load_policy=3&fs=1&disablekb=0&playsinline=1"
                                 title="VRadar - Demonstração do Software"
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                allowFullScreen={false}
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                                allowFullScreen
                                 loading="lazy"
-                                sandbox="allow-same-origin allow-scripts allow-popups allow-presentation"
                             />
                         </div>
                     </div>
