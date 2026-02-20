@@ -1,10 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useScrollAnimation } from './useScrollAnimation';
 import styles from './CTA.module.css';
 
 export default function CTA() {
     const t = useTranslations('cta');
+    const [sectionRef, isVisible] = useScrollAnimation<HTMLElement>({ threshold: 0.2 });
 
     const scrollToPricing = () => {
         const element = document.getElementById('pricing');
@@ -14,7 +16,10 @@ export default function CTA() {
     };
 
     return (
-        <section className={styles.cta}>
+        <section
+            ref={sectionRef}
+            className={`${styles.cta} ${isVisible ? styles.visible : ''}`}
+        >
             <div className={styles.ctaBackground} />
             <div className={styles.inner}>
                 <h2 className={styles.title}>{t('title')}</h2>

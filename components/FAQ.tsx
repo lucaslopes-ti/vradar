@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { useScrollAnimation } from './useScrollAnimation';
 import styles from './FAQ.module.css';
 
 const faqKeys = ['q1', 'q2', 'q3', 'q4', 'q5'] as const;
@@ -9,9 +10,14 @@ const faqKeys = ['q1', 'q2', 'q3', 'q4', 'q5'] as const;
 export default function FAQ() {
     const t = useTranslations('faq');
     const [openIndex, setOpenIndex] = useState<number | null>(null);
+    const [sectionRef, isVisible] = useScrollAnimation<HTMLElement>({ threshold: 0.1 });
 
     return (
-        <section id="faq" className={styles.faq}>
+        <section
+            id="faq"
+            ref={sectionRef}
+            className={`${styles.faq} ${isVisible ? styles.visible : ''}`}
+        >
             <div className={styles.inner}>
                 <div className={styles.header}>
                     <h2 className={styles.title}>{t('title')}</h2>
@@ -23,6 +29,7 @@ export default function FAQ() {
                         <div
                             key={key}
                             className={`${styles.item} ${openIndex === index ? styles.itemOpen : ''}`}
+                            style={{ transitionDelay: `${index * 0.08}s` }}
                         >
                             <button
                                 className={styles.question}

@@ -2,11 +2,13 @@
 
 import { useTranslations, useLocale } from 'next-intl';
 import Link from 'next/link';
+import { useScrollAnimation } from './useScrollAnimation';
 import styles from './Pricing.module.css';
 
 export default function Pricing() {
     const t = useTranslations('pricing');
     const locale = useLocale();
+    const [sectionRef, isVisible] = useScrollAnimation<HTMLElement>({ threshold: 0.1 });
 
     const isBR = locale === 'pt';
     const currency = isBR ? 'R$' : '$';
@@ -16,7 +18,11 @@ export default function Pricing() {
     const features = t.raw('lifetime.features') as string[];
 
     return (
-        <section id="pricing" className={styles.pricing}>
+        <section
+            id="pricing"
+            ref={sectionRef}
+            className={`${styles.pricing} ${isVisible ? styles.visible : ''}`}
+        >
             <div className={styles.inner}>
                 <div className={styles.header}>
                     <h2 className={styles.title}>{t('title')}</h2>

@@ -1,6 +1,25 @@
 .faq {
     padding: var(--space-4xl) 0;
     background: var(--color-background);
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.faq.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.faq .item {
+    opacity: 0;
+    transform: translateY(15px);
+    transition: border-color var(--transition-fast), opacity 0.5s ease, transform 0.5s ease;
+}
+
+.faq.visible .item {
+    opacity: 1;
+    transform: translateY(0);
 }
 
 .inner {

@@ -30,12 +30,21 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
             type: "website",
             locale: locale === 'pt' ? 'pt_BR' : 'en_US',
             siteName: "VRadar",
-            url: `https://vradar.com.br/${locale}`
+            url: `https://vradar.com.br/${locale}`,
+            images: [
+                {
+                    url: 'https://vradar.com.br/images/og-image.png',
+                    width: 1200,
+                    height: 630,
+                    alt: 'VRadar - Visual Accessibility for Deaf Gamers',
+                },
+            ],
         },
         twitter: {
             card: "summary_large_image",
             title: t('twitterTitle'),
             description: t('twitterDescription'),
+            images: ['https://vradar.com.br/images/og-image.png'],
         },
         robots: {
             index: true,

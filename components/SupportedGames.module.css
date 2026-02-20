@@ -1,0 +1,184 @@
+.section {
+    padding: var(--space-4xl) 0;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.section.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--space-xl);
+}
+
+.header {
+    text-align: center;
+    margin-bottom: var(--space-3xl);
+}
+
+.title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    margin-bottom: var(--space-md);
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.subtitle {
+    font-size: 1.125rem;
+    color: var(--color-text-secondary);
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.gamesGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-lg);
+    margin-bottom: var(--space-2xl);
+}
+
+.gameCard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-xl) var(--space-lg);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    transition: all var(--transition-base);
+    cursor: default;
+    opacity: 0;
+    animation: cardFadeIn 0.5s ease forwards;
+}
+
+.section.visible .gameCard {
+    animation: cardFadeIn 0.5s ease forwards;
+}
+
+.section:not(.visible) .gameCard {
+    animation: none;
+    opacity: 0;
+}
+
+@keyframes cardFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.gameCard:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-6px);
+    box-shadow:
+        0 0 30px rgba(0, 210, 106, 0.15),
+        0 15px 40px rgba(0, 0, 0, 0.3);
+}
+
+.gameCard:hover .gameIcon {
+    color: var(--color-primary);
+    transform: scale(1.1);
+}
+
+.gameIcon {
+    width: 56px;
+    height: 56px;
+    color: var(--color-text-secondary);
+    transition: all var(--transition-base);
+}
+
+.gameIcon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.gameImage {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-base);
+}
+
+.gameImg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: invert(1) brightness(0.7);
+    transition: all var(--transition-base);
+}
+
+.gameCard:hover .gameImage {
+    transform: scale(1.1);
+}
+
+.gameCard:hover .gameImg {
+    filter: invert(1) brightness(1) drop-shadow(0 0 4px rgba(0, 210, 106, 0.4));
+}
+
+.gameName {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-text);
+    text-align: center;
+    letter-spacing: 0.02em;
+}
+
+.moreText {
+    text-align: center;
+    font-size: 1rem;
+    color: var(--color-text-muted);
+    font-style: italic;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .gamesGrid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--space-md);
+    }
+}
+
+@media (max-width: 768px) {
+    .gamesGrid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-md);
+    }
+
+    .gameCard {
+        padding: var(--space-lg) var(--space-md);
+    }
+
+    .gameIcon {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+@media (max-width: 480px) {
+    .gamesGrid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-sm);
+    }
+
+    .gameCard {
+        padding: var(--space-md);
+    }
+}

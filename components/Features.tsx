@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useScrollAnimation } from './useScrollAnimation';
 import styles from './Features.module.css';
 
 const featureIcons = {
@@ -46,9 +47,14 @@ const featureKeys = ['radar', 'realtime', 'games', 'customization', 'lightweight
 
 export default function Features() {
     const t = useTranslations('features');
+    const [sectionRef, isVisible] = useScrollAnimation<HTMLElement>({ threshold: 0.1 });
 
     return (
-        <section id="features" className={styles.features}>
+        <section
+            id="features"
+            ref={sectionRef}
+            className={`${styles.features} ${isVisible ? styles.visible : ''}`}
+        >
             <div className={styles.featuresInner}>
                 <div className={styles.header}>
                     <h2 className={styles.title}>
@@ -65,8 +71,12 @@ export default function Features() {
                 </div>
 
                 <div className={styles.grid}>
-                    {featureKeys.map((key) => (
-                        <div key={key} className={styles.card}>
+                    {featureKeys.map((key, index) => (
+                        <div
+                            key={key}
+                            className={styles.card}
+                            style={{ transitionDelay: `${index * 0.1}s` }}
+                        >
                             <div className={styles.iconWrapper}>
                                 <div className={styles.icon}>
                                     {featureIcons[key]}

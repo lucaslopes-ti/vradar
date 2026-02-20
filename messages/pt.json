@@ -425,6 +425,21 @@
     "twitterTitle": "VRadar - Acessibilidade Visual para Gamers Surdos",
     "twitterDescription": "Transforme sons do jogo em indicadores visuais. Jogue FPS sem limites."
   },
+  "supportedGames": {
+    "title": "Compatível com seus jogos favoritos",
+    "subtitle": "O VRadar funciona com os principais títulos FPS do mercado",
+    "games": {
+      "cs2": "Counter-Strike 2",
+      "valorant": "Valorant",
+      "fortnite": "Fortnite",
+      "warzone": "Call of Duty: Warzone",
+      "apex": "Apex Legends",
+      "pubg": "PUBG",
+      "r6": "Rainbow Six Siege",
+      "overwatch": "Overwatch 2"
+    },
+    "more": "...e muitos outros jogos FPS!"
+  },
   "tutorial": {
     "title": "Guia de Instalação Passo a Passo – AudioRadar",
     "subtitle": "Siga estes passos detalhados para instalar e configurar o VRadar no seu computador.",

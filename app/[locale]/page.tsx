@@ -1,6 +1,7 @@
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
 import Features from '@/components/Features';
+import SupportedGames from '@/components/SupportedGames';
 import HowItWorks from '@/components/HowItWorks';
 import Pricing from '@/components/Pricing';
 import FAQ from '@/components/FAQ';
@@ -27,6 +28,7 @@ export default function Home() {
             <main id="main-content">
                 <Hero />
                 <Features />
+                <SupportedGames />
                 <HowItWorks />
                 <Pricing />
                 <FAQ />
