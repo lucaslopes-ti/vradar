@@ -137,7 +137,8 @@
       "legal": "Legal",
       "terms": "Termos de Uso",
       "privacy": "Privacidade",
-      "refund": "Política de Reembolso"
+      "refund": "Política de Reembolso",
+      "tutorial": "Tutorial de Instalação"
     },
     "copyright": "© 2026 VRadar. Todos os direitos reservados."
   },
@@ -413,6 +414,113 @@
     "contact": {
       "title": "Dúvidas sobre reembolso?",
       "text": "Estamos disponíveis para ajudar com qualquer questão relacionada ao reembolso:"
+    }
+  },
+  "metadata": {
+    "title": "VRadar - Acessibilidade Visual para Gamers Surdos",
+    "description": "Ferramenta de acessibilidade visual para jogadores surdos em jogos FPS. Transforme sons do jogo em um radar visual preciso — passos, tiros e explosões.",
+    "keywords": "VRadar, acessibilidade, jogos fps, radar visual, jogadores surdos, accessibility, gaming, CS2, Valorant",
+    "ogTitle": "VRadar - Acessibilidade Visual para Gamers Surdos",
+    "ogDescription": "Transforme todos os sons do jogo em um radar visual preciso. Saiba exatamente de onde vem cada tiro, cada passo, cada explosão.",
+    "twitterTitle": "VRadar - Acessibilidade Visual para Gamers Surdos",
+    "twitterDescription": "Transforme sons do jogo em indicadores visuais. Jogue FPS sem limites."
+  },
+  "tutorial": {
+    "title": "Guia de Instalação Passo a Passo – AudioRadar",
+    "subtitle": "Siga estes passos detalhados para instalar e configurar o VRadar no seu computador.",
+    "videoPlaceholder": "Espaço reservado para o vídeo do YouTube",
+    "step1": {
+      "title": "Baixar os Arquivos Necessários",
+      "items": [
+        "Baixe o instalador VRadar usando o botão disponível.",
+        "Baixe também o VBCABLE.zip no site oficial: <a href=\"https://vb-audio.com/Cable/\" target=\"_blank\">https://vb-audio.com/Cable/</a>"
+      ]
+    },
+    "step2": {
+      "title": "Instalar o VB-Cable",
+      "items": [
+        "Extraia o arquivo VBCABLE.zip.",
+        "Execute o instalador da versão x64 do VB-Cable.",
+        "<strong>IMPORTANTE:</strong> Reinicie o computador após a instalação."
+      ]
+    },
+    "step3": {
+      "title": "Verificar os Dispositivos de Som",
+      "subtitle": "Após instalar o VB-Cable e reiniciar, o sistema pode alterar os dispositivos de áudio padrão.",
+      "items": [
+        "Verifique se tudo está funcionando corretamente."
+      ]
+    },
+    "step4": {
+      "title": "Acessar as Configurações de Som do Windows",
+      "items": [
+        "Pressione Win + R.",
+        "Digite: <code>mmsys.cpl</code>",
+        "Pressione Enter."
+      ],
+      "playback": {
+        "title": "Na aba \"Reprodução\":",
+        "items": [
+          "Verifique se \"CABLE Input\" está na lista."
+        ]
+      },
+      "recording": {
+        "title": "Na aba \"Gravação\":",
+        "items": [
+          "Verifique se \"CABLE Output\" está na lista."
+        ]
+      }
+    },
+    "step5": {
+      "title": "Configurar Corretamente os Dispositivos",
+      "cableInput": {
+        "title": "CABLE Input:",
+        "items": [
+          "Clique com o botão direito.",
+          "Selecione \"Configurar alto-falantes\".",
+          "Escolha 7.1 Surround.",
+          "Avance até o final sem alterar mais nada.",
+          "Depois: Vá em Propriedades.",
+          "Aba \"Avançado\".",
+          "Selecione: 24 bits, 48000 Hz (Qualidade de Estúdio)."
+        ]
+      },
+      "cableOutput": {
+        "title": "CABLE Output:",
+        "items": [
+          "Vá em Propriedades.",
+          "Aba \"Avançado\".",
+          "Selecione: 8 canais, 24 bits, 48000 Hz (Qualidade de Estúdio)."
+        ]
+      }
+    },
+    "step6": {
+      "title": "Instalar o AudioRadar (VRadar)",
+      "items": [
+        "Execute o instalador: <code>VRadar_setup.exe</code>",
+        "A interface do radar será exibida.",
+        "O ícone do programa ficará visível na bandeja do sistema (parte inferior direita da tela, próximo ao relógio)."
+      ]
+    },
+    "step7": {
+      "title": "Acessar as Configurações do VRadar",
+      "subtitle": "Você pode abrir as configurações de duas formas:",
+      "items": [
+        "Clique com o botão direito no ícone do programa na bandeja.",
+        "Escolha a opção \"Opções\"."
+      ]
+    },
+    "step8": {
+      "title": "Usar com Jogos ou Aplicativos",
+      "items": [
+        "Abra o jogo ou programa desejado.",
+        "Coloque o jogo em modo Janela sem bordas (Borderless).",
+        "Reinicie o jogo ou aplicativo após essas mudanças."
+      ]
+    },
+    "conclusion": {
+      "title": "Pronto!",
+      "text": "O VRadar agora processa o som e exibe a interface de radar com base no áudio captado em tempo real. Você está pronto para jogar com acessibilidade visual completa!"
     }
   }
 }

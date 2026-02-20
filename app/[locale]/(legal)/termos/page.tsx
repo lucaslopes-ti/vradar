@@ -1,9 +1,19 @@
-'use client';
 
 import { useTranslations, useLocale } from 'next-intl';
 import Link from 'next/link';
 import Image from 'next/image';
 import styles from '../legal.module.css';
+import { getTranslations } from 'next-intl/server';
+import { Metadata } from 'next';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+    const { locale } = await params;
+    const t = await getTranslations({ locale, namespace: 'terms' });
+
+    return {
+        title: `${t('title')} | VRadar`,
+    };
+}
 
 export default function TermosPage() {
     const t = useTranslations('terms');

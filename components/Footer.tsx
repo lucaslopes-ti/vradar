@@ -49,6 +49,9 @@ export default function Footer() {
                                 <a href="#faq" className={styles.columnLink}>{t('links.faq')}</a>
                             </li>
                             <li>
+                                <Link href={`/${locale}/tutorial`} className={styles.columnLink}>{t('links.tutorial')}</Link>
+                            </li>
+                            <li>
                                 <a href="mailto:vradar.oficial@gmail.com" className={styles.columnLink}>{t('links.contact')}</a>
                             </li>
                         </ul>

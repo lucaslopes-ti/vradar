@@ -1,11 +1,51 @@
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from 'next-intl/server';
+import { getMessages, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { Metadata } from 'next';
 import { locales } from '@/i18n/request';
 import VLibras from '@/components/VLibras';
 
 export function generateStaticParams() {
     return locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+    const { locale } = await params;
+    const t = await getTranslations({ locale, namespace: 'metadata' });
+
+    return {
+        title: t('title'),
+        description: t('description'),
+        keywords: t('keywords').split(',').map((k) => k.trim()),
+        alternates: {
+            canonical: `https://vradar.com.br/${locale}`,
+            languages: {
+                'en': 'https://vradar.com.br/en',
+                'pt': 'https://vradar.com.br/pt',
+            },
+        },
+        openGraph: {
+            title: t('ogTitle'),
+            description: t('ogDescription'),
+            type: "website",
+            locale: locale === 'pt' ? 'pt_BR' : 'en_US',
+            siteName: "VRadar",
+            url: `https://vradar.com.br/${locale}`
+        },
+        twitter: {
+            card: "summary_large_image",
+            title: t('twitterTitle'),
+            description: t('twitterDescription'),
+        },
+        robots: {
+            index: true,
+            follow: true,
+            googleBot: {
+                index: true,
+                follow: true,
+            },
+        }
+    };
 }
 
 export default async function LocaleLayout({

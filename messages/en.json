@@ -136,7 +136,8 @@
             "legal": "Legal",
             "terms": "Terms of Service",
             "privacy": "Privacy",
-            "refund": "Refund Policy"
+            "refund": "Refund Policy",
+            "tutorial": "Installation Tutorial"
         },
         "copyright": "© 2026 VRadar. All rights reserved."
     },
@@ -412,6 +413,113 @@
         "contact": {
             "title": "Questions about refunds?",
             "text": "We're available to help with any refund-related questions:"
+        }
+    },
+    "metadata": {
+        "title": "VRadar - Visual Accessibility for Deaf Gamers",
+        "description": "Visual accessibility tool for deaf gamers in FPS games. Transform game sounds into a precise visual radar — footsteps, gunshots, and explosions.",
+        "keywords": "VRadar, accessibility, fps games, visual radar, deaf players, deaf gamers, gaming, CS2, Valorant",
+        "ogTitle": "VRadar - Visual Accessibility for Deaf Gamers",
+        "ogDescription": "Transform all game sounds into a precise visual radar. Know exactly where every shot, step, and explosion comes from.",
+        "twitterTitle": "VRadar - Visual Accessibility for Deaf Gamers",
+        "twitterDescription": "Transform game sounds into visual indicators. Play FPS games without limits."
+    },
+    "tutorial": {
+        "title": "Step-by-Step Installation Guide – AudioRadar",
+        "subtitle": "Follow these detailed steps to install and configure VRadar on your computer.",
+        "videoPlaceholder": "Placeholder for YouTube video",
+        "step1": {
+            "title": "Download Required Files",
+            "items": [
+                "Download the VRadar installer using the available button.",
+                "Also download VBCABLE.zip from the official website: <a href=\"https://vb-audio.com/Cable/\" target=\"_blank\">https://vb-audio.com/Cable/</a>"
+            ]
+        },
+        "step2": {
+            "title": "Install VB-Cable",
+            "items": [
+                "Extract the VBCABLE.zip file.",
+                "Run the x64 version VB-Cable installer.",
+                "<strong>IMPORTANT:</strong> Restart your computer after installation."
+            ]
+        },
+        "step3": {
+            "title": "Check Sound Devices",
+            "subtitle": "After installing VB-Cable and restarting, the system may change default audio devices.",
+            "items": [
+                "Verify everything is working correctly."
+            ]
+        },
+        "step4": {
+            "title": "Access Windows Sound Settings",
+            "items": [
+                "Press Win + R.",
+                "Type: <code>mmsys.cpl</code>",
+                "Press Enter."
+            ],
+            "playback": {
+                "title": "On the \"Playback\" tab:",
+                "items": [
+                    "Check if \"CABLE Input\" is in the list."
+                ]
+            },
+            "recording": {
+                "title": "On the \"Recording\" tab:",
+                "items": [
+                    "Check if \"CABLE Output\" is in the list."
+                ]
+            }
+        },
+        "step5": {
+            "title": "Configure Devices Correctly",
+            "cableInput": {
+                "title": "CABLE Input:",
+                "items": [
+                    "Right-click on it.",
+                    "Select \"Configure Speakers\".",
+                    "Choose 7.1 Surround.",
+                    "Proceed to the end without changing anything else.",
+                    "Then: Go to Properties.",
+                    "Tab \"Advanced\".",
+                    "Select: 24 bit, 48000 Hz (Studio Quality)."
+                ]
+            },
+            "cableOutput": {
+                "title": "CABLE Output:",
+                "items": [
+                    "Go to Properties.",
+                    "Tab \"Advanced\".",
+                    "Select: 8 channel, 24 bit, 48000 Hz (Studio Quality)."
+                ]
+            }
+        },
+        "step6": {
+            "title": "Install AudioRadar (VRadar)",
+            "items": [
+                "Run the installer: <code>VRadar_setup.exe</code>",
+                "The radar interface will be displayed.",
+                "The program icon will be visible in the system tray (bottom right of the screen, near the clock)."
+            ]
+        },
+        "step7": {
+            "title": "Access VRadar Settings",
+            "subtitle": "You can open settings in two ways:",
+            "items": [
+                "Right-click the program icon in the tray.",
+                "Choose the \"Options\" option."
+            ]
+        },
+        "step8": {
+            "title": "Use with Games or Applications",
+            "items": [
+                "Open the desired game or program.",
+                "Set the game to Borderless Window mode.",
+                "Restart the game or application after these changes."
+            ]
+        },
+        "conclusion": {
+            "title": "Done!",
+            "text": "VRadar now processes sound and displays the radar interface based on real-time captured audio. You are ready to play with complete visual accessibility!"
         }
     }
 }
