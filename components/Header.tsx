@@ -99,6 +99,11 @@ export default function Header() {
                                 {t('faq')}
                             </button>
                         </li>
+                        <li>
+                            <Link href={`/${locale}/download`} className={styles.navLink}>
+                                Guia de Instalação
+                            </Link>
+                        </li>
                     </ul>
 
                     <div className={styles.navActions}>
@@ -147,6 +152,11 @@ export default function Header() {
                             <button onClick={() => scrollToSection('faq')} className={styles.mobileNavLink}>
                                 {t('faq')}
                             </button>
+                        </li>
+                        <li>
+                            <Link href={`/${locale}/download`} className={styles.mobileNavLink} onClick={() => setMobileMenuOpen(false)}>
+                                Tutorial TabMem
+                            </Link>
                         </li>
                     </ul>
                     <div className={styles.mobileActions}>
