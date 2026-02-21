@@ -1,6 +1,6 @@
 .contactSection {
-    padding: var(--space-4xl) var(--space-xl);
-    background: linear-gradient(180deg, rgba(10, 10, 10, 0) 0%, rgba(0, 210, 106, 0.05) 100%);
+    padding: var(--space-4xl) 0;
+    background-color: #000;
     position: relative;
     overflow: hidden;
 }
@@ -8,16 +8,19 @@
 .container {
     max-width: 800px;
     margin: 0 auto;
+    padding: 0 var(--space-xl);
     position: relative;
     z-index: 1;
 }
 
 .title {
-    font-size: clamp(2rem, 5vw, 3rem);
-    font-weight: 800;
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+    font-weight: 400;
     text-align: center;
-    margin-bottom: var(--space-xl);
-    background: var(--gradient-primary);
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-2xl);
+    background: linear-gradient(to right, #ffffff, #00d26a);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -27,12 +30,24 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-lg);
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(10px);
-    padding: var(--space-2xl);
-    border-radius: var(--radius-xl);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+    background: #0a0a0a;
+    padding: var(--space-3xl);
+    border-radius: var(--radius-2xl);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    position: relative;
+    transition: transform 0.3s ease;
+}
+
+/* Subtle glow matching Resend's dark aesthetic */
+.form::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    background: linear-gradient(to bottom, rgba(0, 210, 106, 0.1), transparent);
+    border-radius: inherit;
+    z-index: -1;
+    pointer-events: none;
 }
 
 .inputGroup {
@@ -42,31 +57,31 @@
 }
 
 .label {
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--color-text-secondary);
-    margin-left: var(--space-xs);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #a1a1aa;
+    margin-left: 4px;
 }
 
 .input,
 .textarea {
     width: 100%;
     padding: var(--space-md) var(--space-lg);
-    background: rgba(0, 0, 0, 0.3);
+    background: #111;
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: var(--radius-lg);
-    color: var(--color-text);
+    color: #fff;
     font-family: inherit;
     font-size: 1rem;
-    transition: all var(--transition-base);
+    transition: all 0.2s ease;
 }
 
 .input:focus,
 .textarea:focus {
     outline: none;
-    border-color: var(--color-primary);
-    background: rgba(0, 210, 106, 0.05);
-    box-shadow: 0 0 20px rgba(0, 210, 106, 0.1);
+    border-color: rgba(0, 210, 106, 0.5);
+    background: #1a1a1a;
+    box-shadow: 0 0 0 1px rgba(0, 210, 106, 0.5), 0 0 15px rgba(0, 210, 106, 0.1);
 }
 
 .textarea {
@@ -78,27 +93,34 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: var(--space-md) var(--space-xl);
-    background: var(--gradient-primary);
-    color: var(--color-background);
+    padding: 0.875rem 2rem;
+    background: #111;
+    color: #fff;
     font-size: 1rem;
-    font-weight: 700;
-    border: none;
-    border-radius: var(--radius-lg);
+    font-weight: 500;
+    border: 1px solid rgba(0, 210, 106, 0.4);
+    border-radius: 9999px;
     cursor: pointer;
-    transition: all var(--transition-base);
+    font-family: inherit;
+    transition: all 0.2s ease;
     margin-top: var(--space-md);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 10px rgba(0, 210, 106, 0.15);
 }
 
 .submitButton:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 0 30px rgba(0, 210, 106, 0.4);
+    background: #1a1a1a;
+    border-color: rgba(0, 210, 106, 0.8);
+    transform: translateY(-1px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 20px rgba(0, 210, 106, 0.25);
 }
 
 .submitButton:disabled {
     opacity: 0.7;
     cursor: not-allowed;
-    filter: saturate(0);
+    background: #222;
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: none;
+    color: #a1a1aa;
 }
 
 .successMessage {
@@ -112,11 +134,21 @@
 }
 
 .errorMessage {
-    background: rgba(255, 50, 50, 0.1);
-    border: 1px solid rgba(255, 50, 50, 0.3);
-    color: #ff4444;
+    background: rgba(255, 59, 48, 0.1);
+    border: 1px solid rgba(255, 59, 48, 0.3);
+    color: #ff3b30;
     padding: var(--space-md);
     border-radius: var(--radius-lg);
     text-align: center;
     font-weight: 500;
+}
+
+@media (max-width: 768px) {
+    .contactSection {
+        padding: var(--space-3xl) 0;
+    }
+
+    .form {
+        padding: var(--space-2xl);
+    }
 }

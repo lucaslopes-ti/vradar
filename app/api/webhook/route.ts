@@ -51,6 +51,30 @@ export async function POST(request: NextRequest) {
                 `;
 
                 console.log(`Payment confirmed for user ${userId}`);
+
+                // Send purchase notification email to support
+                try {
+                    const { Resend } = await import('resend');
+                    const resend = new Resend(process.env.RESEND_API_KEY);
+                    await resend.emails.send({
+                        from: 'VRadar <onboarding@resend.dev>',
+                        to: 'suporte@vradar.com.br',
+                        subject: 'Nova Compra Confirmada - VRadar',
+                        html: `
+                            <h1>Nova Compra VRadar</h1>
+                            <p>Um usuário acabou de concluir uma compra!</p>
+                            <ul>
+                                <li><strong>User ID:</strong> ${userId}</li>
+                                <li><strong>Stripe Customer ID:</strong> ${customerId || 'N/A'}</li>
+                                <li><strong>Stripe Session ID:</strong> ${sessionId}</li>
+                            </ul>
+                        `
+                    });
+                    console.log('Purchase notification email sent to suporte@vradar.com.br');
+                } catch (emailError) {
+                    console.error('Failed to send purchase notification email:', emailError);
+                }
+
             } else {
                 console.error('No userId in session metadata:', session.id);
             }

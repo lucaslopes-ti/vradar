@@ -1,48 +1,35 @@
 .features {
     padding: var(--space-4xl) 0;
-    background: var(--color-surface);
     position: relative;
-    opacity: 0;
-    transform: translateY(40px);
-    transition: opacity 0.8s ease, transform 0.8s ease;
-}
-
-.features.visible {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-.features .card {
-    opacity: 0;
-    transform: translateY(20px);
-    transition: all var(--transition-base), opacity 0.6s ease, transform 0.6s ease;
-}
-
-.features.visible .card {
-    opacity: 1;
-    transform: translateY(0);
+    background-color: #000;
+    overflow: hidden;
 }
 
 .featuresInner {
-    max-width: 1200px;
+    max-width: var(--container-lg);
     margin: 0 auto;
-    padding: 0 var(--space-lg);
+    padding: 0 var(--space-xl);
+    position: relative;
+    z-index: 1;
 }
 
 .header {
     text-align: center;
-    max-width: 700px;
+    max-width: 600px;
     margin: 0 auto var(--space-3xl);
 }
 
 .title {
-    font-size: clamp(2rem, 4vw, 3rem);
-    font-weight: 800;
-    margin-bottom: var(--space-md);
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-lg);
+    color: #fff;
 }
 
 .titleHighlight {
-    background: var(--gradient-primary);
+    background: linear-gradient(to right, #ffffff, #00d26a);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -50,66 +37,90 @@
 
 .subtitle {
     font-size: 1.125rem;
-    color: var(--color-text-secondary);
+    color: #a1a1aa;
+    /* Zinc 400 */
+    line-height: 1.7;
 }
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(250px, 1fr));
     gap: var(--space-xl);
 }
 
 .card {
-    padding: var(--space-xl);
-    background: var(--color-background);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
-    transition: all var(--transition-base);
+    background: #0a0a0a;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius-2xl);
+    padding: var(--space-2xl);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    position: relative;
+    overflow: hidden;
 }
 
 .card:hover {
-    border-color: var(--color-primary);
-    transform: translateY(-8px);
-    box-shadow: var(--shadow-glow);
+    transform: translateY(-5px);
+    border-color: rgba(0, 210, 106, 0.3);
+    box-shadow: 0 10px 30px -10px rgba(0, 210, 106, 0.1);
 }
 
 .iconWrapper {
-    width: 56px;
-    height: 56px;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, rgba(0, 210, 106, 0.1), rgba(0, 210, 106, 0.02));
+    border: 1px solid rgba(0, 210, 106, 0.2);
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(0, 210, 106, 0.1);
-    border-radius: var(--radius-lg);
-    margin-bottom: var(--space-lg);
+    color: var(--color-primary);
+    transition: all 0.3s ease;
+}
+
+.card:hover .iconWrapper {
+    transform: scale(1.1) rotate(5deg);
+    background: linear-gradient(135deg, rgba(0, 210, 106, 0.2), rgba(0, 210, 106, 0.05));
+    border-color: rgba(0, 210, 106, 0.4);
 }
 
 .icon {
-    width: 28px;
-    height: 28px;
-    color: var(--color-primary);
+    display: flex;
+    width: 24px;
+    height: 24px;
 }
 
 .cardTitle {
     font-size: 1.25rem;
-    font-weight: 700;
+    font-weight: 600;
+    color: #fff;
     margin-bottom: var(--space-sm);
-    color: var(--color-text);
 }
 
 .cardDescription {
-    font-size: 0.95rem;
-    color: var(--color-text-secondary);
+    font-size: 1rem;
+    color: #a1a1aa;
+    /* Zinc 400 */
     line-height: 1.6;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .grid {
         grid-template-columns: repeat(2, 1fr);
     }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
+    .features {
+        padding: var(--space-3xl) 0;
+    }
+
+    .title {
+        font-size: clamp(2rem, 8vw, 2.5rem);
+    }
+
     .grid {
         grid-template-columns: 1fr;
     }

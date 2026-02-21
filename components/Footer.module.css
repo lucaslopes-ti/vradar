@@ -1,13 +1,13 @@
 .footer {
     padding: var(--space-3xl) 0 var(--space-xl);
-    background: var(--color-background);
-    border-top: 1px solid var(--color-border);
+    background-color: #000;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .inner {
-    max-width: 1200px;
+    max-width: var(--container-lg);
     margin: 0 auto;
-    padding: 0 var(--space-lg);
+    padding: 0 var(--space-xl);
 }
 
 .top {
@@ -27,14 +27,14 @@
     gap: var(--space-sm);
     font-size: 1.5rem;
     font-weight: 800;
-    color: var(--color-text);
+    color: #fff;
     text-decoration: none;
     margin-bottom: var(--space-md);
 }
 
 .logoIcon {
-    width: 80px;
-    height: 80px;
+    width: 60px;
+    height: 60px;
     border-radius: var(--radius-md);
 }
 
@@ -42,11 +42,9 @@
     display: none;
 }
 
-
-
 .description {
     font-size: 0.95rem;
-    color: var(--color-text-secondary);
+    color: #a1a1aa;
     line-height: 1.7;
 }
 
@@ -57,8 +55,8 @@
 
 .columnTitle {
     font-size: 0.875rem;
-    font-weight: 700;
-    color: var(--color-text);
+    font-weight: 600;
+    color: #fff;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     margin-bottom: var(--space-lg);
@@ -69,13 +67,15 @@
     flex-direction: column;
     gap: var(--space-md);
     list-style: none;
+    padding: 0;
+    margin: 0;
 }
 
 .columnLink {
     font-size: 0.95rem;
-    color: var(--color-text-secondary);
+    color: #a1a1aa;
     text-decoration: none;
-    transition: color var(--transition-fast);
+    transition: color 0.2s ease;
 }
 
 .columnLink:hover {
@@ -87,12 +87,12 @@
     align-items: center;
     justify-content: space-between;
     padding-top: var(--space-xl);
-    border-top: 1px solid var(--color-border);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .copyright {
     font-size: 0.875rem;
-    color: var(--color-text-muted);
+    color: #a1a1aa;
 }
 
 .socials {
@@ -106,16 +106,19 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
+    background: #0a0a0a;
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: var(--radius-md);
-    color: var(--color-text-secondary);
-    transition: all var(--transition-fast);
+    color: #a1a1aa;
+    transition: all 0.2s ease;
 }
 
 .social:hover {
-    border-color: var(--color-primary);
+    background: #111;
+    border-color: rgba(0, 210, 106, 0.4);
     color: var(--color-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 210, 106, 0.1);
 }
 
 .socialIcon {

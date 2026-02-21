@@ -115,6 +115,7 @@ export default async function LocaleLayout({
                         })
                     }}
                 />
+                <VLibras />
             </body>
         </html>
     );
