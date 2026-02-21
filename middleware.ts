@@ -8,13 +8,11 @@ const intlMiddleware = createIntlMiddleware({
     localePrefix: 'as-needed'
 });
 
-// Protected routes that require authentication
-const protectedPaths = ['/member', '/checkout/sucesso', '/admin'];
+// Protected routes that require normal user authentication
+const protectedPaths = ['/member', '/checkout/sucesso'];
 
 function isProtectedPath(pathname: string): boolean {
-    // Check if the path (with or without locale prefix) matches a protected path
     return protectedPaths.some(path => {
-        // Match /member, /pt/member, /en/member, etc.
         const regex = new RegExp(`^(\/(${locales.join('|')}))?${path}(\/|$)`);
         return regex.test(pathname);
     });
@@ -22,26 +20,34 @@ function isProtectedPath(pathname: string): boolean {
 
 export default async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
+    const locale = locales.find(l => pathname.startsWith(`/${l}`)) || defaultLocale;
 
-    // Check if this is a protected route
+    // --- ADMIN ROUTES PROTECTION ---
+    // If accessing /admin or /pt/admin (but NOT /admin/login)
+    const isAdminRoute = new RegExp(`^(\/(${locales.join('|')}))?\/admin(\/|$)`).test(pathname);
+    const isAdminLogin = new RegExp(`^(\/(${locales.join('|')}))?\/admin\/login`).test(pathname);
+
+    if (isAdminRoute && !isAdminLogin) {
+        const adminToken = request.cookies.get('vradar_admin_token')?.value;
+        if (adminToken !== 'authenticated') {
+            const loginUrl = new URL(`/${locale}/admin/login`, request.url);
+            return NextResponse.redirect(loginUrl);
+        }
+    }
+
+    // --- NORMAL USER ROUTES PROTECTION ---
     if (isProtectedPath(pathname)) {
         const token = request.cookies.get('vradar_token')?.value;
 
-        // No token = redirect to login
         if (!token) {
-            const locale = locales.find(l => pathname.startsWith(`/${l}`)) || defaultLocale;
             const loginUrl = new URL(`/${locale}/login`, request.url);
             return NextResponse.redirect(loginUrl);
         }
 
-        // Basic JWT structure validation (full verification happens on the server)
-        // We just check if it looks like a valid JWT (3 parts separated by dots)
         const parts = token.split('.');
         if (parts.length !== 3) {
-            const locale = locales.find(l => pathname.startsWith(`/${l}`)) || defaultLocale;
             const loginUrl = new URL(`/${locale}/login`, request.url);
             const response = NextResponse.redirect(loginUrl);
-            // Clear invalid token
             response.cookies.set('vradar_token', '', { maxAge: 0, path: '/' });
             return response;
         }

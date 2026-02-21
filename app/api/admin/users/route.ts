@@ -1,38 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyToken, AUTH_COOKIE_NAME } from '@/lib/auth';
 import { sql } from '@/lib/db';
+import { ADMIN_COOKIE_NAME } from '../login/route';
 
-function isAdmin(email: string): boolean {
-    const adminEmails = (process.env.ADMIN_EMAILS || '')
-        .split(',')
-        .map(e => e.trim().toLowerCase())
-        .filter(Boolean);
-    return adminEmails.includes(email.toLowerCase());
-}
+function authenticateAdmin(request: NextRequest) {
+    const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
 
-async function authenticateAdmin(request: NextRequest) {
-    const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
-
-    if (!token) {
+    if (token !== 'authenticated') {
         return { error: NextResponse.json({ status: 'error', message: 'Não autenticado' }, { status: 401 }) };
     }
-
-    const payload = verifyToken(token);
-    if (!payload) {
-        return { error: NextResponse.json({ status: 'error', message: 'Token inválido' }, { status: 401 }) };
-    }
-
-    if (!isAdmin(payload.email)) {
-        return { error: NextResponse.json({ status: 'error', message: 'Acesso negado' }, { status: 403 }) };
-    }
-
-    return { payload };
+    return { success: true };
 }
 
 // GET /api/admin/users — List all users
 export async function GET(request: NextRequest) {
     try {
-        const auth = await authenticateAdmin(request);
+        const auth = authenticateAdmin(request);
         if (auth.error) return auth.error;
 
         const users = await sql`
@@ -51,7 +33,7 @@ export async function GET(request: NextRequest) {
 // PATCH /api/admin/users — Update user paid status
 export async function PATCH(request: NextRequest) {
     try {
-        const auth = await authenticateAdmin(request);
+        const auth = authenticateAdmin(request);
         if (auth.error) return auth.error;
 
         const body = await request.json();

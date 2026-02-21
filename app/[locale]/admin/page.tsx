@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import styles from './admin.module.css';
 
 interface User {
@@ -17,17 +18,17 @@ interface User {
 
 export default function AdminPage() {
     const locale = useLocale();
+    const router = useRouter();
     const [users, setUsers] = useState<User[]>([]);
     const [loading, setLoading] = useState(true);
-    const [accessDenied, setAccessDenied] = useState(false);
     const [search, setSearch] = useState('');
     const [togglingId, setTogglingId] = useState<number | null>(null);
 
     useEffect(() => {
         fetch('/api/admin/users')
             .then(res => {
-                if (res.status === 403 || res.status === 401) {
-                    setAccessDenied(true);
+                if (res.status === 401 || res.status === 403) {
+                    router.push(`/${locale}/admin/login`);
                     return null;
                 }
                 return res.json();
@@ -39,7 +40,13 @@ export default function AdminPage() {
             })
             .catch(console.error)
             .finally(() => setLoading(false));
-    }, []);
+    }, [locale, router]);
+
+    const handleLogout = () => {
+        // Clear cookie via document.cookie
+        document.cookie = 'vradar_admin_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+        router.push(`/${locale}/admin/login`);
+    };
 
     const togglePaid = async (userId: number, currentPaid: boolean) => {
         setTogglingId(userId);
@@ -88,24 +95,7 @@ export default function AdminPage() {
         return (
             <div className={styles.adminContainer}>
                 <div className={styles.loadingContainer}>
-                    <p className={styles.loadingText}>Carregando...</p>
-                </div>
-            </div>
-        );
-    }
-
-    if (accessDenied) {
-        return (
-            <div className={styles.adminContainer}>
-                <div className={styles.accessDenied}>
-                    <div className={styles.accessDeniedIcon}>🚫</div>
-                    <h2 className={styles.accessDeniedTitle}>Acesso Negado</h2>
-                    <p className={styles.accessDeniedText}>
-                        Você não tem permissão para acessar esta página.
-                    </p>
-                    <Link href={`/${locale}`} className={styles.backButton} style={{ marginTop: '1.5rem', display: 'inline-flex' }}>
-                        ← Voltar ao início
-                    </Link>
+                    <p className={styles.loadingText}>Carregando painel...</p>
                 </div>
             </div>
         );
@@ -126,9 +116,9 @@ export default function AdminPage() {
                     </Link>
                     <h1 className={styles.title}>Painel Admin</h1>
                 </div>
-                <Link href={`/${locale}/member`} className={styles.backButton}>
-                    ← Área do Membro
-                </Link>
+                <button onClick={handleLogout} className={styles.backButton}>
+                    Sair do Admin
+                </button>
             </header>
 
             {/* Stats */}
