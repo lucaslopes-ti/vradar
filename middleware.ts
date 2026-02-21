@@ -9,7 +9,7 @@ const intlMiddleware = createIntlMiddleware({
 });
 
 // Protected routes that require authentication
-const protectedPaths = ['/member', '/checkout/sucesso'];
+const protectedPaths = ['/member', '/checkout/sucesso', '/admin'];
 
 function isProtectedPath(pathname: string): boolean {
     // Check if the path (with or without locale prefix) matches a protected path
