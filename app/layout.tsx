@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
+import { Inter } from "next/font/google";
+
+const inter = Inter({ subsets: ["latin"] });
 
 export const viewport: Viewport = {
   themeColor: '#0A0A0A',
@@ -28,10 +31,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <>
-      {children}
-      {/* Analytics para rastreamento de páginas */}
-      <Analytics />
-    </>
+    <html lang="en" className={inter.className}>
+      <body>
+        {children}
+        {/* Analytics para rastreamento de páginas */}
+        <Analytics />
+      </body>
+    </html>
   );
 }

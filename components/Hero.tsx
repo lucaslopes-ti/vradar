@@ -1,10 +1,13 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import Image from 'next/image';
 import styles from './Hero.module.css';
 
 export default function Hero() {
     const t = useTranslations('hero');
+    const [isVideoLoaded, setIsVideoLoaded] = useState(false);
 
     const scrollToPricing = () => {
         const element = document.getElementById('pricing');
@@ -46,18 +49,40 @@ export default function Hero() {
                     </div>
                 </div>
 
-                {/* Right - Video Demo */}
+                {/* Right - Video Demo (Lite YouTube Embed) */}
                 <div className={styles.heroVisual}>
                     <div className={styles.videoDemo}>
                         <div className={styles.videoContainer}>
-                            <iframe
-                                className={styles.videoEmbed}
-                                src="https://www.youtube.com/embed/IiwogwG3G6k?rel=0&modestbranding=1&showinfo=0&controls=1&cc_load_policy=1&iv_load_policy=3&fs=1&disablekb=0&playsinline=1"
-                                title="VRadar - Demonstração do Software"
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                                allowFullScreen
-                                loading="lazy"
-                            />
+                            {!isVideoLoaded ? (
+                                <button
+                                    className={styles.videoFacade}
+                                    onClick={() => setIsVideoLoaded(true)}
+                                    aria-label="Play Video"
+                                >
+                                    <Image
+                                        src="https://img.youtube.com/vi/IiwogwG3G6k/maxresdefault.jpg"
+                                        alt="VRadar Demo"
+                                        fill
+                                        style={{ objectFit: 'cover' }}
+                                        quality={85}
+                                    />
+                                    <div className={styles.playButtonWrapper}>
+                                        <div className={styles.playButton}>
+                                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                                <path d="M8 5v14l11-7z" />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                </button>
+                            ) : (
+                                <iframe
+                                    className={styles.videoEmbed}
+                                    src="https://www.youtube.com/embed/IiwogwG3G6k?rel=0&modestbranding=1&showinfo=0&autoplay=1&controls=1&cc_load_policy=1&iv_load_policy=3&fs=1&disablekb=0&playsinline=1"
+                                    title="VRadar - Demonstração do Software"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                                    allowFullScreen
+                                />
+                            )}
                         </div>
                     </div>
                 </div>

@@ -27,6 +27,7 @@ export default function VLibras() {
         // Load VLibras script
         const script = document.createElement('script');
         script.src = 'https://vlibras.gov.br/app/vlibras-plugin.js';
+        script.defer = true;
         script.onload = () => {
             // @ts-expect-error - VLibras global
             new window.VLibras.Widget('https://vlibras.gov.br/app');
