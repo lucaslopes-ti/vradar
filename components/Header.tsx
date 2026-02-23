@@ -78,6 +78,7 @@ export default function Header() {
                         width={80}
                         height={80}
                         className={styles.logoIcon}
+                        priority
                     />
                     <span className={styles.logoText}>VRadar</span>
                 </Link>

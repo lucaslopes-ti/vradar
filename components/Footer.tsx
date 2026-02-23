@@ -28,7 +28,7 @@ export default function Footer() {
                     </div>
 
                     <div className={styles.column}>
-                        <h4 className={styles.columnTitle}>{t('links.product')}</h4>
+                        <h3 className={styles.columnTitle}>{t('links.product')}</h3>
                         <ul className={styles.columnLinks}>
                             <li>
                                 <a href="#features" className={styles.columnLink}>{t('links.features')}</a>
@@ -43,7 +43,7 @@ export default function Footer() {
                     </div>
 
                     <div className={styles.column}>
-                        <h4 className={styles.columnTitle}>{t('links.support')}</h4>
+                        <h3 className={styles.columnTitle}>{t('links.support')}</h3>
                         <ul className={styles.columnLinks}>
                             <li>
                                 <a href="#faq" className={styles.columnLink}>{t('links.faq')}</a>
@@ -58,7 +58,7 @@ export default function Footer() {
                     </div>
 
                     <div className={styles.column}>
-                        <h4 className={styles.columnTitle}>{t('links.legal')}</h4>
+                        <h3 className={styles.columnTitle}>{t('links.legal')}</h3>
                         <ul className={styles.columnLinks}>
                             <li>
                                 <Link href={`/${locale}/termos`} className={styles.columnLink}>{t('links.terms')}</Link>

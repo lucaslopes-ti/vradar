@@ -17,11 +17,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
         title: t('title'),
         description: t('description'),
         keywords: t('keywords').split(',').map((k) => k.trim()),
+        metadataBase: new URL('https://www.vradar.com.br'),
         alternates: {
-            canonical: `https://vradar.com.br/${locale}`,
+            canonical: `https://www.vradar.com.br/${locale}`,
             languages: {
-                'en': 'https://vradar.com.br/en',
-                'pt': 'https://vradar.com.br/pt',
+                'en': 'https://www.vradar.com.br/en',
+                'pt': 'https://www.vradar.com.br/pt',
             },
         },
         openGraph: {
@@ -30,10 +31,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
             type: "website",
             locale: locale === 'pt' ? 'pt_BR' : 'en_US',
             siteName: "VRadar",
-            url: `https://vradar.com.br/${locale}`,
+            url: `https://www.vradar.com.br/${locale}`,
             images: [
                 {
-                    url: 'https://vradar.com.br/images/og-image.png',
+                    url: 'https://www.vradar.com.br/images/og-image.png',
                     width: 1200,
                     height: 630,
                     alt: 'VRadar - Visual Accessibility for Deaf Gamers',
@@ -44,7 +45,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
             card: "summary_large_image",
             title: t('twitterTitle'),
             description: t('twitterDescription'),
-            images: ['https://vradar.com.br/images/og-image.png'],
+            images: ['https://www.vradar.com.br/images/og-image.png'],
         },
         robots: {
             index: true,
