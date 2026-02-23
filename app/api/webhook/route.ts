@@ -10,7 +10,7 @@ function getStripe() {
 
 export async function POST(request: NextRequest) {
     try {
-        const body = await request.text();
+        const payloadString = await request.text();
         const signature = request.headers.get('stripe-signature');
 
         if (!signature) {
@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
         let event: Stripe.Event;
 
         try {
-            event = getStripe().webhooks.constructEvent(body, signature, process.env.STRIPE_WEBHOOK_SECRET!);
+            event = getStripe().webhooks.constructEvent(payloadString, signature, process.env.STRIPE_WEBHOOK_SECRET!);
         } catch (err) {
             console.error('Webhook signature verification failed:', err);
             return NextResponse.json(
