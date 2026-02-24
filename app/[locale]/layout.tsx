@@ -2,8 +2,11 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
+import { Inter } from "next/font/google";
 import { locales } from '@/i18n/request';
 import VLibras from '@/components/VLibras';
+
+const inter = Inter({ subsets: ["latin"] });
 
 export function generateStaticParams() {
     return locales.map((locale) => ({ locale }));
@@ -74,7 +77,7 @@ export default async function LocaleLayout({
     const messages = await getMessages();
 
     return (
-        <html lang={locale}>
+        <html lang={locale} className={inter.className}>
             <head>
                 <link rel="icon" href="/favicon.ico" sizes="any" />
                 <link rel="icon" href="/favicon.png" type="image/png" sizes="256x256" />
