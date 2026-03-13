@@ -5,6 +5,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { track } from '@vercel/analytics';
 import styles from '../(auth)/auth.module.css';
 
 interface VersionInfo {
@@ -135,6 +136,10 @@ export default function MemberPage() {
                         href={versionInfo?.url || '/download/VRadar_Setup.zip'}
                         className={styles.downloadButton}
                         download
+                        onClick={() => track('download_click', {
+                            version: versionInfo?.version ?? 'unknown',
+                            email: user?.email ?? 'unknown',
+                        })}
                     >
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
