@@ -5,7 +5,6 @@ import { useTranslations, useLocale } from 'next-intl';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { track } from '@vercel/analytics';
 import styles from '../(auth)/auth.module.css';
 
 interface VersionInfo {
@@ -29,18 +28,21 @@ export default function MemberPage() {
     const [user, setUser] = useState<UserInfo | null>(null);
     const [loading, setLoading] = useState(true);
     const [checkoutLoading, setCheckoutLoading] = useState(false);
+    const [downloadCount, setDownloadCount] = useState<number | null>(null);
 
     useEffect(() => {
         // Fetch user info and version info
         Promise.all([
             fetch('/api/me').then(res => res.json()),
             fetch('/api/version').then(res => res.json()),
+            fetch('/api/download-count').then(res => res.json()),
         ])
-            .then(([userData, versionData]) => {
+            .then(([userData, versionData, countData]) => {
                 if (userData.status === 'success') {
                     setUser(userData.user);
                 }
                 setVersionInfo(versionData);
+                setDownloadCount(countData.count ?? 0);
             })
             .catch(console.error)
             .finally(() => setLoading(false));
@@ -136,10 +138,19 @@ export default function MemberPage() {
                         href={versionInfo?.url || '/download/VRadar_Setup.zip'}
                         className={styles.downloadButton}
                         download
-                        onClick={() => track('download_click', {
-                            version: versionInfo?.version ?? 'unknown',
-                            email: user?.email ?? 'unknown',
-                        })}
+                        onClick={() => {
+                            fetch('/api/download-count', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    email: user?.email ?? 'unknown',
+                                    version: versionInfo?.version ?? 'unknown',
+                                }),
+                            })
+                                .then(res => res.json())
+                                .then(data => setDownloadCount(data.count))
+                                .catch(console.error);
+                        }}
                     >
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -147,6 +158,11 @@ export default function MemberPage() {
                             <line x1="12" y1="15" x2="12" y2="3" />
                         </svg>
                         {t('downloadButton')}
+                        {downloadCount !== null && (
+                            <span style={{ marginLeft: '0.5rem', fontSize: '0.85em', opacity: 0.85 }}>
+                                ({downloadCount.toLocaleString()} downloads)
+                            </span>
+                        )}
                     </a>
 
                     {versionInfo && (

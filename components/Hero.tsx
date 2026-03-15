@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import styles from './Hero.module.css';
@@ -8,6 +8,14 @@ import styles from './Hero.module.css';
 export default function Hero() {
     const t = useTranslations('hero');
     const [isVideoLoaded, setIsVideoLoaded] = useState(false);
+    const [downloadCount, setDownloadCount] = useState<number | null>(null);
+
+    useEffect(() => {
+        fetch('/api/download-count')
+            .then(res => res.json())
+            .then(data => setDownloadCount(data.count ?? 0))
+            .catch(console.error);
+    }, []);
 
     const scrollToPricing = () => {
         const element = document.getElementById('pricing');
@@ -47,6 +55,17 @@ export default function Hero() {
                             {t('cta_secondary')}
                         </button>
                     </div>
+
+                    {downloadCount !== null && downloadCount > 0 && (
+                        <p className={styles.highlight}>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ display: 'inline', verticalAlign: 'middle', marginRight: '0.4rem' }}>
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            {downloadCount.toLocaleString()} downloads
+                        </p>
+                    )}
                 </div>
 
                 {/* Right - Video Demo (Lite YouTube Embed) */}
