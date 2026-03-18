@@ -89,7 +89,15 @@
     },
     "testimonials": {
         "title": "What Our Users Say",
-        "subtitle": "Thousands of deaf gamers have already transformed their gaming experience"
+        "subtitle": "Deaf gamers have already transformed their gaming experience with VRadar",
+        "video1": {
+            "name": "Deaf Gamer Testimonial",
+            "description": "See how VRadar transformed this deaf gamer's experience."
+        },
+        "video2": {
+            "name": "Gameplay with VRadar",
+            "description": "Watch real gameplay of a deaf gamer using VRadar in action."
+        }
     },
     "faq": {
         "title": "Frequently Asked Questions",

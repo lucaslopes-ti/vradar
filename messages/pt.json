@@ -90,7 +90,15 @@
   },
   "testimonials": {
     "title": "O que nossos usuários dizem",
-    "subtitle": "Milhares de jogadores surdos já transformaram sua experiência de jogo"
+    "subtitle": "Jogadores surdos já transformaram sua experiência de jogo com o VRadar",
+    "video1": {
+      "name": "Depoimento de Jogador Surdo",
+      "description": "Veja como o VRadar transformou a experiência de jogo deste jogador surdo."
+    },
+    "video2": {
+      "name": "Gameplay com VRadar",
+      "description": "Assista a gameplay real de um jogador surdo usando o VRadar em ação."
+    }
   },
   "faq": {
     "title": "Perguntas Frequentes",

@@ -1,0 +1,257 @@
+.testimonials {
+    padding: var(--space-4xl) 0;
+    background-color: #000;
+    position: relative;
+    overflow: hidden;
+}
+
+.inner {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 var(--space-xl);
+    position: relative;
+    z-index: 1;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: var(--space-3xl);
+}
+
+.title {
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-lg);
+    background: linear-gradient(to right, #ffffff, #00d26a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.subtitle {
+    font-size: 1.125rem;
+    color: #a1a1aa;
+    line-height: 1.7;
+}
+
+/* Carousel */
+.carousel {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.navButton {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.navButton:hover {
+    background: rgba(0, 210, 106, 0.1);
+    border-color: rgba(0, 210, 106, 0.3);
+    color: #00d26a;
+}
+
+.navButton svg {
+    width: 20px;
+    height: 20px;
+}
+
+.slideContainer {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+}
+
+.slide {
+    display: none;
+}
+
+.slideActive {
+    display: block;
+    animation: fadeIn 0.4s ease;
+}
+
+/* Video */
+.videoWrapper {
+    margin-bottom: var(--space-lg);
+}
+
+.videoContainer {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    background: #0a0a0a;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.videoFacade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    background: #000;
+}
+
+.thumbnail {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
+    inset: 0;
+}
+
+.videoEmbed {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.playButtonWrapper {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.3);
+    transition: background 0.2s ease;
+}
+
+.videoFacade:hover .playButtonWrapper {
+    background: rgba(0, 0, 0, 0.15);
+}
+
+.playButton {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 210, 106, 0.9);
+    border-radius: 50%;
+    color: #fff;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.videoFacade:hover .playButton {
+    transform: scale(1.1);
+    background: #00d26a;
+}
+
+.playButton svg {
+    width: 28px;
+    height: 28px;
+    margin-left: 3px;
+}
+
+.videoInfo {
+    text-align: center;
+}
+
+.videoName {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: var(--space-xs);
+}
+
+.videoDesc {
+    font-size: 0.95rem;
+    color: #a1a1aa;
+    line-height: 1.5;
+}
+
+/* Dots */
+.dots {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-sm);
+    margin-top: var(--space-xl);
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.2s ease;
+}
+
+.dot:hover {
+    border-color: rgba(0, 210, 106, 0.5);
+}
+
+.dotActive {
+    background: #00d26a;
+    border-color: #00d26a;
+}
+
+/* Animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .testimonials {
+        padding: var(--space-3xl) 0;
+    }
+
+    .carousel {
+        gap: var(--space-sm);
+    }
+
+    .navButton {
+        width: 36px;
+        height: 36px;
+    }
+
+    .navButton svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .playButton {
+        width: 48px;
+        height: 48px;
+    }
+
+    .playButton svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .videoName {
+        font-size: 1.1rem;
+    }
+}
