@@ -10,7 +10,7 @@
             "headers": [
                 {
                     "key": "Access-Control-Allow-Origin",
-                    "value": "*"
+                    "value": "https://vradar.com.br"
                 },
                 {
                     "key": "Access-Control-Allow-Methods",

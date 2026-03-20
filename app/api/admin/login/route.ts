@@ -1,25 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-export const ADMIN_COOKIE_NAME = 'vradar_admin_token';
-export const ADMIN_COOKIE_OPTIONS = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax' as const,
-    maxAge: 60 * 60 * 24 * 7, // 7 days
-    path: '/',
-};
+import { signAdminToken, ADMIN_COOKIE_NAME, ADMIN_COOKIE_OPTIONS } from '@/lib/auth';
+import { adminLoginSchema } from '@/lib/api-types';
 
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
-        const { password } = body;
-
-        if (!password) {
+        const result = adminLoginSchema.safeParse(body);
+        if (!result.success) {
             return NextResponse.json(
-                { status: 'error', message: 'Senha é obrigatória' },
+                { status: 'error', message: result.error.issues[0].message },
                 { status: 400 }
             );
         }
+
+        const { password } = result.data;
 
         const adminPassword = process.env.ADMIN_PASSWORD;
 
@@ -38,9 +32,7 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Senha bateu - cria "token" simples pro admin (pode ser o própio valor, ou hash
-        // Mas como é apenas 1 admin, usamos "authenticated"
-        const token = 'authenticated';
+        const token = signAdminToken({ role: 'admin' });
 
         const response = NextResponse.json({ status: 'success' });
         response.cookies.set(ADMIN_COOKIE_NAME, token, ADMIN_COOKIE_OPTIONS);

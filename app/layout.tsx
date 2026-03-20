@@ -17,7 +17,7 @@ export const metadata: Metadata = {
       { url: "/favicon.svg", type: "image/svg+xml" },
     ],
     apple: [
-      { url: "/images/Logotipo sem fundo Vradar.png" },
+      { url: "/images/logo-vradar.png" },
     ],
   }
 };

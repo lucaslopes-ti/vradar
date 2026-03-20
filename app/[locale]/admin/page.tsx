@@ -42,9 +42,8 @@ export default function AdminPage() {
             .finally(() => setLoading(false));
     }, [locale, router]);
 
-    const handleLogout = () => {
-        // Clear cookie via document.cookie
-        document.cookie = 'vradar_admin_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+    const handleLogout = async () => {
+        await fetch('/api/admin/logout', { method: 'POST' });
         router.push(`/${locale}/admin/login`);
     };
 
@@ -107,7 +106,7 @@ export default function AdminPage() {
                 <div className={styles.headerLeft}>
                     <Link href={`/${locale}`} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', textDecoration: 'none' }}>
                         <Image
-                            src="/images/Logotipo sem fundo Vradar.png"
+                            src="/images/logo-vradar.png"
                             alt="VRadar"
                             width={36}
                             height={36}

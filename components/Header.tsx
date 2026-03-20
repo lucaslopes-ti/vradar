@@ -73,7 +73,7 @@ export default function Header() {
             <div className={styles.headerContent}>
                 <Link href={`/${locale}`} className={styles.logo}>
                     <Image
-                        src="/images/Logotipo sem fundo Vradar.png"
+                        src="/images/logo-vradar.png"
                         alt="VRadar"
                         width={80}
                         height={80}
@@ -103,7 +103,7 @@ export default function Header() {
                         </li>
                         <li>
                             <Link href={`/${locale}/download`} className={styles.navLink}>
-                                Guia de Instalação
+                                {t('installGuide')}
                             </Link>
                         </li>
                     </ul>
@@ -157,7 +157,7 @@ export default function Header() {
                         </li>
                         <li>
                             <Link href={`/${locale}/download`} className={styles.mobileNavLink} onClick={() => setMobileMenuOpen(false)}>
-                                Tutorial TabMem
+                                {t('installGuide')}
                             </Link>
                         </li>
                     </ul>

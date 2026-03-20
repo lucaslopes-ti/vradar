@@ -82,7 +82,7 @@ export default function MemberPage() {
                 <header className={styles.memberHeader}>
                     <Link href={`/${locale}`} className={styles.logo}>
                         <Image
-                            src="/images/Logotipo sem fundo Vradar.png"
+                            src="/images/logo-vradar.png"
                             alt="VRadar"
                             width={40}
                             height={40}
@@ -103,7 +103,7 @@ export default function MemberPage() {
             <header className={styles.memberHeader}>
                 <Link href={`/${locale}`} className={styles.logo}>
                     <Image
-                        src="/images/Logotipo sem fundo Vradar.png"
+                        src="/images/logo-vradar.png"
                         alt="VRadar"
                         width={40}
                         height={40}

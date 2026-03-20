@@ -1,13 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import Stripe from 'stripe';
 import { sql } from '@/lib/db';
 import { verifyToken, AUTH_COOKIE_NAME } from '@/lib/auth';
-
-function getStripe() {
-    return new Stripe(process.env.STRIPE_SECRET_KEY!, {
-        apiVersion: '2026-01-28.clover',
-    });
-}
+import { getStripe } from '@/lib/stripe';
+import { verifyPaymentSchema } from '@/lib/api-types';
 
 export async function POST(request: NextRequest) {
     try {
@@ -22,11 +17,15 @@ export async function POST(request: NextRequest) {
         }
 
         const body = await request.json();
-        const { session_id } = body;
-
-        if (!session_id) {
-            return NextResponse.json({ status: 'error', message: 'session_id é obrigatório' }, { status: 400 });
+        const result = verifyPaymentSchema.safeParse(body);
+        if (!result.success) {
+            return NextResponse.json(
+                { status: 'error', message: result.error.issues[0].message },
+                { status: 400 }
+            );
         }
+
+        const { session_id } = result.data;
 
         // Retrieve session from Stripe to verify payment
         const stripe = getStripe();

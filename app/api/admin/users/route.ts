@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
-import { ADMIN_COOKIE_NAME } from '../login/route';
+import { verifyAdminToken, ADMIN_COOKIE_NAME } from '@/lib/auth';
+import { adminUserPatchSchema } from '@/lib/api-types';
 
 function authenticateAdmin(request: NextRequest) {
     const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
 
-    if (token !== 'authenticated') {
+    if (!token || !verifyAdminToken(token)) {
         return { error: NextResponse.json({ status: 'error', message: 'Não autenticado' }, { status: 401 }) };
     }
     return { success: true };
@@ -37,14 +38,15 @@ export async function PATCH(request: NextRequest) {
         if (auth.error) return auth.error;
 
         const body = await request.json();
-        const { userId, paid } = body;
-
-        if (!userId || typeof paid !== 'boolean') {
+        const result = adminUserPatchSchema.safeParse(body);
+        if (!result.success) {
             return NextResponse.json(
-                { status: 'error', message: 'userId e paid são obrigatórios' },
+                { status: 'error', message: result.error.issues[0].message },
                 { status: 400 }
             );
         }
+
+        const { userId, paid } = result.data;
 
         await sql`
             UPDATE users SET paid = ${paid} WHERE id = ${userId}

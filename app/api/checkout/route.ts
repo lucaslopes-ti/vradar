@@ -1,12 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import Stripe from 'stripe';
 import { verifyToken, AUTH_COOKIE_NAME } from '@/lib/auth';
+import { getStripe } from '@/lib/stripe';
+import { checkoutSchema } from '@/lib/api-types';
+import { getPricing } from '@/lib/pricing';
 
-function getStripe() {
-    return new Stripe(process.env.STRIPE_SECRET_KEY!, {
-        apiVersion: '2026-01-28.clover',
-    });
-}
 export async function POST(request: NextRequest) {
     try {
         // Check for auth token
@@ -29,13 +26,18 @@ export async function POST(request: NextRequest) {
         }
 
         const body = await request.json();
-        const { locale = 'pt' } = body;
+        const result = checkoutSchema.safeParse(body);
+        if (!result.success) {
+            return NextResponse.json(
+                { status: 'error', message: result.error.issues[0].message },
+                { status: 400 }
+            );
+        }
 
-        // Determine pricing based on locale
+        const { locale } = result.data;
+        const pricing = getPricing(locale);
+
         const isBRL = locale === 'pt';
-        const currency = isBRL ? 'brl' : 'usd';
-        const unitAmount = isBRL ? 7900 : 2000; // R$79 (promo) or $20 in cents
-
         const origin = request.headers.get('origin') || 'https://vradar.com.br';
 
         // Create Stripe Checkout session
@@ -44,14 +46,14 @@ export async function POST(request: NextRequest) {
             line_items: [
                 {
                     price_data: {
-                        currency,
+                        currency: pricing.currency,
                         product_data: {
                             name: 'VRadar - Licença Vitalícia',
                             description: isBRL
                                 ? 'Acesso permanente ao VRadar com atualizações gratuitas'
                                 : 'Permanent access to VRadar with free updates',
                         },
-                        unit_amount: unitAmount,
+                        unit_amount: pricing.amount,
                     },
                     quantity: 1,
                 },

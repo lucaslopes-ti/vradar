@@ -1,26 +1,30 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
-import { Resend } from 'resend';
+import { getResend, EMAIL_FROM } from '@/lib/email';
+import { detectLocale } from '@/lib/utils';
+import { forgotPasswordSchema } from '@/lib/api-types';
 import crypto from 'crypto';
 
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
-        const { email } = body;
+        const result = forgotPasswordSchema.safeParse(body);
 
-        if (!email) {
+        if (!result.success) {
             return NextResponse.json(
-                { status: 'error', message: 'Email é obrigatório' },
+                { status: 'error', message: result.error.issues[0].message },
                 { status: 400 }
             );
         }
 
+        const { email } = result.data;
+
         // Find user
-        const result = await sql`
+        const dbResult = await sql`
             SELECT id, name FROM users WHERE LOWER(email) = LOWER(${email})
         `;
 
-        const user = result[0];
+        const user = dbResult[0];
 
         // Always return success (don't reveal if email exists)
         if (!user) {
@@ -39,14 +43,15 @@ export async function POST(request: NextRequest) {
             WHERE id = ${user.id}
         `;
 
-        // Determine the origin for the reset link
+        // Determine the origin and locale for the reset link
         const origin = request.headers.get('origin') || 'https://vradar.com.br';
-        const resetLink = `${origin}/pt/redefinir-senha?token=${token}`;
+        const locale = detectLocale(request);
+        const resetLink = `${origin}/${locale}/redefinir-senha?token=${token}`;
 
         // Send email via Resend
-        const resend = new Resend(process.env.RESEND_API_KEY);
+        const resend = getResend();
         await resend.emails.send({
-            from: 'VRadar <noreply@vradar.com.br>',
+            from: EMAIL_FROM,
             to: [email],
             subject: 'Redefinir sua senha - VRadar',
             html: `

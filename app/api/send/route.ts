@@ -1,21 +1,24 @@
 import { NextResponse } from 'next/server';
-import { Resend } from 'resend';
+import { getResend, EMAIL_FROM } from '@/lib/email';
+import { contactSchema } from '@/lib/api-types';
 
 export async function POST(request: Request) {
-  const resend = new Resend(process.env.RESEND_API_KEY);
-
   try {
-    const { name, email, message } = await request.json();
+    const body = await request.json();
+    const result = contactSchema.safeParse(body);
 
-    if (!name || !email || !message) {
+    if (!result.success) {
       return NextResponse.json(
-        { error: 'Missing required fields' },
+        { status: 'error', message: result.error.issues[0].message },
         { status: 400 }
       );
     }
 
+    const { name, email, message } = result.data;
+
+    const resend = getResend();
     const data = await resend.emails.send({
-      from: 'VRadar <noreply@vradar.com.br>',
+      from: EMAIL_FROM,
       to: ['vradar.oficial@gmail.com'],
       subject: `New Contact from ${name}`,
       text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,

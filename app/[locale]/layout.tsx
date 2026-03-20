@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
         title: t('title'),
         description: t('description'),
         keywords: t('keywords').split(',').map((k) => k.trim()),
-        metadataBase: new URL('https://www.vradar.com.br'),
+        metadataBase: new URL('https://vradar.com.br'),
         alternates: {
             canonical: `https://www.vradar.com.br/${locale}`,
             languages: {
@@ -87,9 +87,9 @@ export default async function LocaleLayout({
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
                 <link rel="dns-prefetch" href="https://www.youtube.com" />
-                <link rel="preload" href="/images/Logotipo sem fundo Vradar.png" as="image" />
+                <link rel="preload" href="/images/logo-vradar.png" as="image" />
             </head>
-            <body>
+            <body suppressHydrationWarning>
                 <a href="#main-content" className="skip-link">
                     {locale === 'pt' ? 'Pular para conteúdo principal' : 'Skip to main content'}
                 </a>
@@ -110,11 +110,6 @@ export default async function LocaleLayout({
                                 "@type": "Offer",
                                 "price": "79",
                                 "priceCurrency": "BRL"
-                            },
-                            "aggregateRating": {
-                                "@type": "AggregateRating",
-                                "ratingValue": "4.9",
-                                "ratingCount": "5000"
                             }
                         })
                     }}

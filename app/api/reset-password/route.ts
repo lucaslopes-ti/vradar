@@ -1,34 +1,30 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
 import { hashPassword } from '@/lib/auth';
+import { resetPasswordSchema } from '@/lib/api-types';
 
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
-        const { token, newPassword } = body;
+        const result = resetPasswordSchema.safeParse(body);
 
-        if (!token || !newPassword) {
+        if (!result.success) {
             return NextResponse.json(
-                { status: 'error', message: 'Token e nova senha são obrigatórios' },
+                { status: 'error', message: result.error.issues[0].message },
                 { status: 400 }
             );
         }
 
-        if (newPassword.length < 6) {
-            return NextResponse.json(
-                { status: 'error', message: 'A senha deve ter pelo menos 6 caracteres' },
-                { status: 400 }
-            );
-        }
+        const { token, newPassword } = result.data;
 
         // Find user with valid reset token
-        const result = await sql`
+        const dbResult = await sql`
             SELECT id FROM users
             WHERE reset_token = ${token}
               AND reset_token_expires > NOW()
         `;
 
-        const user = result[0];
+        const user = dbResult[0];
 
         if (!user) {
             return NextResponse.json(

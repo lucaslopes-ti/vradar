@@ -16,7 +16,7 @@ export default function Footer() {
                     <div className={styles.brand}>
                         <Link href={`/${locale}`} className={styles.logo}>
                             <Image
-                                src="/images/Logotipo sem fundo Vradar.png"
+                                src="/images/logo-vradar.png"
                                 alt="VRadar"
                                 width={80}
                                 height={80}
@@ -74,7 +74,7 @@ export default function Footer() {
                 </div>
 
                 <div className={styles.bottom}>
-                    <p className={styles.copyright}>{t('copyright')}</p>
+                    <p className={styles.copyright}>{t('copyright').replace('2026', new Date().getFullYear().toString())}</p>
 
                     <div className={styles.socials}>
                         <a href="https://discord.com/invite/AKKEf8Pp" target="_blank" rel="noopener noreferrer" className={styles.social} aria-label="Discord">

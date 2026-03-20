@@ -1,31 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
 import { hashPassword } from '@/lib/auth';
-import { Resend } from 'resend';
-
-function generateCode(): string {
-    return Math.floor(100000 + Math.random() * 900000).toString();
-}
+import { getResend, EMAIL_FROM } from '@/lib/email';
+import { generateVerificationCode } from '@/lib/utils';
+import { registerSchema } from '@/lib/api-types';
 
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
-        const { name, email, password } = body;
+        const result = registerSchema.safeParse(body);
 
-        // Validate input
-        if (!name || !email || !password) {
+        if (!result.success) {
             return NextResponse.json(
-                { status: 'error', message: 'Todos os campos são obrigatórios' },
+                { status: 'error', message: result.error.issues[0].message },
                 { status: 400 }
             );
         }
 
-        if (password.length < 6) {
-            return NextResponse.json(
-                { status: 'error', message: 'A senha deve ter pelo menos 6 caracteres' },
-                { status: 400 }
-            );
-        }
+        const { name, email, password } = result.data;
 
         // Check if user already exists
         const existing = await sql`
@@ -35,7 +27,7 @@ export async function POST(request: NextRequest) {
         if (existing.length > 0) {
             // If user exists but hasn't verified email, resend code
             if (!existing[0].email_verified) {
-                const code = generateCode();
+                const code = generateVerificationCode();
                 const expires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
 
                 await sql`
@@ -44,9 +36,9 @@ export async function POST(request: NextRequest) {
                 `;
 
                 // Send verification email
-                const resend = new Resend(process.env.RESEND_API_KEY);
+                const resend = getResend();
                 await resend.emails.send({
-                    from: 'VRadar <noreply@vradar.com.br>',
+                    from: EMAIL_FROM,
                     to: [email],
                     subject: 'Código de verificação - VRadar',
                     html: `
@@ -73,7 +65,7 @@ export async function POST(request: NextRequest) {
 
         // Hash password and create user
         const passwordHash = await hashPassword(password);
-        const code = generateCode();
+        const code = generateVerificationCode();
         const expires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
 
         await sql`
@@ -82,9 +74,9 @@ export async function POST(request: NextRequest) {
         `;
 
         // Send verification email
-        const resend = new Resend(process.env.RESEND_API_KEY);
+        const resend = getResend();
         await resend.emails.send({
-            from: 'VRadar <onboarding@resend.dev>',
+            from: EMAIL_FROM,
             to: [email],
             subject: 'Código de verificação - VRadar',
             html: `

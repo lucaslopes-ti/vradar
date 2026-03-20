@@ -29,7 +29,7 @@ export default async function middleware(request: NextRequest) {
 
     if (isAdminRoute && !isAdminLogin) {
         const adminToken = request.cookies.get('vradar_admin_token')?.value;
-        if (adminToken !== 'authenticated') {
+        if (!adminToken || adminToken?.split('.').length !== 3) {
             const loginUrl = new URL(`/${locale}/admin/login`, request.url);
             return NextResponse.redirect(loginUrl);
         }
@@ -41,12 +41,14 @@ export default async function middleware(request: NextRequest) {
 
         if (!token) {
             const loginUrl = new URL(`/${locale}/login`, request.url);
+            loginUrl.searchParams.set('redirect', pathname);
             return NextResponse.redirect(loginUrl);
         }
 
         const parts = token.split('.');
         if (parts.length !== 3) {
             const loginUrl = new URL(`/${locale}/login`, request.url);
+            loginUrl.searchParams.set('redirect', pathname);
             const response = NextResponse.redirect(loginUrl);
             response.cookies.set('vradar_token', '', { maxAge: 0, path: '/' });
             return response;

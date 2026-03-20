@@ -26,16 +26,18 @@ export default function LoginPage() {
             const response = await fetch('/api/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, senha: password }),
+                body: JSON.stringify({ email, password }),
             });
 
             const data = await response.json();
 
-            if (data.status === 'aprovado') {
-                // Cookie is set by the API, so just redirect to member area
-                router.push(`/${locale}/member`);
+            if (data.status === 'success') {
+                // Cookie is set by the API, so just redirect
+                const searchParams = new URLSearchParams(globalThis.location.search);
+                const redirectTo = searchParams.get('redirect') || `/${locale}/member`;
+                router.push(redirectTo);
             } else {
-                setError(data.mensagem || t('errors.invalidCredentials'));
+                setError(data.message || t('errors.invalidCredentials'));
             }
         } catch {
             setError(t('errors.generic'));
@@ -50,7 +52,7 @@ export default function LoginPage() {
             <div className={styles.card}>
                 <Link href={`/${locale}`} className={styles.logo}>
                     <Image
-                        src="/images/Logotipo sem fundo Vradar.png"
+                        src="/images/logo-vradar.png"
                         alt="VRadar"
                         width={48}
                         height={48}

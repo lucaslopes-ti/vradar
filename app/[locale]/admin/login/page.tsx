@@ -45,7 +45,7 @@ export default function AdminLoginPage() {
             <div className={styles.loginCard}>
                 <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
                     <Image
-                        src="/images/Logotipo sem fundo Vradar.png"
+                        src="/images/logo-vradar.png"
                         alt="VRadar"
                         width={64}
                         height={64}

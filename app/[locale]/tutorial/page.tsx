@@ -30,7 +30,7 @@ export default function TutorialPage() {
                     <header className={styles.header}>
                         <Link href={`/${locale}`} className={styles.logo}>
                             <Image
-                                src="/images/Logotipo sem fundo Vradar.png"
+                                src="/images/logo-vradar.png"
                                 alt="VRadar"
                                 width={40}
                                 height={40}

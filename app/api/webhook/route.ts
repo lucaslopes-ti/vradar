@@ -1,12 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { sql } from '@/lib/db';
-
-function getStripe() {
-    return new Stripe(process.env.STRIPE_SECRET_KEY!, {
-        apiVersion: '2026-01-28.clover',
-    });
-}
+import { getStripe } from '@/lib/stripe';
+import { getResend, EMAIL_FROM } from '@/lib/email';
 
 export async function POST(request: NextRequest) {
     try {
@@ -40,7 +36,9 @@ export async function POST(request: NextRequest) {
             const customerId = session.customer as string;
             const sessionId = session.id;
 
-            if (userId) {
+            if (!userId || Number.isNaN(Number(userId))) {
+                console.error('Invalid or missing userId in session metadata:', session.id);
+            } else {
                 // Update user as paid
                 await sql`
                     UPDATE users
@@ -54,10 +52,9 @@ export async function POST(request: NextRequest) {
 
                 // Send purchase notification email to support
                 try {
-                    const { Resend } = await import('resend');
-                    const resend = new Resend(process.env.RESEND_API_KEY);
+                    const resend = getResend();
                     await resend.emails.send({
-                        from: 'VRadar <onboarding@resend.dev>',
+                        from: EMAIL_FROM,
                         to: 'vradar.oficial@gmail.com',
                         subject: 'Nova Compra Confirmada - VRadar',
                         html: `
@@ -74,9 +71,6 @@ export async function POST(request: NextRequest) {
                 } catch (emailError) {
                     console.error('Failed to send purchase notification email:', emailError);
                 }
-
-            } else {
-                console.error('No userId in session metadata:', session.id);
             }
         }
 

@@ -1,28 +1,31 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
 import { signToken, AUTH_COOKIE_NAME, AUTH_COOKIE_OPTIONS } from '@/lib/auth';
+import { verifyEmailSchema } from '@/lib/api-types';
 
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
-        const { email, code } = body;
+        const result = verifyEmailSchema.safeParse(body);
 
-        if (!email || !code) {
+        if (!result.success) {
             return NextResponse.json(
-                { status: 'error', message: 'Email e código são obrigatórios' },
+                { status: 'error', message: result.error.issues[0].message },
                 { status: 400 }
             );
         }
 
+        const { email, code } = result.data;
+
         // Find user with matching code
-        const result = await sql`
+        const dbResult = await sql`
             SELECT id, email, verification_code, verification_expires
             FROM users
             WHERE LOWER(email) = LOWER(${email})
               AND email_verified = false
         `;
 
-        const user = result[0];
+        const user = dbResult[0];
 
         if (!user) {
             return NextResponse.json(

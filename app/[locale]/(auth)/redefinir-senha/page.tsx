@@ -79,7 +79,7 @@ export default function RedefinirSenhaPage() {
             <div className={styles.card}>
                 <Link href={`/${locale}`} className={styles.logo}>
                     <Image
-                        src="/images/Logotipo sem fundo Vradar.png"
+                        src="/images/logo-vradar.png"
                         alt="VRadar"
                         width={48}
                         height={48}

@@ -1,10 +1,8 @@
-import { neon } from '@neondatabase/serverless';
+import { neon, NeonQueryFunction } from '@neondatabase/serverless';
 
-// Lazy initialization to avoid build-time errors when DATABASE_URL is not set
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-let _sql: any = null;
+let _sql: NeonQueryFunction<false, false> | null = null;
 
-export function getSql() {
+export function getSql(): NeonQueryFunction<false, false> {
     if (!_sql) {
         if (!process.env.DATABASE_URL) {
             throw new Error('DATABASE_URL is not defined in environment variables');
@@ -16,7 +14,6 @@ export function getSql() {
 
 // Tagged template literal wrapper for backward compatibility
 // Usage: sql`SELECT * FROM users WHERE id = ${userId}`
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const sql = (strings: TemplateStringsArray, ...values: any[]) => {
+export const sql = (strings: TemplateStringsArray, ...values: unknown[]) => {
     return getSql()(strings, ...values);
 };

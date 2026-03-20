@@ -1,15 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyToken, AUTH_COOKIE_NAME } from '@/lib/auth';
 import { sql } from '@/lib/db';
+import { detectLocale } from '@/lib/utils';
 
 // The file URL from Vercel Blob - set this after uploading the file
 const DOWNLOAD_FILE_URL = process.env.VRADAR_DOWNLOAD_URL || '/download/VRadar_Setup.zip';
 
 export async function GET(request: NextRequest) {
+    const locale = detectLocale(request);
+
     // Helper to get the login URL
     const getLoginUrl = () => {
         const url = new URL(request.url);
-        return `${url.origin}/pt/login`;
+        return `${url.origin}/${locale}/login`;
     };
 
     try {
@@ -39,11 +42,21 @@ export async function GET(request: NextRequest) {
         if (!user || !user.paid) {
             // User hasn't paid - redirect to pricing page
             const url = new URL(request.url);
-            return NextResponse.redirect(`${url.origin}/pt#pricing`);
+            return NextResponse.redirect(`${url.origin}/${locale}#pricing`);
         }
 
-        // Redirect to the download file
-        return NextResponse.redirect(DOWNLOAD_FILE_URL);
+        // Proxy the download file
+        const fileResponse = await fetch(DOWNLOAD_FILE_URL);
+        if (!fileResponse.ok) {
+            throw new Error(`Failed to fetch download file: ${fileResponse.status}`);
+        }
+
+        return new NextResponse(fileResponse.body, {
+            headers: {
+                'Content-Type': 'application/zip',
+                'Content-Disposition': 'attachment; filename="VRadar_Setup.zip"',
+            },
+        });
 
     } catch (error) {
         console.error('Download error:', error);

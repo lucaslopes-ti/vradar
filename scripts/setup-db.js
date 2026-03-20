@@ -28,9 +28,17 @@ async function main() {
         await sql`
             CREATE TABLE IF NOT EXISTS users (
                 id SERIAL PRIMARY KEY,
+                name VARCHAR(255),
                 email VARCHAR(255) UNIQUE NOT NULL,
                 password_hash VARCHAR(255) NOT NULL,
                 paid BOOLEAN DEFAULT FALSE,
+                email_verified BOOLEAN DEFAULT FALSE,
+                verification_code VARCHAR(6),
+                verification_expires TIMESTAMPTZ,
+                reset_token VARCHAR(255),
+                reset_token_expires TIMESTAMPTZ,
+                stripe_customer_id VARCHAR(255),
+                stripe_session_id VARCHAR(255),
                 created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
             );
         `;
@@ -40,10 +48,10 @@ async function main() {
 
         console.log(`Creating/Updating demo user: ${email}`);
         await sql`
-            INSERT INTO users (email, password_hash, paid)
-            VALUES (${email}, ${hash}, TRUE)
-            ON CONFLICT (email) 
-            DO UPDATE SET password_hash = ${hash}, paid = TRUE;
+            INSERT INTO users (name, email, password_hash, paid, email_verified)
+            VALUES ('Demo User', ${email}, ${hash}, TRUE, TRUE)
+            ON CONFLICT (email)
+            DO UPDATE SET password_hash = ${hash}, paid = TRUE, email_verified = TRUE;
         `;
 
         console.log('Database setup completed successfully!');
