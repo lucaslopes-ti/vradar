@@ -16,6 +16,11 @@ const videos = [
         nameKey: 'video2.name',
         descKey: 'video2.description',
     },
+    {
+        id: 'rwf_Au8FrpM',
+        nameKey: 'video3.name',
+        descKey: 'video3.description',
+    },
 ];
 
 export default function Testimonials() {

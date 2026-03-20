@@ -87,12 +87,16 @@
     "title": "O que nossos usuários dizem",
     "subtitle": "Jogadores surdos já transformaram sua experiência de jogo com o VRadar",
     "video1": {
-      "name": "Depoimento de Jogador Surdo",
-      "description": "Veja como o VRadar transformou a experiência de jogo deste jogador surdo."
+      "name": "Gameplay no Call of Duty",
+      "description": "Jogador surdo usando o VRadar no Call of Duty — veja como o radar visual transforma a experiência."
     },
     "video2": {
-      "name": "Gameplay com VRadar",
-      "description": "Assista a gameplay real de um jogador surdo usando o VRadar em ação."
+      "name": "Gameplay no Valorant",
+      "description": "Jogador surdo competindo no Valorant com o VRadar em ação."
+    },
+    "video3": {
+      "name": "Gameplay no CS2",
+      "description": "Jogador surdo usando o VRadar no Counter-Strike 2 — radar visual em tempo real."
     }
   },
   "faq": {

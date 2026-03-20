@@ -86,12 +86,16 @@
         "title": "What Our Users Say",
         "subtitle": "Deaf gamers have already transformed their gaming experience with VRadar",
         "video1": {
-            "name": "Deaf Gamer Testimonial",
-            "description": "See how VRadar transformed this deaf gamer's experience."
+            "name": "Call of Duty Gameplay",
+            "description": "Deaf gamer using VRadar in Call of Duty — see how the visual radar transforms the experience."
         },
         "video2": {
-            "name": "Gameplay with VRadar",
-            "description": "Watch real gameplay of a deaf gamer using VRadar in action."
+            "name": "Valorant Gameplay",
+            "description": "Deaf gamer competing in Valorant with VRadar in action."
+        },
+        "video3": {
+            "name": "CS2 Gameplay",
+            "description": "Deaf gamer using VRadar in Counter-Strike 2 — real-time visual radar."
         }
     },
     "faq": {
