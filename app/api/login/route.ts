@@ -6,6 +6,10 @@ import { loginSchema } from '@/lib/api-types';
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
+        // Support legacy 'senha' field for desktop software backward compatibility
+        if (body.senha && !body.password) {
+            body.password = body.senha;
+        }
         const result = loginSchema.safeParse(body);
 
         if (!result.success) {
