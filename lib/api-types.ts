@@ -17,7 +17,7 @@ export type ApiResponse<T = undefined> = ApiSuccessResponse<T> | ApiErrorRespons
 
 // ── Zod Schemas ──
 
-export const emailSchema = z.string().email('Invalid email format').max(255);
+export const emailSchema = z.email('Invalid email format');
 
 export const passwordSchema = z.string().min(6, 'Password must be at least 6 characters').max(128);
 
@@ -46,7 +46,7 @@ export const forgotPasswordSchema = z.object({
 });
 
 export const resetPasswordSchema = z.object({
-    token: z.string().uuid('Invalid token format'),
+    token: z.uuid('Invalid token format'),
     newPassword: passwordSchema,
 });
 
