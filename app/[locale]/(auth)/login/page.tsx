@@ -31,13 +31,13 @@ export default function LoginPage() {
 
             const data = await response.json();
 
-            if (data.status === 'success') {
+            if (data.status === 'aprovado') {
                 // Cookie is set by the API, so just redirect
                 const searchParams = new URLSearchParams(globalThis.location.search);
                 const redirectTo = searchParams.get('redirect') || `/${locale}/member`;
                 router.push(redirectTo);
             } else {
-                setError(data.message || t('errors.invalidCredentials'));
+                setError(data.mensagem || data.message || t('errors.invalidCredentials'));
             }
         } catch {
             setError(t('errors.generic'));

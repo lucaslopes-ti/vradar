@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
 
         if (!result.success) {
             return NextResponse.json(
-                { status: 'error', negado: true, message: result.error.issues[0].message, mensagem: result.error.issues[0].message },
+                { status: 'negado', mensagem: result.error.issues[0].message },
                 { status: 400 }
             );
         }
@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
 
         if (!user) {
             return NextResponse.json(
-                { status: 'error', negado: true, message: 'Email ou senha incorretos', mensagem: 'Email ou senha incorretos' },
+                { status: 'negado', mensagem: 'Email ou senha incorretos' },
                 { status: 401 }
             );
         }
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
         const isValidPassword = await comparePassword(password, user.password_hash);
         if (!isValidPassword) {
             return NextResponse.json(
-                { status: 'error', negado: true, message: 'Email ou senha incorretos', mensagem: 'Email ou senha incorretos' },
+                { status: 'negado', mensagem: 'Email ou senha incorretos' },
                 { status: 401 }
             );
         }
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
         // Check if email is verified
         if (!user.email_verified) {
             return NextResponse.json(
-                { status: 'error', negado: true, message: 'Email não verificado. Verifique sua caixa de entrada.', mensagem: 'Email não verificado. Verifique sua caixa de entrada.' },
+                { status: 'negado', mensagem: 'Email não verificado. Verifique sua caixa de entrada.' },
                 { status: 403 }
             );
         }
@@ -58,8 +58,7 @@ export async function POST(request: NextRequest) {
         const token = signToken({ userId: user.id, email: user.email });
 
         // Create response with cookie
-        // Include legacy 'aprovado' field for desktop software backward compatibility
-        const response = NextResponse.json({ status: 'success', aprovado: true });
+        const response = NextResponse.json({ status: 'aprovado' });
         response.cookies.set(AUTH_COOKIE_NAME, token, AUTH_COOKIE_OPTIONS);
 
         return response;
@@ -67,7 +66,7 @@ export async function POST(request: NextRequest) {
     } catch (error) {
         console.error('Login error:', error);
         return NextResponse.json(
-            { status: 'error', negado: true, message: 'Erro interno do servidor', mensagem: 'Erro interno do servidor' },
+            { status: 'negado', mensagem: 'Erro interno do servidor' },
             { status: 500 }
         );
     }
