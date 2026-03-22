@@ -29,7 +29,7 @@ export const registerSchema = z.object({
 
 export const loginSchema = z.object({
     email: emailSchema,
-    password: passwordSchema,
+    password: z.string().min(1, 'Password is required').max(128),
 });
 
 export const verifyEmailSchema = z.object({
