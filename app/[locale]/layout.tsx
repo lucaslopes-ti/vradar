@@ -5,6 +5,7 @@ import { Metadata } from 'next';
 import { Inter } from "next/font/google";
 import { locales } from '@/i18n/request';
 import VLibras from '@/components/VLibras';
+import SupportChatbot from '@/components/SupportChatbot';
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -64,10 +65,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function LocaleLayout({
     children,
     params
-}: {
+}: Readonly<{
     children: React.ReactNode;
     params: Promise<{ locale: string }>;
-}) {
+}>) {
     const { locale } = await params;
 
     if (!locales.includes(locale as typeof locales[number])) {
@@ -95,6 +96,7 @@ export default async function LocaleLayout({
                 </a>
                 <NextIntlClientProvider messages={messages}>
                     {children}
+                    <SupportChatbot />
                 </NextIntlClientProvider>
                 <script
                     type="application/ld+json"

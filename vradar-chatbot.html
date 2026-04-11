@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chatbot Widget — VRadar</title>
+  <style>
+    /* ===== DEMO PAGE ONLY ===== */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0a0a0a;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      padding: 40px 20px;
+    }
+    .demo-label { font-size: 13px; color: rgba(255,255,255,0.4); letter-spacing: 0.08em; text-transform: uppercase; }
+    .demo-title  { font-size: 22px; font-weight: 600; color: #22c55e; }
+    .demo-note   { font-size: 13px; color: rgba(255,255,255,0.5); max-width: 360px; text-align: center; line-height: 1.6; }
+
+    /* =====================================================
+       CHATBOT WIDGET — Cole tudo abaixo no seu site
+       ===================================================== */
+
+    /* ---------- Botão flutuante ---------- */
+    #kw-btn {
+      position: fixed;
+      bottom: 28px; right: 28px;
+      width: 62px; height: 62px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+      border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 24px rgba(34,197,94,0.5);
+      z-index: 99999;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    /* Anel de pulso contínuo no botão */
+    #kw-btn::before, #kw-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(34,197,94,0.6);
+      animation: ring-pulse 2.4s ease-out infinite;
+    }
+    #kw-btn::after { animation-delay: 1.2s; }
+    @keyframes ring-pulse {
+      0%   { transform: scale(1);   opacity: 0.7; }
+      100% { transform: scale(1.9); opacity: 0;   }
+    }
+    #kw-btn:hover { transform: scale(1.08); box-shadow: 0 6px 32px rgba(34,197,94,0.75); }
+    #kw-btn.open::before, #kw-btn.open::after { animation: none; opacity: 0; }
+
+    #kw-btn .icon-chat  { display: flex; }
+    #kw-btn .icon-close { display: none; }
+    #kw-btn.open .icon-chat  { display: none; }
+    #kw-btn.open .icon-close { display: flex; }
+
+    #kw-btn .icon-chat svg,
+    #kw-btn .icon-close svg {
+      transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+    }
+    #kw-btn:hover .icon-chat svg  { transform: rotate(-12deg) scale(1.1); }
+    #kw-btn:hover .icon-close svg { transform: rotate(90deg); }
+
+    /* Badge */
+    #kw-badge {
+      position: fixed;
+      bottom: 78px; right: 28px;
+      background: #ef4444; color: #fff;
+      font-size: 11px; font-weight: 700;
+      width: 20px; height: 20px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 99999; pointer-events: none;
+      transition: opacity 0.2s, transform 0.3s;
+      animation: badge-pop 0.4s cubic-bezier(.4,0,.2,1) both;
+    }
+    @keyframes badge-pop {
+      0%   { transform: scale(0); opacity: 0; }
+      70%  { transform: scale(1.3); }
+      100% { transform: scale(1);   opacity: 1; }
+    }
+    #kw-badge.hide { opacity: 0; transform: scale(0); }
+
+    /* ---------- Janela ---------- */
+    #kw-window {
+      position: fixed;
+      bottom: 104px; right: 28px;
+      width: 360px; max-height: 580px;
+      background: #111111;
+      border-radius: 18px;
+      border: 1px solid rgba(34,197,94,0.2);
+      display: flex; flex-direction: column;
+      z-index: 99998; overflow: hidden;
+      font-family: 'Segoe UI', sans-serif;
+      box-shadow: 0 12px 48px rgba(0,0,0,0.6), 0 0 0 1px rgba(34,197,94,0.1);
+      transform: scale(0.85) translateY(24px);
+      opacity: 0; pointer-events: none;
+      transition: transform 0.3s cubic-bezier(.4,0,.2,1), opacity 0.3s;
+      transform-origin: bottom right;
+    }
+    #kw-window.open {
+      transform: scale(1) translateY(0);
+      opacity: 1; pointer-events: all;
+    }
+
+    /* ---------- Header ---------- */
+    .kw-header {
+      background: linear-gradient(135deg, #0f2918 0%, #071a0e 100%);
+      border-bottom: 1px solid rgba(34,197,94,0.25);
+      padding: 16px 16px 14px;
+      display: flex; align-items: center; gap: 12px;
+      flex-shrink: 0;
+    }
+
+    /* Avatar com radar girando */
+    .kw-avatar {
+      position: relative;
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      background: rgba(34,197,94,0.15);
+      border: 2px solid rgba(34,197,94,0.4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+      overflow: hidden;
+    }
+    .kw-avatar::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 50%; height: 2px;
+      background: linear-gradient(90deg, rgba(34,197,94,0.9), transparent);
+      transform-origin: left center;
+      animation: radar-sweep 2s linear infinite;
+    }
+    @keyframes radar-sweep {
+      from { transform: rotate(0deg);   }
+      to   { transform: rotate(360deg); }
+    }
+
+    .kw-hinfo { flex: 1; }
+    .kw-hname   { font-size: 15px; font-weight: 600; color: #fff; }
+    .kw-hstatus { font-size: 12px; color: rgba(255,255,255,0.65); display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+    .kw-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #22c55e; box-shadow: 0 0 6px #22c55e;
+      animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+    .kw-hclose {
+      background: rgba(255,255,255,0.08); border: none; border-radius: 50%;
+      width: 30px; height: 30px; cursor: pointer; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s, transform 0.2s;
+    }
+    .kw-hclose:hover { background: rgba(34,197,94,0.25); transform: rotate(90deg); }
+
+    /* ---------- Mensagens ---------- */
+    .kw-msgs {
+      flex: 1; overflow-y: auto;
+      padding: 16px 14px 8px;
+      display: flex; flex-direction: column; gap: 10px;
+      min-height: 0; scroll-behavior: smooth;
+      background: #0e0e0e;
+    }
+    .kw-msgs::-webkit-scrollbar { width: 4px; }
+    .kw-msgs::-webkit-scrollbar-thumb { background: #222; border-radius: 4px; }
+
+    /* Animação de entrada — mensagem do bot */
+    .msg-bot-wrap {
+      display: flex; align-items: flex-end; gap: 7px;
+      animation: msg-in-left 0.35s cubic-bezier(.4,0,.2,1) both;
+    }
+    @keyframes msg-in-left {
+      from { opacity: 0; transform: translateX(-14px) translateY(6px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .msg-bot-av {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: rgba(34,197,94,0.15);
+      border: 1px solid rgba(34,197,94,0.3);
+      font-size: 13px; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .msg-bot {
+      background: #1a1a1a; border: 1px solid rgba(255,255,255,0.07);
+      color: #e5e5e5; padding: 10px 14px;
+      border-radius: 16px 16px 16px 4px;
+      font-size: 13.5px; line-height: 1.55; max-width: 82%; white-space: pre-line;
+    }
+
+    /* Animação de entrada — mensagem do usuário */
+    .msg-user {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #fff; padding: 10px 14px;
+      border-radius: 16px 16px 4px 16px;
+      font-size: 13.5px; line-height: 1.55; max-width: 82%;
+      align-self: flex-end; white-space: pre-line;
+      animation: msg-in-right 0.3s cubic-bezier(.4,0,.2,1) both;
+    }
+    @keyframes msg-in-right {
+      from { opacity: 0; transform: translateX(14px) translateY(6px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* Typing */
+    .kw-typing {
+      background: #1a1a1a; border: 1px solid rgba(255,255,255,0.07);
+      padding: 10px 14px; border-radius: 16px 16px 16px 4px;
+      display: flex; gap: 4px; align-items: center;
+    }
+    .td { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; animation: tdot 1.2s infinite; }
+    .td:nth-child(2){animation-delay:0.2s} .td:nth-child(3){animation-delay:0.4s}
+    @keyframes tdot{0%,80%,100%{opacity:0.2;transform:scale(1)}40%{opacity:1;transform:scale(1.2)}}
+
+    /* ---------- Input area ---------- */
+    .kw-input-area {
+      border-top: 1px solid rgba(34,197,94,0.15);
+      padding: 10px 12px 14px;
+      display: flex; flex-direction: column; gap: 7px;
+      flex-shrink: 0; background: #111111;
+    }
+
+    /* Botões de opção com ripple e entrada escalonada */
+    .kw-opt {
+      position: relative; overflow: hidden;
+      background: #1a1a1a; border: 1.5px solid rgba(34,197,94,0.4);
+      color: #22c55e; border-radius: 10px; padding: 9px 13px;
+      text-align: left; cursor: pointer; font-size: 13px; font-family: inherit;
+      transition: background 0.18s, border-color 0.18s, color 0.18s, transform 0.18s;
+      display: flex; align-items: center; gap: 8px;
+      animation: opt-in 0.25s cubic-bezier(.4,0,.2,1) both;
+    }
+    @keyframes opt-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .kw-opt:hover { background: rgba(34,197,94,0.14); border-color: #22c55e; color: #fff; transform: translateX(3px); }
+    .kw-opt .opt-emoji { font-size: 15px; }
+
+    /* Ripple */
+    .ripple {
+      position: absolute; border-radius: 50%;
+      background: rgba(34,197,94,0.3);
+      transform: scale(0); pointer-events: none;
+      animation: ripple-anim 0.55s linear;
+    }
+    @keyframes ripple-anim { to { transform: scale(4); opacity: 0; } }
+
+    /* Campo de texto */
+    .kw-field-row { display: flex; gap: 8px; }
+    .kw-field {
+      flex: 1; border: 1.5px solid rgba(255,255,255,0.1); border-radius: 10px;
+      padding: 9px 13px; font-size: 13px; font-family: inherit;
+      color: #e5e5e5; background: #1a1a1a; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .kw-field::placeholder { color: rgba(255,255,255,0.3); }
+    .kw-field:focus { border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,0.12); }
+    .kw-field.error { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,0.12); animation: shake 0.35s cubic-bezier(.36,.07,.19,.97); }
+    @keyframes shake {
+      0%,100%{transform:none}
+      20%{transform:translateX(-5px)} 40%{transform:translateX(5px)}
+      60%{transform:translateX(-3px)} 80%{transform:translateX(3px)}
+    }
+    .kw-field-err { font-size: 11.5px; color: #ef4444; padding: 0 4px; display: none; }
+    .kw-field-err.show { display: block; animation: fade-in 0.2s; }
+    @keyframes fade-in { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:none} }
+
+    .kw-send {
+      background: linear-gradient(135deg, #22c55e, #15803d); border: none;
+      border-radius: 10px; padding: 9px 16px; color: #fff;
+      font-size: 13px; font-family: inherit; font-weight: 600;
+      cursor: pointer; transition: opacity 0.15s, transform 0.15s; white-space: nowrap;
+    }
+    .kw-send:hover  { opacity: 0.88; transform: scale(1.04); }
+    .kw-send:active { transform: scale(0.96); }
+
+    /* Stars */
+    .kw-stars { display: flex; gap: 8px; justify-content: center; padding: 4px 0; }
+    .kw-star  { font-size: 28px; cursor: pointer; filter: grayscale(1); transition: filter 0.15s, transform 0.15s; }
+    .kw-star:hover, .kw-star.on { filter: none; }
+    .kw-star:hover { transform: scale(1.25) rotate(-5deg); }
+
+    /* Footer */
+    .kw-footer {
+      text-align: center; font-size: 11px; color: rgba(255,255,255,0.3);
+      padding: 6px 0 10px; background: #111111; flex-shrink: 0;
+    }
+    .kw-footer a { color: #22c55e; text-decoration: none; }
+
+    /* Progress */
+    .kw-progress-wrap { background: rgba(255,255,255,0.06); height: 3px; flex-shrink: 0; }
+    .kw-progress {
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+      height: 3px; width: 0%;
+      transition: width 0.5s cubic-bezier(.4,0,.2,1);
+      box-shadow: 0 0 8px rgba(34,197,94,0.5);
+    }
+
+    /* Toast de confirmação Firebase */
+    #kw-toast {
+      position: fixed; bottom: 108px; right: 28px;
+      background: #111; border: 1px solid rgba(34,197,94,0.4);
+      color: #e5e5e5; font-size: 13px; font-family: 'Segoe UI', sans-serif;
+      padding: 10px 16px; border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+      z-index: 99997; display: flex; align-items: center; gap: 8px;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+    }
+    #kw-toast.show { opacity: 1; transform: none; }
+    #kw-toast.error { border-color: rgba(239,68,68,0.5); }
+
+    @media (max-width: 420px) {
+      #kw-window { width: calc(100vw - 24px); right: 12px; bottom: 90px; }
+      #kw-btn    { right: 12px; bottom: 12px; }
+      #kw-badge  { right: 12px; bottom: 62px; }
+      #kw-toast  { right: 12px; left: 12px; bottom: 96px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- DEMO PAGE -->
+  <p class="demo-label">Widget de demonstração</p>
+  <p class="demo-title">🎯 VRadar — Chatbot de Suporte</p>
+  <p class="demo-note">O chat abre automaticamente em 4 s ou clique na bolinha verde.</p>
+
+  <!-- ==============================
+       INÍCIO DO WIDGET — COLE AQUI
+       ============================== -->
+
+  <button id="kw-btn" aria-label="Abrir atendimento VRadar">
+    <span class="icon-chat">
+      <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+    </span>
+    <span class="icon-close">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </span>
+  </button>
+  <div id="kw-badge">1</div>
+  <div id="kw-toast"></div>
+
+  <div id="kw-window" role="dialog" aria-label="Atendimento VRadar">
+    <div class="kw-header">
+      <div class="kw-avatar">🎯</div>
+      <div class="kw-hinfo">
+        <div class="kw-hname">VRadar — Suporte</div>
+        <div class="kw-hstatus"><span class="kw-dot"></span> Online agora</div>
+      </div>
+      <button class="kw-hclose" id="kw-close" aria-label="Fechar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="kw-progress-wrap"><div class="kw-progress" id="kw-prog"></div></div>
+    <div class="kw-msgs" id="kw-msgs"></div>
+    <div class="kw-input-area" id="kw-inputs"></div>
+    <div class="kw-footer">VRadar · <a href="#" target="_blank">vradar.com</a></div>
+  </div>
+
+  <!-- ============================================================
+       FIREBASE SDK
+       Substitua firebaseConfig pelos dados do SEU projeto:
+       Firebase Console → Seu projeto → ⚙️ Configurações →
+       "Seus aplicativos" → Web → SDK snippet → Config
+       ============================================================ -->
+  <script type="module">
+    import { initializeApp }
+      from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js';
+    import { getFirestore, collection, addDoc, serverTimestamp }
+      from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
+
+    // ⚠️ SUBSTITUA COM OS DADOS DO SEU PROJETO FIREBASE
+    const firebaseConfig = {
+      apiKey:            "SUA_API_KEY",
+      authDomain:        "SEU_PROJETO.firebaseapp.com",
+      projectId:         "SEU_PROJETO_ID",
+      storageBucket:     "SEU_PROJETO.appspot.com",
+      messagingSenderId: "SEU_SENDER_ID",
+      appId:             "SEU_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db  = getFirestore(app);
+
+    // Expõe para o chatbot usar
+    window.salvarAtendimento = async (dados) => {
+      await addDoc(collection(db, 'atendimentos'), {
+        ...dados,
+        criadoEm: serverTimestamp()
+      });
+    };
+  </script>
+
+  <script>
+  (() => {
+    const userData = { nome: '', email: '', telefone: '', assunto: '', descricao: '' };
+
+    const validEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+    const validTel   = v => v.replace(/\D/g,'').length >= 8;
+    const maskTel = v => {
+      let d = v.replace(/\D/g,'').slice(0,11);
+      if (d.length <= 2)  return d;
+      if (d.length <= 6)  return `(${d.slice(0,2)}) ${d.slice(2)}`;
+      if (d.length <= 10) return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+      return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+    };
+
+    // ---- Toast ----
+    const toastEl = document.getElementById('kw-toast');
+    function showToast(msg, isError = false) {
+      toastEl.textContent = msg;
+      toastEl.className   = 'show' + (isError ? ' error' : '');
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => { toastEl.className = ''; }, 3500);
+    }
+
+    // ---- Fluxos ----
+    const FLOWS = {
+      start: {
+        bot: 'Olá! 👋 Bem-vindo ao suporte do **VRadar**!\n\nOuça com os olhos. Jogue sem limites. 🎯\n\nComo posso te ajudar hoje?',
+        progress: 0, type: 'options',
+        options: [
+          { emoji: '📝', label: 'Falar com o suporte',   next: 'pedir_nome'  },
+          { emoji: '💳', label: 'Planos e preços',        next: 'precos'      },
+          { emoji: '🎮', label: 'Jogos compatíveis',      next: 'jogos'       },
+          { emoji: '🖥️', label: 'Requisitos do sistema',  next: 'requisitos'  },
+          { emoji: '❓', label: 'Perguntas frequentes',   next: 'faq'         },
+        ]
+      },
+      pedir_nome: {
+        bot: 'Ótimo! Vou te conectar com nossa equipe. 😊\n\nPrimeiro, qual é o seu **nome**?',
+        progress: 15, type: 'text', placeholder: 'Digite seu nome completo...',
+        field: 'nome', validate: v => v.trim().length >= 2 ? null : 'Por favor, insira seu nome completo.', next: 'pedir_email'
+      },
+      pedir_email: {
+        bot: (d) => `Prazer em te conhecer, ${d.nome}! 🙌\n\nAgora me informe seu **e-mail** para contato:`,
+        progress: 35, type: 'text', placeholder: 'seu@email.com', field: 'email', inputType: 'email',
+        validate: v => validEmail(v) ? null : 'E-mail inválido. Verifique e tente novamente.', next: 'pedir_tel'
+      },
+      pedir_tel: {
+        bot: 'Perfeito! Agora me passe seu **número de telefone** (com DDD):',
+        progress: 55, type: 'text', placeholder: '(00) 00000-0000', field: 'telefone', mask: maskTel,
+        validate: v => validTel(v) ? null : 'Número inválido. Insira pelo menos 8 dígitos.', next: 'pedir_assunto'
+      },
+      pedir_assunto: {
+        bot: 'Quase lá! 🎯\n\nQual é o **assunto** do seu contato?',
+        progress: 72, type: 'options',
+        options: [
+          { emoji: '🐛', label: 'Bug / problema no software',      next: 'pedir_descricao', assunto: 'Bug no software'     },
+          { emoji: '📥', label: 'Problema no download/instalação', next: 'pedir_descricao', assunto: 'Problema no download' },
+          { emoji: '💳', label: 'Dúvida sobre pagamento',          next: 'pedir_descricao', assunto: 'Pagamento'           },
+          { emoji: '💡', label: 'Sugestão de melhoria',            next: 'pedir_descricao', assunto: 'Sugestão'            },
+          { emoji: '❓', label: 'Outro assunto',                   next: 'pedir_descricao', assunto: 'Outro'               },
+        ]
+      },
+      pedir_descricao: {
+        bot: (d) => `Entendido! Assunto: **${d.assunto}**.\n\nDescreva brevemente sua mensagem ou dúvida:`,
+        progress: 88, type: 'text', placeholder: 'Descreva aqui...', field: 'descricao',
+        validate: v => v.trim().length >= 5 ? null : 'Mensagem muito curta.', next: 'avaliar'
+      },
+      avaliar: {
+        bot: (d) => `Mensagem registrada! ✅\n\nNome: ${d.nome}\nE-mail: ${d.email}\nTelefone: ${d.telefone}\n\nNossa equipe retornará em até 24h. 🙏\n\nAntes de ir, avalie nosso atendimento:`,
+        progress: 96, type: 'stars', next: 'fim'
+      },
+      fim: {
+        bot: (d, extra) => `Obrigado pela avaliação ${'⭐'.repeat(extra || 5)}!\n\nQualquer dúvida, é só chamar. Boa gameplay! 🎯🎮`,
+        progress: 100, type: 'options',
+        options: [{ emoji: '🏠', label: 'Voltar ao início', next: 'start' }]
+      },
+      precos: {
+        bot: '💳 **Planos e Preços do VRadar:**\n\n🔥 **Licença Vitalícia** — Promoção de Lançamento!\n~~R$99~~ por apenas **R$79** (pagamento único)\n\n✅ Atualizações gratuitas para sempre\n✅ Suporte prioritário\n✅ Todos os jogos suportados\n✅ Uso em até 2 computadores\n✅ Personalização completa\n\n🛡️ Garantia de 7 dias ou seu dinheiro de volta.',
+        progress: 0, type: 'options',
+        options: [
+          { emoji: '🎮', label: 'Jogos compatíveis',     next: 'jogos'      },
+          { emoji: '🖥️', label: 'Requisitos do sistema', next: 'requisitos' },
+          { emoji: '📝', label: 'Comprar / Suporte',      next: 'pedir_nome' },
+          { emoji: '🏠', label: 'Voltar ao início',       next: 'start'      },
+        ]
+      },
+      jogos: {
+        bot: '🎮 **Jogos compatíveis com o VRadar:**\n\n• Counter-Strike 2\n• Valorant\n• Fortnite\n• Call of Duty: Warzone\n• Apex Legends\n• PUBG\n• Rainbow Six Siege\n• Overwatch 2\n\n...e muitos outros jogos FPS! 🎯',
+        progress: 0, type: 'options',
+        options: [
+          { emoji: '🔊', label: 'Como o radar funciona?', next: 'como_funciona' },
+          { emoji: '🖥️', label: 'Requisitos do sistema',  next: 'requisitos'    },
+          { emoji: '🏠', label: 'Voltar ao início',        next: 'start'         },
+        ]
+      },
+      como_funciona: {
+        bot: '🔊➡️👁️ **Como o VRadar funciona:**\n\n1️⃣ Captura os sons do jogo em tempo real\n2️⃣ Converte cada som em indicador visual no radar\n3️⃣ Você vê de onde vêm passos, tiros e explosões\n\n⚡ Processamento instantâneo sem delay!\n\n💡 O VRadar **não modifica arquivos do jogo** — é uma ferramenta de acessibilidade externa.',
+        progress: 0, type: 'options',
+        options: [
+          { emoji: '🎮', label: 'Jogos compatíveis',      next: 'jogos'      },
+          { emoji: '🖥️', label: 'Requisitos do sistema',  next: 'requisitos' },
+          { emoji: '🏠', label: 'Voltar ao início',        next: 'start'      },
+        ]
+      },
+      requisitos: {
+        bot: '🖥️ **Requisitos do sistema:**\n\n• SO: Windows 10 ou superior\n• Não requer hardware adicional!\n• Funciona em qualquer PC com Windows 10+\n\n✅ Leve e otimizado — sem perda de FPS\n✅ Fácil instalação em 3 passos',
+        progress: 0, type: 'options',
+        options: [
+          { emoji: '🔊', label: 'Como o radar funciona?', next: 'como_funciona' },
+          { emoji: '🎮', label: 'Jogos compatíveis',      next: 'jogos'         },
+          { emoji: '🏠', label: 'Voltar ao início',        next: 'start'         },
+        ]
+      },
+      faq: {
+        bot: '❓ **Perguntas Frequentes — escolha uma:**',
+        progress: 0, type: 'options',
+        options: [
+          { emoji: '🛡️', label: 'O VRadar é seguro / anti-cheat?', next: 'faq_anticheat' },
+          { emoji: '🔄', label: 'Como funcionam as atualizações?',  next: 'faq_updates'   },
+          { emoji: '💻', label: 'Posso usar em mais de um PC?',     next: 'faq_pcs'       },
+          { emoji: '💰', label: 'Garantia de reembolso?',           next: 'faq_reembolso' },
+          { emoji: '🏠', label: 'Voltar ao início',                  next: 'start'         },
+        ]
+      },
+      faq_anticheat: {
+        bot: '🛡️ **Segurança e Anti-cheat:**\n\nO VRadar é uma ferramenta de **acessibilidade** que não modifica arquivos do jogo.\n\nEle apenas captura e processa o áudio do sistema operacional.\n\nRecomendamos sempre verificar as políticas de cada jogo antes de usar.',
+        progress: 0, type: 'options',
+        options: [{ emoji: '❓', label: 'Outras perguntas', next: 'faq' }, { emoji: '🏠', label: 'Voltar ao início', next: 'start' }]
+      },
+      faq_updates: {
+        bot: '🔄 **Atualizações automáticas:**\n\nO VRadar verifica atualizações ao iniciar automaticamente.\n\nCom a **Licença Vitalícia** você tem atualizações gratuitas para sempre!',
+        progress: 0, type: 'options',
+        options: [{ emoji: '❓', label: 'Outras perguntas', next: 'faq' }, { emoji: '🏠', label: 'Voltar ao início', next: 'start' }]
+      },
+      faq_pcs: {
+        bot: '💻 **Uso em múltiplos computadores:**\n\nSim! Sua licença permite uso em até **2 computadores simultaneamente**.\n\nPerfeito para quem usa desktop e notebook!',
+        progress: 0, type: 'options',
+        options: [{ emoji: '❓', label: 'Outras perguntas', next: 'faq' }, { emoji: '🏠', label: 'Voltar ao início', next: 'start' }]
+      },
+      faq_reembolso: {
+        bot: '💰 **Garantia de reembolso:**\n\nO VRadar oferece **garantia de 7 dias** ou seu dinheiro de volta — sem perguntas!\n\nEntre em contato com nosso suporte se não ficar satisfeito.',
+        progress: 0, type: 'options',
+        options: [
+          { emoji: '📝', label: 'Solicitar reembolso', next: 'pedir_nome' },
+          { emoji: '❓', label: 'Outras perguntas',     next: 'faq'       },
+          { emoji: '🏠', label: 'Voltar ao início',      next: 'start'     },
+        ]
+      },
+    };
+
+    // ---- DOM ----
+    const btn     = document.getElementById('kw-btn');
+    const win     = document.getElementById('kw-window');
+    const closeBtn= document.getElementById('kw-close');
+    const msgsEl  = document.getElementById('kw-msgs');
+    const inputEl = document.getElementById('kw-inputs');
+    const progEl  = document.getElementById('kw-prog');
+    const badgeEl = document.getElementById('kw-badge');
+
+    let isOpen = false, started = false;
+
+    // Abre automaticamente após 4 segundos
+    setTimeout(() => { if (!isOpen) toggle(); }, 4000);
+
+    function toggle() {
+      isOpen = !isOpen;
+      win.classList.toggle('open', isOpen);
+      btn.classList.toggle('open', isOpen);
+      badgeEl.classList.add('hide');
+      if (isOpen && !started) { started = true; setTimeout(() => showStep('start'), 380); }
+    }
+    btn.addEventListener('click', toggle);
+    closeBtn.addEventListener('click', toggle);
+
+    function scrollDown() { setTimeout(() => { msgsEl.scrollTop = msgsEl.scrollHeight; }, 60); }
+    function formatText(t) { return t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }
+
+    function addBot(text) {
+      const wrap = document.createElement('div'); wrap.className = 'msg-bot-wrap';
+      const av   = document.createElement('div'); av.className   = 'msg-bot-av'; av.textContent = '🎯';
+      const div  = document.createElement('div'); div.className  = 'msg-bot';
+      div.innerHTML = formatText(text);
+      wrap.appendChild(av); wrap.appendChild(div);
+      msgsEl.appendChild(wrap); scrollDown();
+    }
+
+    function addUser(text) {
+      const div = document.createElement('div'); div.className = 'msg-user';
+      div.textContent = text;
+      msgsEl.appendChild(div); scrollDown();
+    }
+
+    function showTyping(cb, delay = 780) {
+      const wrap = document.createElement('div'); wrap.className = 'msg-bot-wrap'; wrap.id = 'kw-typing';
+      const av   = document.createElement('div'); av.className = 'msg-bot-av'; av.textContent = '🎯';
+      const ty   = document.createElement('div'); ty.className = 'kw-typing';
+      ty.innerHTML = '<span class="td"></span><span class="td"></span><span class="td"></span>';
+      wrap.appendChild(av); wrap.appendChild(ty);
+      msgsEl.appendChild(wrap); scrollDown();
+      setTimeout(() => { const t = document.getElementById('kw-typing'); if (t) t.remove(); cb(); }, delay);
+    }
+
+    function setProgress(p) { progEl.style.width = p + '%'; }
+
+    // Efeito ripple nos botões
+    function addRipple(btn, e) {
+      const rect = btn.getBoundingClientRect();
+      const r    = document.createElement('span'); r.className = 'ripple';
+      const size = Math.max(rect.width, rect.height);
+      r.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
+      btn.appendChild(r);
+      r.addEventListener('animationend', () => r.remove());
+    }
+
+    // Salva no Firebase
+    async function salvarNoFirebase(estrelas) {
+      try {
+        if (typeof window.salvarAtendimento === 'function') {
+          await window.salvarAtendimento({ ...userData, estrelas, origem: 'chatbot' });
+          showToast('✅ Dados salvos com sucesso!');
+        }
+      } catch (err) {
+        console.error('Firebase error:', err);
+        showToast('⚠️ Não foi possível salvar. Tente novamente.', true);
+      }
+    }
+
+    // ---- Renderiza step ----
+    function showStep(key, extraData) {
+      const flow = FLOWS[key];
+      if (!flow) return;
+
+      const botText = typeof flow.bot === 'function' ? flow.bot(userData, extraData) : flow.bot;
+      addBot(botText);
+      setProgress(flow.progress || 0);
+      inputEl.innerHTML = '';
+
+      if (flow.type === 'options') {
+        flow.options.forEach((opt, idx) => {
+          const b = document.createElement('button'); b.className = 'kw-opt';
+          b.style.animationDelay = (idx * 65) + 'ms'; // entrada escalonada
+          if (opt.emoji) {
+            const e = document.createElement('span'); e.className = 'opt-emoji'; e.textContent = opt.emoji; b.appendChild(e);
+          }
+          const t = document.createElement('span'); t.textContent = opt.label; b.appendChild(t);
+          b.addEventListener('click', (ev) => {
+            addRipple(b, ev);
+            if (opt.assunto) userData.assunto = opt.assunto;
+            addUser((opt.emoji ? opt.emoji + ' ' : '') + opt.label);
+            inputEl.innerHTML = '';
+            showTyping(() => showStep(opt.next));
+          });
+          inputEl.appendChild(b);
+        });
+
+      } else if (flow.type === 'text') {
+        const errEl = document.createElement('div'); errEl.className = 'kw-field-err'; inputEl.appendChild(errEl);
+        const row   = document.createElement('div'); row.className = 'kw-field-row';
+        const inp   = document.createElement('input');
+        inp.type = flow.inputType || 'text'; inp.className = 'kw-field'; inp.placeholder = flow.placeholder || '';
+        if (flow.mask) { inp.addEventListener('input', () => { inp.value = flow.mask(inp.value); }); }
+        const sendBtn = document.createElement('button'); sendBtn.className = 'kw-send'; sendBtn.textContent = 'Enviar';
+
+        const submit = () => {
+          const val = inp.value;
+          const err = flow.validate ? flow.validate(val) : null;
+          if (err) {
+            inp.classList.remove('error'); void inp.offsetWidth; // re-dispara shake
+            inp.classList.add('error');
+            errEl.textContent = err; errEl.classList.add('show');
+            inp.focus(); return;
+          }
+          inp.classList.remove('error'); errEl.classList.remove('show');
+          if (flow.field) userData[flow.field] = val.trim();
+          addUser(val.trim()); inputEl.innerHTML = '';
+          showTyping(() => showStep(flow.next));
+        };
+        sendBtn.addEventListener('click', submit);
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+        row.appendChild(inp); row.appendChild(sendBtn);
+        inputEl.appendChild(row);
+        setTimeout(() => inp.focus(), 200);
+
+      } else if (flow.type === 'stars') {
+        const wrap = document.createElement('div'); wrap.className = 'kw-stars';
+        for (let i = 1; i <= 5; i++) {
+          const s = document.createElement('span'); s.className = 'kw-star'; s.textContent = '⭐'; s.dataset.v = i;
+          s.addEventListener('mouseover', () => { wrap.querySelectorAll('.kw-star').forEach(x => x.classList.toggle('on', +x.dataset.v <= i)); });
+          s.addEventListener('mouseleave',() => { wrap.querySelectorAll('.kw-star').forEach(x => x.classList.remove('on')); });
+          s.addEventListener('click', () => {
+            const nota = i;
+            addUser('⭐'.repeat(nota) + ` (${nota}/5)`);
+            inputEl.innerHTML = '';
+            // Salva no Firestore e avança
+            salvarNoFirebase(nota).then(() => showTyping(() => showStep(flow.next, nota)));
+          });
+          wrap.appendChild(s);
+        }
+        inputEl.appendChild(wrap);
+      }
+    }
+  })();
+  </script>
+
+  <!-- FIM DO WIDGET -->
+</body>
+</html>

@@ -16,6 +16,7 @@ export default function HowItWorks() {
 
     return (
         <section
+            id="how-it-works"
             ref={sectionRef}
             className={`${styles.howItWorks} ${isVisible ? styles.visible : ''}`}
         >
