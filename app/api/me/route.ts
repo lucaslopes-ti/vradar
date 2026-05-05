@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
         }
 
         const result = await sql`
-            SELECT id, name, email, paid FROM users WHERE id = ${payload.userId}
+            SELECT id, name, email, paid, created_at FROM users WHERE id = ${payload.userId}
         `;
 
         const user = result[0];
@@ -33,6 +33,13 @@ export async function GET(request: NextRequest) {
             );
         }
 
+        const createdAt = new Date(user.created_at);
+        const now = new Date();
+        const diffTime = now.getTime() - createdAt.getTime();
+        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        const trialDaysLeft = Math.max(0, 15 - diffDays);
+        const trialActive = trialDaysLeft > 0;
+
         return NextResponse.json({
             status: 'success',
             user: {
@@ -40,6 +47,8 @@ export async function GET(request: NextRequest) {
                 name: user.name,
                 email: user.email,
                 paid: user.paid,
+                trialActive: trialActive,
+                trialDaysLeft: trialDaysLeft
             },
         });
 

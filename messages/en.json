@@ -245,7 +245,11 @@
         "paymentDescription": "To access VRadar download, complete your payment. Secure payment via Stripe.",
         "payNow": "Pay Now — $20",
         "redirecting": "Redirecting...",
-        "guarantee": "7-day money-back guarantee"
+        "guarantee": "7-day money-back guarantee",
+        "trialActive": "You are on a free trial ({days} days left)",
+        "trialExpired": "Your free trial has expired",
+        "trialExpiredDescription": "Your 15-day free trial has ended. To continue accessing VRadar, please complete your payment.",
+        "upgradeNow": "Buy Now — $20"
     },
     "checkout": {
         "processing": "Processing payment...",

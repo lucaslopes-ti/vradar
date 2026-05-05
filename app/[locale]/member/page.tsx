@@ -17,6 +17,8 @@ interface UserInfo {
     name: string;
     email: string;
     paid: boolean;
+    trialActive?: boolean;
+    trialDaysLeft?: number;
 }
 
 export default function MemberPage() {
@@ -122,9 +124,21 @@ export default function MemberPage() {
                 </div>
             </header>
 
-            {user?.paid ? (
-                /* PAID USER - Show download card */
+            {user?.paid || user?.trialActive ? (
+                /* PAID OR TRIAL USER - Show download card */
                 <div className={styles.downloadCard}>
+                    {!user?.paid && user?.trialActive && (
+                        <div style={{ backgroundColor: '#fef3c7', color: '#b45309', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem', textAlign: 'center', fontWeight: 500 }}>
+                            {t('trialActive', { days: user.trialDaysLeft ?? 0 })}
+                            <button
+                                onClick={handleCheckout}
+                                disabled={checkoutLoading}
+                                style={{ display: 'block', margin: '0.5rem auto 0', padding: '0.5rem 1rem', backgroundColor: '#b45309', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}
+                            >
+                                {checkoutLoading ? t('redirecting') : t('upgradeNow')}
+                            </button>
+                        </div>
+                    )}
                     <svg className={styles.downloadIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                         <polyline points="7 10 12 15 17 10" />
@@ -179,15 +193,15 @@ export default function MemberPage() {
                     </p>
                 </div>
             ) : (
-                /* UNPAID USER - Show payment required card */
+                /* UNPAID USER AND EXPIRED TRIAL - Show payment required card */
                 <div className={styles.downloadCard}>
-                    <svg className={styles.downloadIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ color: '#f59e0b' }}>
+                    <svg className={styles.downloadIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ color: '#ef4444' }}>
                         <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
                         <line x1="1" y1="10" x2="23" y2="10" />
                     </svg>
 
-                    <h1 className={styles.downloadTitle}>{t('paymentRequired')}</h1>
-                    <p className={styles.downloadDescription}>{t('paymentDescription')}</p>
+                    <h1 className={styles.downloadTitle}>{user?.trialDaysLeft === 0 ? t('trialExpired') : t('paymentRequired')}</h1>
+                    <p className={styles.downloadDescription}>{user?.trialDaysLeft === 0 ? t('trialExpiredDescription') : t('paymentDescription')}</p>
 
                     <button
                         onClick={handleCheckout}
@@ -197,7 +211,7 @@ export default function MemberPage() {
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                         </svg>
-                        {checkoutLoading ? t('redirecting') : t('payNow')}
+                        {checkoutLoading ? t('redirecting') : t('upgradeNow')}
                     </button>
 
                     <p className={styles.supportNote}>

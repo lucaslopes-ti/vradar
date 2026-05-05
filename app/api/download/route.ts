@@ -33,14 +33,25 @@ export async function GET(request: NextRequest) {
             return response;
         }
 
-        // Check if user has paid
+        // Check if user has paid or is in trial
         const result = await sql`
-            SELECT paid FROM users WHERE id = ${payload.userId}
+            SELECT paid, created_at FROM users WHERE id = ${payload.userId}
         `;
 
         const user = result[0];
-        if (!user || !user.paid) {
-            // User hasn't paid - redirect to pricing page
+        if (!user) {
+            const url = new URL(request.url);
+            return NextResponse.redirect(`${url.origin}/${locale}#pricing`);
+        }
+
+        const createdAt = new Date(user.created_at);
+        const now = new Date();
+        const diffTime = now.getTime() - createdAt.getTime();
+        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        const trialActive = diffDays < 15;
+
+        if (!user.paid && !trialActive) {
+            // User hasn't paid and trial expired - redirect to pricing page
             const url = new URL(request.url);
             return NextResponse.redirect(`${url.origin}/${locale}#pricing`);
         }

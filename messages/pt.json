@@ -246,7 +246,11 @@
     "paymentDescription": "Para acessar o download do VRadar, finalize seu pagamento. Pagamento seguro via Stripe.",
     "payNow": "Pagar Agora — R$ 79",
     "redirecting": "Redirecionando...",
-    "guarantee": "Garantia de 7 dias ou seu dinheiro de volta"
+    "guarantee": "Garantia de 7 dias ou seu dinheiro de volta",
+    "trialActive": "Você está no período de teste gratuito ({days} dias restantes)",
+    "trialExpired": "Seu período de teste expirou",
+    "trialExpiredDescription": "Seu período de 15 dias de teste grátis terminou. Para continuar tendo acesso ao VRadar, finalize sua compra.",
+    "upgradeNow": "Comprar Agora — R$ 79"
   },
   "checkout": {
     "processing": "Processando pagamento...",
