@@ -4,7 +4,7 @@ import { sql } from '@/lib/db';
 import { detectLocale } from '@/lib/utils';
 
 // The file URL from Vercel Blob - set this after uploading the file
-const DOWNLOAD_FILE_URL = process.env.VRADAR_DOWNLOAD_URL || '/download/VRadar_Setup.zip';
+const DOWNLOAD_FILE_URL = process.env.VRADAR_DOWNLOAD_URL || 'https://k5tneyoobnepgazv.public.blob.vercel-storage.com/VRadar1.6_setup.zip';
 
 export async function GET(request: NextRequest) {
     const locale = detectLocale(request);
@@ -66,7 +66,7 @@ export async function GET(request: NextRequest) {
         return new NextResponse(fileResponse.body, {
             headers: {
                 'Content-Type': 'application/zip',
-                'Content-Disposition': 'attachment; filename="VRadar_Setup.zip"',
+                'Content-Disposition': 'attachment; filename="VRadar1.6_Setup.zip"',
                 'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
             },
         });
