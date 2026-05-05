@@ -56,8 +56,9 @@ export async function GET(request: NextRequest) {
             return NextResponse.redirect(`${url.origin}/${locale}#pricing`);
         }
 
-        // Proxy the download file
-        const fileResponse = await fetch(DOWNLOAD_FILE_URL, { cache: 'no-store' });
+        // Proxy the download file (Add cache buster to Blob URL to bypass Vercel Edge Cache)
+        const fileUrlWithBuster = `${DOWNLOAD_FILE_URL}?t=${Date.now()}`;
+        const fileResponse = await fetch(fileUrlWithBuster, { cache: 'no-store' });
         if (!fileResponse.ok) {
             throw new Error(`Failed to fetch download file: ${fileResponse.status}`);
         }
