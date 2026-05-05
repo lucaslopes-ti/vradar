@@ -66,6 +66,7 @@ export async function GET(request: NextRequest) {
             headers: {
                 'Content-Type': 'application/zip',
                 'Content-Disposition': 'attachment; filename="VRadar_Setup.zip"',
+                'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
             },
         });
 

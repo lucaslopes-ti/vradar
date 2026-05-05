@@ -149,7 +149,7 @@ export default function MemberPage() {
                     <p className={styles.downloadDescription}>{t('downloadDescription')}</p>
 
                     <a
-                        href={versionInfo?.url || '/download/VRadar_Setup.zip'}
+                        href={versionInfo?.url ? `${versionInfo.url}?v=${Date.now()}` : `/download/VRadar_Setup.zip?v=${Date.now()}`}
                         className={styles.downloadButton}
                         download
                         onClick={() => {
