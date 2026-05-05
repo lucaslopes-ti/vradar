@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
         }
 
         // Proxy the download file
-        const fileResponse = await fetch(DOWNLOAD_FILE_URL);
+        const fileResponse = await fetch(DOWNLOAD_FILE_URL, { cache: 'no-store' });
         if (!fileResponse.ok) {
             throw new Error(`Failed to fetch download file: ${fileResponse.status}`);
         }

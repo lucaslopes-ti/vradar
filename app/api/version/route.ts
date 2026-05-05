@@ -7,7 +7,7 @@ export async function GET() {
         mandatory: false
     }, {
         headers: {
-            'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=600',
+            'Cache-Control': 'public, s-maxage=0, stale-while-revalidate=0',
         },
     });
 }
