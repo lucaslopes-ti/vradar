@@ -9,13 +9,24 @@
         "installGuide": "Installation Guide"
     },
     "hero": {
-        "badge": "🎮 FPS Game Accessibility",
         "title": "VRadar",
         "subtitle": "See with your ears. Play without limits.",
         "description": "Stop dying because you can't hear enemy footsteps. VRadar transforms ALL game sounds into a precise visual radar — know exactly where every shot, step, and explosion comes from. Built for deaf gamers who want to compete on equal footing.",
-        "cta": "I Want to Play Better",
+        "trialNote": "Try VRadar free for 15 days.",
+        "cta": "Start Free Trial",
         "cta_secondary": "See How It Works",
         "videoDemo": "Watch VRadar in Action"
+    },
+    "trialPopup": {
+        "badge": "Free trial",
+        "title": "Start your free 15-day trial",
+        "description": "Create your account and try VRadar with full access so you can decide with confidence if it fits your needs.",
+        "benefit1": "Immediate access to the member area",
+        "benefit2": "Try it before you buy",
+        "benefit3": "No pressure to continue",
+        "primaryCta": "Activate free trial",
+        "secondaryCta": "See plans",
+        "close": "Close popup"
     },
     "features": {
         "title": "Why Choose VRadar?",

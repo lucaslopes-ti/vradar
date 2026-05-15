@@ -93,6 +93,23 @@
     opacity: 0;
 }
 
+.trialNote {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-xl);
+    color: #d4d4d8;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    animation: fadeInUp 0.8s ease 0.25s forwards;
+    opacity: 0;
+}
+
+.trialNote svg {
+    flex-shrink: 0;
+    color: #00d26a;
+}
+
 /* CTAs */
 .ctas {
     display: flex;
@@ -295,6 +312,11 @@
         padding-top: 140px;
         min-height: auto;
         padding-bottom: var(--space-3xl);
+    }
+
+    .trialNote {
+        font-size: 0.9rem;
+        margin-bottom: var(--space-lg);
     }
 
     .title {

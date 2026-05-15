@@ -1,0 +1,186 @@
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: grid;
+    place-items: center;
+    padding: var(--space-lg);
+}
+
+.backdrop {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    padding: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+}
+
+.popup {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 560px);
+    margin: 0;
+    padding: var(--space-2xl);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-2xl);
+    background: linear-gradient(180deg, rgba(10, 10, 10, 0.98), rgba(6, 6, 6, 0.98));
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+    color: #fff;
+    overflow: hidden;
+}
+
+.popup::backdrop {
+    background: transparent;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.75rem;
+    border-radius: 9999px;
+    background: #0f3d27;
+    border: 1px solid rgba(0, 210, 106, 0.28);
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+
+.title {
+    margin-top: var(--space-md);
+    font-size: clamp(1.8rem, 4vw, 2.7rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+.description {
+    margin-top: var(--space-md);
+    color: #d4d4d8;
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+.benefits {
+    display: grid;
+    gap: 0.8rem;
+    margin: var(--space-xl) 0;
+    padding: 0;
+    list-style: none;
+}
+
+.benefit {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #f4f4f5;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.benefit svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    color: #00d26a;
+}
+
+.actions {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+}
+
+.primaryButton,
+.secondaryButton,
+.closeButton {
+    font: inherit;
+}
+
+.primaryButton,
+.secondaryButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0.85rem 1.25rem;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.primaryButton {
+    background: #00d26a;
+    color: #08140d;
+    font-weight: 700;
+    box-shadow: 0 10px 30px rgba(0, 210, 106, 0.2);
+}
+
+.primaryButton:hover {
+    transform: translateY(-1px);
+    background: #19e47b;
+}
+
+.secondaryButton {
+    background: #111827;
+    color: #f4f4f5;
+    border-color: rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+}
+
+.secondaryButton:hover {
+    background: #1f2937;
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+.closeButton {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9999px;
+    background: #111827;
+    color: #f4f4f5;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.closeButton:hover {
+    background: #1f2937;
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+.closeButton svg {
+    width: 18px;
+    height: 18px;
+}
+
+@media (max-width: 768px) {
+    .overlay {
+        align-items: end;
+        padding: 0.75rem;
+    }
+
+    .popup {
+        width: 100%;
+        padding: var(--space-xl);
+        border-radius: 24px 24px 18px 18px;
+    }
+
+    .actions {
+        flex-direction: column;
+    }
+
+    .primaryButton,
+    .secondaryButton {
+        width: 100%;
+    }
+}

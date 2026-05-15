@@ -5,10 +5,11 @@ import SupportedGames from '@/components/SupportedGames';
 import HowItWorks from '@/components/HowItWorks';
 import Pricing from '@/components/Pricing';
 import Testimonials from '@/components/Testimonials';
-import FAQ from '@/components/FAQ';
-import CTA from '@/components/CTA';
+import FaqSection from '@/components/FAQ';
+import CtaSection from '@/components/CTA';
 import ContactForm from '@/components/ContactForm';
 import Footer from '@/components/Footer';
+import TrialPopup from '@/components/TrialPopup';
 import { getTranslations } from 'next-intl/server';
 import { Metadata } from 'next';
 
@@ -33,11 +34,12 @@ export default function Home() {
                 <HowItWorks />
                 <Pricing />
                 <Testimonials />
-                <FAQ />
-                <CTA />
+                <FaqSection />
+                <CtaSection />
                 <ContactForm />
             </main>
             <Footer />
+            <TrialPopup />
         </>
     );
 }

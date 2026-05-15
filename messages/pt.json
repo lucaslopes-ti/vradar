@@ -9,13 +9,24 @@
     "installGuide": "Guia de Instalação"
   },
   "hero": {
-    "badge": "🎮 Acessibilidade para Games FPS",
     "title": "VRadar",
     "subtitle": "Ouça com os olhos. Jogue sem limites.",
     "description": "Chega de morrer por não ouvir os passos do inimigo. O VRadar transforma TODOS os sons do jogo em um radar visual preciso — saiba exatamente de onde vem cada tiro, cada passo, cada explosão. Desenvolvido para jogadores surdos que querem competir de igual para igual.",
-    "cta": "Quero Jogar Melhor",
+    "trialNote": "Experimente o VRadar grátis por 15 dias.",
+    "cta": "Quero Testar Agora",
     "cta_secondary": "Ver Como Funciona",
     "videoDemo": "Veja o VRadar em Ação"
+  },
+  "trialPopup": {
+    "badge": "Teste gratuito",
+    "title": "Comece seu teste grátis por 15 dias",
+    "description": "Crie sua conta e experimente o VRadar com acesso completo para decidir com segurança se faz sentido para você.",
+    "benefit1": "Acesso imediato à área de membro",
+    "benefit2": "Experimente antes de comprar",
+    "benefit3": "Sem pressão para continuar",
+    "primaryCta": "Ativar teste grátis",
+    "secondaryCta": "Ver planos",
+    "close": "Fechar pop-up"
   },
   "features": {
     "title": "Por que escolher o VRadar?",

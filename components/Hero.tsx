@@ -47,6 +47,13 @@ export default function Hero() {
 
                     <p className={styles.description}>{t('description')}</p>
 
+                    <p className={styles.trialNote}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                            <path d="M20 6L9 17l-5-5" />
+                        </svg>
+                        <span>{t('trialNote')}</span>
+                    </p>
+
                     <div className={styles.ctas}>
                         <button onClick={scrollToPricing} className={styles.ctaPrimary} aria-label={t('cta')}>
                             {t('cta')}
@@ -72,7 +79,15 @@ export default function Hero() {
                 <div className={styles.heroVisual}>
                     <div className={styles.videoDemo}>
                         <div className={styles.videoContainer}>
-                            {!isVideoLoaded ? (
+                            {isVideoLoaded ? (
+                                <iframe
+                                    className={styles.videoEmbed}
+                                    src="https://www.youtube.com/embed/IiwogwG3G6k?rel=0&modestbranding=1&showinfo=0&autoplay=1&controls=1&cc_load_policy=1&iv_load_policy=3&fs=1&disablekb=0&playsinline=1"
+                                    title="VRadar - Demonstração do Software"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                                    allowFullScreen
+                                />
+                            ) : (
                                 <button
                                     className={styles.videoFacade}
                                     onClick={() => setIsVideoLoaded(true)}
@@ -93,14 +108,6 @@ export default function Hero() {
                                         </div>
                                     </div>
                                 </button>
-                            ) : (
-                                <iframe
-                                    className={styles.videoEmbed}
-                                    src="https://www.youtube.com/embed/IiwogwG3G6k?rel=0&modestbranding=1&showinfo=0&autoplay=1&controls=1&cc_load_policy=1&iv_load_policy=3&fs=1&disablekb=0&playsinline=1"
-                                    title="VRadar - Demonstração do Software"
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                                    allowFullScreen
-                                />
                             )}
                         </div>
                     </div>
