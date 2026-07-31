@@ -1,0 +1,204 @@
+import { getTranslations } from 'next-intl/server';
+import Link from 'next/link';
+import Image from 'next/image';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import { sql } from '@/lib/db';
+import { getChampionshipRegisterUrl } from '@/lib/championship-urls';
+import styles from './times.module.css';
+import { Metadata } from 'next';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+    const { locale } = await params;
+    const t = await getTranslations({ locale, namespace: 'championship' });
+    return {
+        title: `${t('teams.title')} | VRadar`,
+        description: t('teams.subtitle'),
+    };
+}
+
+interface Captain {
+    name: string;
+    riot_id: string;
+    rank: string;
+}
+
+interface Team {
+    id: number;
+    name: string;
+    tag: string;
+    logo_url: string | null;
+    captain: Captain;
+    created_at: string;
+    player_count: number;
+}
+
+interface ChampionshipInfo {
+    max_teams: number;
+    registered_count: number;
+}
+
+async function getApprovedTeams(): Promise<Team[]> {
+    try {
+        const result = await sql`
+            SELECT t.id, t.name, t.tag, t.logo_url,
+                   (SELECT COUNT(*) FROM team_players WHERE team_id = t.id) as player_count,
+                   p.full_name as captain_name, p.riot_id as captain_riot_id, p.rank as captain_rank
+            FROM teams t
+            LEFT JOIN team_players p ON p.team_id = t.id AND p.role = 'captain'
+            WHERE t.status = 'approved' AND t.payment_status = 'paid'
+            ORDER BY t.created_at ASC
+        `;
+        if (Array.isArray(result)) {
+            return result.map((row: Record<string, unknown>) => ({
+                id: row.id as number,
+                name: row.name as string,
+                tag: row.tag as string,
+                logo_url: (row.logo_url as string | null) || null,
+                created_at: (row.created_at as string) || '',
+                player_count: Number(row.player_count || 0),
+                captain: {
+                    name: (row.captain_name as string) || '—',
+                    riot_id: (row.captain_riot_id as string) || '—',
+                    rank: (row.captain_rank as string) || '—',
+                },
+            }));
+        }
+    } catch {
+        // Fallback if tables don't exist yet
+    }
+    return [];
+}
+
+async function getChampionshipInfo(): Promise<ChampionshipInfo> {
+    try {
+        const result = await sql`
+            SELECT max_teams,
+                   (SELECT COUNT(*) FROM teams WHERE championship_id = championships.id) as registered_count
+            FROM championships
+            WHERE is_active = true
+            ORDER BY created_at DESC
+            LIMIT 1
+        `;
+        if (Array.isArray(result) && result.length > 0) {
+            const row = result[0] as Record<string, unknown>;
+            return {
+                max_teams: (row.max_teams as number) || 32,
+                registered_count: Number(row.registered_count || 0),
+            };
+        }
+    } catch {
+        // Fallback
+    }
+    return { max_teams: 32, registered_count: 0 };
+}
+
+function rankClass(rank: string): string {
+    const normalized = rank.toLowerCase();
+    if (normalized.includes('iron')) return styles.rankIron;
+    if (normalized.includes('bronze')) return styles.rankBronze;
+    if (normalized.includes('silver')) return styles.rankSilver;
+    if (normalized.includes('gold')) return styles.rankGold;
+    if (normalized.includes('platinum')) return styles.rankPlatinum;
+    if (normalized.includes('diamond')) return styles.rankDiamond;
+    if (normalized.includes('ascendant')) return styles.rankAscendant;
+    if (normalized.includes('immortal')) return styles.rankImmortal;
+    if (normalized.includes('radiant')) return styles.rankRadiant;
+    return styles.rankDefault;
+}
+
+export default async function TeamsPage({ params }: { params: Promise<{ locale: string }> }) {
+    const { locale } = await params;
+    const t = await getTranslations({ locale, namespace: 'championship' });
+    const teams = await getApprovedTeams();
+    const info = await getChampionshipInfo();
+    const slotsLeft = Math.max(0, info.max_teams - info.registered_count);
+
+    return (
+        <>
+            <Header />
+            <main id="main-content" className={styles.page}>
+                <div className={styles.background} aria-hidden="true" />
+                <div className={styles.grid} aria-hidden="true" />
+
+                <section className={styles.hero}>
+                    <div className={styles.heroInner}>
+                        <span className={styles.badge}>VRadar Cup 2026</span>
+                        <h1 className={styles.title}>{t('teams.title')}</h1>
+                        <p className={styles.subtitle}>{t('teams.subtitle')}</p>
+                        <div className={styles.heroMeta}>
+                            <span className={styles.metaItem}>{t('teams.register')}</span>
+                            <span className={styles.metaItem}>{t('teams.slotsLeft', { count: slotsLeft })}</span>
+                        </div>
+                        <Link href={getChampionshipRegisterUrl(locale)} className={styles.cta}>
+                            {t('teams.register')}
+                        </Link>
+                    </div>
+                </section>
+
+                <section className={styles.teamsSection}>
+                    <div className={styles.container}>
+                        {teams.length === 0 ? (
+                            <div className={styles.emptyState}>
+                                <div className={styles.emptyIcon}>🏁</div>
+                                <h2 className={styles.emptyTitle}>{t('teams.empty')}</h2>
+                            <Link href={getChampionshipRegisterUrl(locale)} className={styles.emptyCta}>
+                                {t('teams.register')}
+                            </Link>
+                            </div>
+                        ) : (
+                            <div className={styles.teamsGrid}>
+                                {teams.map(team => (
+                                    <article key={team.id} className={styles.teamCard}>
+                                        <div className={styles.teamCardHeader}>
+                                            {team.logo_url ? (
+                                                <Image
+                                                    src={team.logo_url}
+                                                    alt={team.name}
+                                                    width={64}
+                                                    height={64}
+                                                    className={styles.teamLogo}
+                                                    unoptimized
+                                                />
+                                            ) : (
+                                                <div className={styles.teamLogoFallback}>
+                                                    {team.tag.slice(0, 2).toUpperCase()}
+                                                </div>
+                                            )}
+                                            <div className={styles.teamCardTitle}>
+                                                <h3 className={styles.teamName}>{team.name}</h3>
+                                                <span className={styles.teamTag}>{team.tag}</span>
+                                            </div>
+                                        </div>
+
+                                        <div className={styles.teamCardBody}>
+                                            <div className={styles.infoRow}>
+                                                <span className={styles.infoLabel}>{t('teams.captain')}</span>
+                                                <span className={styles.infoValue}>{team.captain.name}</span>
+                                            </div>
+                                            <div className={styles.infoRow}>
+                                                <span className={styles.infoLabel}>Riot ID</span>
+                                                <span className={styles.infoValue}>{team.captain.riot_id}</span>
+                                            </div>
+                                            <div className={styles.infoRow}>
+                                                <span className={styles.infoLabel}>{t('teams.rank')}</span>
+                                                <span className={`${styles.rankBadge} ${rankClass(team.captain.rank)}`}>
+                                                    {team.captain.rank}
+                                                </span>
+                                            </div>
+                                            <div className={styles.infoRow}>
+                                                <span className={styles.infoLabel}>{t('teams.roster')}</span>
+                                                <span className={styles.infoValue}>{team.player_count}/5</span>
+                                            </div>
+                                        </div>
+                                    </article>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </section>
+            </main>
+            <Footer />
+        </>
+    );
+}

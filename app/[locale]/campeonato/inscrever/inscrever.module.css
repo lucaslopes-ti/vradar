@@ -1,0 +1,394 @@
+.page {
+    min-height: 100vh;
+    background: #0a0a0a;
+    position: relative;
+    overflow: hidden;
+    padding: 100px 0 var(--space-4xl);
+}
+
+.background {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 75% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 35%),
+        radial-gradient(circle at 15% 90%, rgba(120, 53, 255, 0.1) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(26, 26, 46, 0.5) 0%, transparent 70%);
+    z-index: 0;
+}
+
+.grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+    z-index: 0;
+}
+
+.container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 var(--space-xl);
+    position: relative;
+    z-index: 1;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: var(--space-3xl);
+}
+
+.title {
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: var(--space-md);
+    font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+.subtitle {
+    font-size: 1.125rem;
+    color: #a1a1aa;
+}
+
+.loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 50vh;
+    gap: var(--space-md);
+    color: #a1a1aa;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(99, 102, 241, 0.2);
+    border-top-color: #6366f1;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.loginCard {
+    max-width: 480px;
+    margin: 0 auto;
+    background: rgba(15, 15, 30, 0.8);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    border-radius: var(--radius-2xl);
+    padding: var(--space-3xl);
+    text-align: center;
+    backdrop-filter: blur(8px);
+}
+
+.loginTitle {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: var(--space-lg);
+}
+
+.loginText {
+    color: #a1a1aa;
+    margin-bottom: var(--space-md);
+    line-height: 1.6;
+}
+
+.loginLink {
+    color: #a5b4fc;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.loginLink:hover {
+    color: #fff;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xl);
+}
+
+.section {
+    background: rgba(15, 15, 30, 0.7);
+    border: 1px solid rgba(99, 102, 241, 0.12);
+    border-radius: var(--radius-2xl);
+    padding: var(--space-2xl);
+    backdrop-filter: blur(8px);
+    transition: border-color 0.2s ease;
+}
+
+.section:hover {
+    border-color: rgba(99, 102, 241, 0.25);
+}
+
+.sectionHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-xl);
+    flex-wrap: wrap;
+    gap: var(--space-md);
+}
+
+.sectionTitle {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.sectionNote {
+    color: #666;
+    font-size: 0.95rem;
+}
+
+.teamGrid,
+.playerGrid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-lg);
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #c7c7ff;
+    margin-left: 2px;
+}
+
+.input,
+.select {
+    width: 100%;
+    padding: var(--space-md) var(--space-lg);
+    background: rgba(10, 10, 20, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-lg);
+    color: #fff;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    outline: none;
+}
+
+.input:focus,
+.select:focus {
+    border-color: rgba(99, 102, 241, 0.6);
+    background: rgba(10, 10, 20, 1);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15), 0 0 15px rgba(99, 102, 241, 0.1);
+}
+
+.input::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+}
+
+.inputError {
+    border-color: rgba(239, 68, 68, 0.6) !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
+}
+
+.select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 18px;
+    padding-right: 40px;
+}
+
+.select option {
+    background: #1a1a2e;
+    color: #fff;
+}
+
+.fieldError {
+    color: #ef4444;
+    font-size: 0.85rem;
+    margin-top: var(--space-sm);
+}
+
+.playerCard {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-xl);
+    padding: var(--space-xl);
+    margin-bottom: var(--space-lg);
+}
+
+.playerCard:last-child {
+    margin-bottom: 0;
+}
+
+.playerCardHeader {
+    margin-bottom: var(--space-md);
+}
+
+.playerRole {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-xs) var(--space-md);
+    background: rgba(99, 102, 241, 0.15);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    border-radius: var(--radius-full);
+    color: #a5b4fc;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.reserveToggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    cursor: pointer;
+    color: #a1a1aa;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.reserveCheckbox {
+    width: 20px;
+    height: 20px;
+    accent-color: #6366f1;
+    cursor: pointer;
+}
+
+.reserveToggleLabel {
+    color: #c7c7ff;
+}
+
+.feeSection {
+    margin: var(--space-md) 0;
+}
+
+.feeCard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(120, 53, 255, 0.08));
+    border: 1px solid rgba(99, 102, 241, 0.25);
+    border-radius: var(--radius-2xl);
+    padding: var(--space-xl) var(--space-2xl);
+    flex-wrap: wrap;
+}
+
+.feeTitle {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: var(--space-xs);
+}
+
+.feeText {
+    color: #a1a1aa;
+    font-size: 0.95rem;
+}
+
+.feeValue {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+}
+
+.error {
+    padding: var(--space-md) var(--space-lg);
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: var(--radius-lg);
+    color: #ef4444;
+    font-size: 0.95rem;
+    text-align: center;
+}
+
+.submitArea {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-md);
+}
+
+.submitButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 400px;
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: #fff;
+    font-size: 1.125rem;
+    font-weight: 700;
+    border: none;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 0 25px rgba(99, 102, 241, 0.35);
+}
+
+.submitButton:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 0 35px rgba(99, 102, 241, 0.5);
+}
+
+.submitButton:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    background: #4b4b6b;
+    box-shadow: none;
+}
+
+@media (min-width: 768px) {
+    .teamGrid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .fieldWide {
+        grid-column: 1 / -1;
+    }
+
+    .playerGrid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .page {
+        padding-top: 90px;
+        padding-bottom: var(--space-3xl);
+    }
+
+    .container {
+        padding: 0 var(--space-md);
+    }
+
+    .section {
+        padding: var(--space-xl);
+    }
+
+    .feeCard {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .submitButton {
+        max-width: none;
+    }
+}

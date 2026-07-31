@@ -1,0 +1,491 @@
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
+import { useTranslations, useLocale } from 'next-intl';
+import Link from 'next/link';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import { VALORANT_RANKS } from '@/lib/api-types';
+import { getChampionshipPricing } from '@/lib/pricing';
+import { getChampionshipRegisterUrl } from '@/lib/championship-urls';
+import styles from './inscrever.module.css';
+
+interface PlayerFormData {
+    full_name: string;
+    valorant_nick: string;
+    riot_id: string;
+    rank: string;
+    email: string;
+    role: 'captain' | 'starter' | 'reserve';
+}
+
+interface TeamFormData {
+    team_name: string;
+    team_tag: string;
+    contact_email: string;
+    contact_discord: string;
+    logo_url: string;
+}
+
+interface ApiErrorResponse {
+    status: 'error';
+    message: string;
+}
+
+interface ApiSuccessResponse {
+    checkoutUrl: string;
+}
+
+const EMPTY_PLAYER: PlayerFormData = {
+    full_name: '',
+    valorant_nick: '',
+    riot_id: '',
+    rank: '',
+    email: '',
+    role: 'starter',
+};
+
+function isValidEmail(email: string): boolean {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function isValidTag(tag: string): boolean {
+    return /^[A-Za-z0-9]+$/.test(tag);
+}
+
+
+export default function RegisterPage() {
+    const t = useTranslations('championship');
+    const locale = useLocale();
+    const pricing = getChampionshipPricing(locale);
+
+    const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
+    const [team, setTeam] = useState<TeamFormData>({
+        team_name: '',
+        team_tag: '',
+        contact_email: '',
+        contact_discord: '',
+        logo_url: '',
+    });
+    const [players, setPlayers] = useState<PlayerFormData[]>([
+        { ...EMPTY_PLAYER, role: 'captain' },
+        { ...EMPTY_PLAYER, role: 'starter' },
+        { ...EMPTY_PLAYER, role: 'starter' },
+        { ...EMPTY_PLAYER, role: 'starter' },
+        { ...EMPTY_PLAYER, role: 'starter' },
+    ]);
+    const [hasReserve, setHasReserve] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+
+    useEffect(() => {
+        fetch('/api/me')
+            .then(res => {
+                if (res.ok) return res.json();
+                throw new Error('Not authenticated');
+            })
+            .then(() => setIsLoggedIn(true))
+            .catch(() => setIsLoggedIn(false));
+    }, []);
+
+    const updateTeam = (field: keyof TeamFormData, value: string) => {
+        setTeam(prev => ({ ...prev, [field]: value }));
+        if (validationErrors[field]) {
+            setValidationErrors(prev => { const next = { ...prev }; delete next[field]; return next; });
+        }
+    };
+
+    const updatePlayer = (index: number, field: keyof PlayerFormData, value: string) => {
+        setPlayers(prev => prev.map((p, i) => i === index ? { ...p, [field]: value } : p));
+        const key = `player-${index}-${field}`;
+        if (validationErrors[key]) {
+            setValidationErrors(prev => { const next = { ...prev }; delete next[key]; return next; });
+        }
+    };
+
+    const toggleReserve = () => {
+        if (hasReserve) {
+            setPlayers(prev => prev.filter(p => p.role !== 'reserve'));
+            setHasReserve(false);
+        } else {
+            setPlayers(prev => [...prev, { ...EMPTY_PLAYER, role: 'reserve' }]);
+            setHasReserve(true);
+        }
+    };
+
+    const validate = useCallback((): boolean => {
+        const errors: Record<string, string> = {};
+
+        if (team.team_name.trim().length < 2) {
+            errors.team_name = 'Nome do time muito curto';
+        }
+        if (team.team_tag.trim().length < 2 || team.team_tag.trim().length > 8) {
+            errors.team_tag = 'Tag deve ter 2 a 8 caracteres';
+        } else if (!isValidTag(team.team_tag.trim())) {
+            errors.team_tag = 'Tag só pode conter letras e números';
+        }
+        if (!isValidEmail(team.contact_email.trim())) {
+            errors.contact_email = 'Email inválido';
+        }
+        if (team.logo_url.trim() && !team.logo_url.trim().startsWith('http')) {
+            errors.logo_url = 'URL inválida';
+        }
+
+        const captainCount = players.filter(p => p.role === 'captain').length;
+        const starterCount = players.filter(p => p.role === 'starter').length;
+        const reserveCount = players.filter(p => p.role === 'reserve').length;
+
+        if (captainCount !== 1) errors.players = 'Time deve ter exatamente 1 capitão';
+        if (starterCount !== 4) errors.players = 'Time deve ter exatamente 4 titulares';
+        if (reserveCount > 1) errors.players = 'Time pode ter no máximo 1 reserva';
+
+        players.forEach((p, idx) => {
+            const prefix = `player-${idx}`;
+            if (!p.full_name.trim()) errors[`${prefix}-full_name`] = 'Nome completo é obrigatório';
+            if (!p.valorant_nick.trim()) errors[`${prefix}-valorant_nick`] = 'Nick no Valorant é obrigatório';
+            if (!p.riot_id.trim()) errors[`${prefix}-riot_id`] = 'Riot ID é obrigatório';
+            if (!p.rank) errors[`${prefix}-rank`] = 'Rank é obrigatório';
+            if (p.email.trim() && !isValidEmail(p.email.trim())) {
+                errors[`${prefix}-email`] = 'Email inválido';
+            }
+        });
+
+        setValidationErrors(errors);
+        return Object.keys(errors).length === 0;
+    }, [team, players]);
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setError(null);
+
+        if (!validate()) {
+            setError(t('register.errors.generic'));
+            return;
+        }
+
+        setSubmitting(true);
+        try {
+            const payload = {
+                team_name: team.team_name.trim(),
+                team_tag: team.team_tag.trim().toUpperCase(),
+                contact_email: team.contact_email.trim(),
+                contact_discord: team.contact_discord.trim(),
+                logo_url: team.logo_url.trim(),
+                players: players.map(p => ({
+                    ...p,
+                    full_name: p.full_name.trim(),
+                    valorant_nick: p.valorant_nick.trim(),
+                    riot_id: p.riot_id.trim(),
+                    email: p.email.trim(),
+                })),
+            };
+
+            const res = await fetch('/api/championship/teams', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+
+            if (res.status === 409) {
+                setError(t('register.errors.teamExists'));
+                return;
+            }
+
+            const data = (await res.json()) as ApiErrorResponse | ApiSuccessResponse;
+
+            if (!res.ok || ('status' in data && data.status === 'error')) {
+                const message = 'message' in data ? data.message : t('register.errors.generic');
+                setError(message || t('register.errors.generic'));
+                return;
+            }
+
+            if ('checkoutUrl' in data && data.checkoutUrl) {
+                window.location.href = data.checkoutUrl;
+            } else {
+                setError(t('register.errors.generic'));
+            }
+        } catch {
+            setError(t('register.errors.generic'));
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    if (isLoggedIn === null) {
+        return (
+            <>
+                <Header />
+                <main id="main-content" className={styles.page}>
+                    <div className={styles.loading}>
+                        <div className={styles.spinner} aria-hidden="true" />
+                        <p>{t('register.submitting')}</p>
+                    </div>
+                </main>
+                <Footer />
+            </>
+        );
+    }
+
+    if (!isLoggedIn) {
+        return (
+            <>
+                <Header />
+                <main id="main-content" className={styles.page}>
+                    <div className={styles.container}>
+                        <div className={styles.loginCard}>
+                            <h1 className={styles.loginTitle}>{t('register.title')}</h1>
+                            <p className={styles.loginText}>
+                                {t('register.loginRequired')}
+                                <Link href={`/${locale}/login?redirect=${getChampionshipRegisterUrl(locale)}`} className={styles.loginLink}>
+                                    {t('register.loginLink')}
+                                </Link>
+                            </p>
+                            <p className={styles.loginText}>
+                                <Link href={`/${locale}/registro?redirect=${getChampionshipRegisterUrl(locale)}`} className={styles.loginLink}>
+                                    {t('register.registerLink')}
+                                </Link>
+                            </p>
+                        </div>
+                    </div>
+                </main>
+                <Footer />
+            </>
+        );
+    }
+
+    const renderPlayerSection = (title: string, role: 'captain' | 'starter' | 'reserve', indices: number[]) => (
+        <section className={styles.section} key={role}>
+            <div className={styles.sectionHeader}>
+                <h2 className={styles.sectionTitle}>{title}</h2>
+                            {role === 'reserve' && (
+                                <label className={styles.reserveToggle}>
+                                    <input
+                                        type="checkbox"
+                                        checked={hasReserve}
+                                        onChange={toggleReserve}
+                                        className={styles.reserveCheckbox}
+                                    />
+                                    <span className={styles.reserveToggleLabel}>{t('register.sectionReserve')}</span>
+                                </label>
+                            )}
+            </div>
+            {indices.length === 0 && role === 'reserve' ? (
+                <p className={styles.sectionNote}>—</p>
+            ) : (
+                indices.map(index => {
+                    const player = players[index];
+                    return (
+                        <div className={styles.playerCard} key={`${role}-${index}`}>
+                            <div className={styles.playerCardHeader}>
+                                <span className={styles.playerRole}>{t(`register.roles.${player.role}`)} {index + 1}</span>
+                            </div>
+                            <div className={styles.playerGrid}>
+                                <div className={styles.field}>
+                                    <label htmlFor={`full_name-${index}`} className={styles.label}>
+                                        {t('register.fields.fullName')}
+                                    </label>
+                                    <input
+                                        id={`full_name-${index}`}
+                                        type="text"
+                                        value={player.full_name}
+                                        onChange={e => updatePlayer(index, 'full_name', e.target.value)}
+                                        className={`${styles.input} ${validationErrors[`player-${index}-full_name`] ? styles.inputError : ''}`}
+                                        placeholder={t('register.fields.fullName')}
+                                        aria-invalid={!!validationErrors[`player-${index}-full_name`]}
+                                        aria-describedby={validationErrors[`player-${index}-full_name`] ? `error-full_name-${index}` : undefined}
+                                    />
+                                </div>
+                                <div className={styles.field}>
+                                    <label htmlFor={`valorant_nick-${index}`} className={styles.label}>
+                                        {t('register.fields.valorantNick')}
+                                    </label>
+                                    <input
+                                        id={`valorant_nick-${index}`}
+                                        type="text"
+                                        value={player.valorant_nick}
+                                        onChange={e => updatePlayer(index, 'valorant_nick', e.target.value)}
+                                        className={`${styles.input} ${validationErrors[`player-${index}-valorant_nick`] ? styles.inputError : ''}`}
+                                        placeholder={t('register.fields.valorantNick')}
+                                        aria-invalid={!!validationErrors[`player-${index}-valorant_nick`]}
+                                    />
+                                </div>
+                                <div className={styles.field}>
+                                    <label htmlFor={`riot_id-${index}`} className={styles.label}>
+                                        {t('register.fields.riotId')}
+                                    </label>
+                                    <input
+                                        id={`riot_id-${index}`}
+                                        type="text"
+                                        value={player.riot_id}
+                                        onChange={e => updatePlayer(index, 'riot_id', e.target.value)}
+                                        className={`${styles.input} ${validationErrors[`player-${index}-riot_id`] ? styles.inputError : ''}`}
+                                         placeholder={t('register.fields.riotId')}
+                                        aria-invalid={!!validationErrors[`player-${index}-riot_id`]}
+                                    />
+                                </div>
+                                <div className={styles.field}>
+                                    <label htmlFor={`rank-${index}`} className={styles.label}>
+                                        {t('register.fields.rank')}
+                                    </label>
+                                    <select
+                                        id={`rank-${index}`}
+                                        value={player.rank}
+                                        onChange={e => updatePlayer(index, 'rank', e.target.value)}
+                                        className={`${styles.select} ${validationErrors[`player-${index}-rank`] ? styles.inputError : ''}`}
+                                        aria-invalid={!!validationErrors[`player-${index}-rank`]}
+                                    >
+                                        <option value="">—</option>
+                                        {VALORANT_RANKS.map(rank => (
+                                            <option key={rank} value={rank}>{t(`register.ranks.${rank}`)}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div className={`${styles.field} ${styles.fieldWide}`}>
+                                    <label htmlFor={`email-${index}`} className={styles.label}>
+                                        {t('register.fields.email')}
+                                    </label>
+                                    <input
+                                        id={`email-${index}`}
+                                        type="email"
+                                        value={player.email}
+                                        onChange={e => updatePlayer(index, 'email', e.target.value)}
+                                        className={`${styles.input} ${validationErrors[`player-${index}-email`] ? styles.inputError : ''}`}
+                                        placeholder={t('register.fields.email')}
+                                        aria-invalid={!!validationErrors[`player-${index}-email`]}
+                                    />
+                                </div>
+                            </div>
+                            {Object.keys(validationErrors).some(k => k.startsWith(`player-${index}`)) && (
+                                <p className={styles.fieldError} id={`error-player-${index}`}>
+                                    {t('register.errors.generic')}
+                                </p>
+                            )}
+                        </div>
+                    );
+                })
+            )}
+        </section>
+    );
+
+    const captainIndex = players.findIndex(p => p.role === 'captain');
+    const starterIndices = players.map((p, i) => p.role === 'starter' ? i : -1).filter(i => i !== -1);
+    const reserveIndices = players.map((p, i) => p.role === 'reserve' ? i : -1).filter(i => i !== -1);
+
+    return (
+        <>
+            <Header />
+            <main id="main-content" className={styles.page}>
+                <div className={styles.background} aria-hidden="true" />
+                <div className={styles.grid} aria-hidden="true" />
+
+                <div className={styles.container}>
+                    <div className={styles.header}>
+                        <h1 className={styles.title}>{t('register.title')}</h1>
+                        <p className={styles.subtitle}>{t('register.subtitle')}</p>
+                    </div>
+
+                    <form onSubmit={handleSubmit} className={styles.form} noValidate>
+                        <section className={styles.section}>
+                            <h2 className={styles.sectionTitle}>{t('register.sectionTeam')}</h2>
+                            <div className={styles.teamGrid}>
+                                <div className={styles.field}>
+                                    <label htmlFor="team_name" className={styles.label}>{t('register.fields.teamName')}</label>
+                                    <input
+                                        id="team_name"
+                                        type="text"
+                                        value={team.team_name}
+                                        onChange={e => updateTeam('team_name', e.target.value)}
+                                        className={`${styles.input} ${validationErrors.team_name ? styles.inputError : ''}`}
+                                        placeholder={t('register.fields.teamName')}
+                                        aria-invalid={!!validationErrors.team_name}
+                                    />
+                                </div>
+                                <div className={styles.field}>
+                                    <label htmlFor="team_tag" className={styles.label}>{t('register.fields.teamTag')}</label>
+                                    <input
+                                        id="team_tag"
+                                        type="text"
+                                        value={team.team_tag}
+                                        onChange={e => updateTeam('team_tag', e.target.value)}
+                                        className={`${styles.input} ${validationErrors.team_tag ? styles.inputError : ''}`}
+                                        placeholder={t('register.fields.teamTag')}
+                                        maxLength={8}
+                                        aria-invalid={!!validationErrors.team_tag}
+                                    />
+                                </div>
+                                <div className={styles.field}>
+                                    <label htmlFor="contact_email" className={styles.label}>{t('register.fields.contactEmail')}</label>
+                                    <input
+                                        id="contact_email"
+                                        type="email"
+                                        value={team.contact_email}
+                                        onChange={e => updateTeam('contact_email', e.target.value)}
+                                        className={`${styles.input} ${validationErrors.contact_email ? styles.inputError : ''}`}
+                                        placeholder={t('register.fields.contactEmail')}
+                                        aria-invalid={!!validationErrors.contact_email}
+                                    />
+                                </div>
+                                <div className={styles.field}>
+                                    <label htmlFor="contact_discord" className={styles.label}>{t('register.fields.contactDiscord')}</label>
+                                    <input
+                                        id="contact_discord"
+                                        type="text"
+                                        value={team.contact_discord}
+                                        onChange={e => updateTeam('contact_discord', e.target.value)}
+                                        className={styles.input}
+                                        placeholder={t('register.fields.contactDiscord')}
+                                    />
+                                </div>
+                                <div className={`${styles.field} ${styles.fieldWide}`}>
+                                    <label htmlFor="logo_url" className={styles.label}>{t('register.fields.logoUrl')}</label>
+                                    <input
+                                        id="logo_url"
+                                        type="url"
+                                        value={team.logo_url}
+                                        onChange={e => updateTeam('logo_url', e.target.value)}
+                                        className={`${styles.input} ${validationErrors.logo_url ? styles.inputError : ''}`}
+                                        placeholder={t('register.fields.logoUrl')}
+                                        aria-invalid={!!validationErrors.logo_url}
+                                    />
+                                </div>
+                            </div>
+                        </section>
+
+                        {captainIndex !== -1 && renderPlayerSection(t('register.sectionCaptain'), 'captain', [captainIndex])}
+                        {renderPlayerSection(t('register.sectionStarters'), 'starter', starterIndices)}
+                        {renderPlayerSection(t('register.sectionReserve'), 'reserve', reserveIndices)}
+
+                        <section className={styles.feeSection}>
+                            <div className={styles.feeCard}>
+                                <div>
+                                    <h3 className={styles.feeTitle}>{t('register.fee')}</h3>
+                                    <p className={styles.feeText}>{t('register.fee')}</p>
+                                </div>
+                                <div className={styles.feeValue}>{pricing.display}</div>
+                            </div>
+                        </section>
+
+                        {error && (
+                            <div className={styles.error} role="alert">
+                                {error}
+                            </div>
+                        )}
+
+                        <div className={styles.submitArea}>
+                            <button
+                                type="submit"
+                                className={styles.submitButton}
+                                disabled={submitting}
+                                aria-busy={submitting}
+                            >
+                                {submitting ? t('register.submitting') : t('register.submit')}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </main>
+            <Footer />
+        </>
+    );
+}

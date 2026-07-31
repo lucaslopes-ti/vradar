@@ -6,7 +6,8 @@
     "faq": "FAQ",
     "login": "Entrar",
     "download": "Baixar",
-    "installGuide": "Guia de Instalação"
+    "installGuide": "Guia de Instalação",
+    "valorantCup": "Valorant Cup"
   },
   "hero": {
     "title": "VRadar",
@@ -559,5 +560,110 @@
       "title": "Pronto!",
       "text": "O VRadar agora processa o som e exibe a interface de radar com base no áudio captado em tempo real. Você está pronto para jogar com acessibilidade visual completa!"
     }
+  },
+  "championship": {
+    "nav": "Campeonato",
+    "title": "VRadar Cup 2026",
+    "subtitle": "O campeonato oficial de Valorant da VRadar",
+    "description": "32 times competindo pelo título e pela premiação total de R$ 5.000. Formato eliminatório, transmissão ao vivo, e muita competitividade.",
+    "highlights": {
+      "prize": "Premiação total",
+      "teams": "Times",
+      "format": "Formato",
+      "slots": "Vagas disponíveis"
+    },
+    "register": {
+      "title": "Inscreva seu time",
+      "subtitle": "Garanta a vaga do seu time na VRadar Cup 2026",
+      "loginRequired": "Você precisa estar logado para inscrever um time. ",
+      "loginLink": "Entrar",
+      "registerLink": "Criar conta",
+      "sectionTeam": "Dados do time",
+      "sectionCaptain": "Capitão",
+      "sectionStarters": "Titulares (4)",
+      "sectionReserve": "Reserva (opcional)",
+      "fields": {
+        "teamName": "Nome do time",
+        "teamTag": "Tag do time (3-8 caracteres)",
+        "contactEmail": "Email de contato",
+        "contactDiscord": "Discord (opcional)",
+        "logoUrl": "URL do logo (opcional)",
+        "fullName": "Nome completo",
+        "valorantNick": "Nick no Valorant",
+        "riotId": "Riot ID (Nome#TAG)",
+        "rank": "Rank atual",
+        "email": "Email (opcional)"
+      },
+      "ranks": {
+        "Iron": "Ferro",
+        "Bronze": "Bronze",
+        "Silver": "Prata",
+        "Gold": "Ouro",
+        "Platinum": "Platina",
+        "Diamond": "Diamante",
+        "Ascendant": "Ascendente",
+        "Immortal": "Imortal",
+        "Radiant": "Radiante"
+      },
+      "roles": {
+        "captain": "Capitão",
+        "starter": "Titular",
+        "reserve": "Reserva"
+      },
+      "fee": "Taxa de inscrição",
+      "submit": "Inscrever e pagar",
+      "submitting": "Processando...",
+      "errors": {
+        "teamExists": "Já existe um time com esse nome neste campeonato",
+        "generic": "Erro ao inscrever time. Tente novamente."
+      }
+    },
+    "success": {
+      "title": "Inscrição recebida!",
+      "subtitle": "Seu time foi inscrito com sucesso e o pagamento está sendo processado.",
+      "next": "Você receberá um email assim que o pagamento for confirmado e a inscrição for aprovada pela organização.",
+      "viewTeams": "Ver times inscritos"
+    },
+    "teams": {
+      "title": "Times Inscritos",
+      "subtitle": "Confira os times confirmados na VRadar Cup 2026",
+      "empty": "Nenhum time inscrito ainda. Seja o primeiro!",
+      "captain": "Capitão",
+      "roster": "Elenco",
+      "rank": "Rank",
+      "register": "Inscrever meu time",
+      "slotsLeft": "{count} vagas restantes"
+    },
+    "info": {
+      "registrationClosed": "Inscrições encerradas",
+      "comingSoon": "Em breve"
+    }
+  },
+  "adminChampionship": {
+    "title": "Campeonato - Times",
+    "subtitle": "Gerencie as inscrições dos times do campeonato",
+    "columns": {
+      "team": "Time",
+      "captain": "Capitão",
+      "status": "Status",
+      "payment": "Pagamento",
+      "created": "Inscrito em",
+      "actions": "Ações"
+    },
+    "statuses": {
+      "pending_payment": "Aguardando pagamento",
+      "pending_approval": "Aguardando aprovação",
+      "approved": "Aprovado",
+      "rejected": "Reprovado",
+      "disqualified": "Desclassificado"
+    },
+    "actions": {
+      "approve": "Aprovar",
+      "reject": "Reprovar",
+      "disqualify": "Desclassificar",
+      "view": "Ver elenco"
+    },
+    "rejectPrompt": "Motivo da reprovação (opcional):",
+    "noTeams": "Nenhum time inscrito ainda."
   }
 }

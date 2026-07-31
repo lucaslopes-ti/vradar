@@ -16,3 +16,21 @@ export const PRICING = {
 export function getPricing(locale: string) {
     return locale === 'pt' ? PRICING.BRL : PRICING.USD;
 }
+
+// ── Championship entry fees (per team) ──
+export const CHAMPIONSHIP_PRICING = {
+    BRL: {
+        currency: 'brl',
+        amount: 5000, // R$ 50 per team
+        display: 'R$ 50',
+    },
+    USD: {
+        currency: 'usd',
+        amount: 1500, // $15 per team
+        display: '$15',
+    },
+} as const;
+
+export function getChampionshipPricing(locale: string) {
+    return locale === 'pt' ? CHAMPIONSHIP_PRICING.BRL : CHAMPIONSHIP_PRICING.USD;
+}

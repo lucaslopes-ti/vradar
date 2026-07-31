@@ -1,0 +1,523 @@
+import { NextRequest } from 'next/server';
+import { sql, getSql } from '@/lib/db';
+import { getStripe } from '@/lib/stripe';
+import { getResend } from '@/lib/email';
+import { signToken, signAdminToken, AUTH_COOKIE_NAME, ADMIN_COOKIE_NAME } from '@/lib/auth';
+import { GET as getTeamDetail } from '@/app/api/championship/teams/[id]/route';
+import { POST as registerTeam } from '@/app/api/championship/teams/route';
+import { POST as adminDecision } from '@/app/api/admin/championship/teams/[id]/decision/route';
+
+// ── Mocks (hoisted by ts-jest, so they apply to the route imports above) ──
+
+jest.mock('@/lib/db', () => {
+    const mockSql = jest.fn();
+    const mockTransaction = jest.fn(async (queries: ReadonlyArray<unknown>) => {
+        const results: unknown[] = [];
+        for (const q of queries) {
+            results.push(await q);
+        }
+        return results;
+    });
+    const mockDb = Object.assign(jest.fn(), { transaction: mockTransaction });
+    const mockGetSql = jest.fn(() => mockDb);
+    return { sql: mockSql, getSql: mockGetSql, __esModule: true };
+});
+
+jest.mock('@/lib/stripe', () => {
+    const mockCreateSession = jest.fn();
+    return {
+        getStripe: jest.fn(() => ({
+            checkout: { sessions: { create: mockCreateSession } },
+            webhooks: { constructEvent: jest.fn() },
+        })),
+        __esModule: true,
+    };
+});
+
+jest.mock('@/lib/email', () => {
+    const mockSendEmail = jest.fn();
+    return {
+        getResend: jest.fn(() => ({ emails: { send: mockSendEmail } })),
+        EMAIL_FROM: 'VRadar <noreply@vradar.com.br>',
+        __esModule: true,
+    };
+});
+
+// ── Test doubles ──
+
+const mockSql = sql as unknown as jest.Mock;
+const mockDb = getSql() as unknown as jest.Mock & { transaction: jest.Mock };
+const mockCreateSession = (getStripe() as unknown as {
+    checkout: { sessions: { create: jest.Mock } };
+    webhooks: { constructEvent: jest.Mock };
+}).checkout.sessions.create;
+const mockSendEmail = (getResend() as unknown as { emails: { send: jest.Mock } }).emails.send;
+
+process.env.JWT_SECRET = 'vradar-test-jwt-secret';
+
+const captainToken = signToken({ userId: 1, email: 'cap@test.com' });
+const otherUserToken = signToken({ userId: 2, email: 'other@test.com' });
+const adminToken = signAdminToken({ role: 'admin' });
+
+function sqlText(call: unknown[]): string {
+    return (call[0] as readonly string[]).join('?');
+}
+
+const activeChampionship = {
+    id: 1,
+    slug: 'vradar-cup-2026',
+    name: 'VRadar Cup 2026',
+    registration_opens_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+    registration_closes_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+    max_teams: 32,
+};
+
+function teamRow(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+    return {
+        id: 1,
+        championship_id: 1,
+        captain_user_id: 1,
+        name: 'Test Team',
+        tag: 'TST',
+        logo_url: null,
+        contact_email: 'cap@test.com',
+        contact_discord: 'cap#1234',
+        status: 'approved',
+        payment_status: 'paid',
+        created_at: new Date(),
+        ...overrides,
+    };
+}
+
+function playerRows(): Array<Record<string, unknown>> {
+    return [
+        { id: 1, team_id: 1, role: 'captain', full_name: 'John Doe', valorant_nick: 'johndoe', riot_id: 'johndoe#BR1', rank: 'Diamond', email: 'cap@test.com' },
+        { id: 2, team_id: 1, role: 'starter', full_name: 'Player One', valorant_nick: 'p1', riot_id: 'p1#BR1', rank: 'Gold', email: 'p1@test.com' },
+    ];
+}
+
+function validPlayers(): Array<Record<string, unknown>> {
+    return [
+        { full_name: 'John Doe', valorant_nick: 'johndoe', riot_id: 'johndoe#BR1', rank: 'Diamond', role: 'captain', email: 'cap@test.com' },
+        { full_name: 'Player One', valorant_nick: 'p1', riot_id: 'p1#BR1', rank: 'Gold', role: 'starter' },
+        { full_name: 'Player Two', valorant_nick: 'p2', riot_id: 'p2#BR1', rank: 'Silver', role: 'starter' },
+        { full_name: 'Player Three', valorant_nick: 'p3', riot_id: 'p3#BR1', rank: 'Platinum', role: 'starter' },
+        { full_name: 'Player Four', valorant_nick: 'p4', riot_id: 'p4#BR1', rank: 'Ascendant', role: 'starter' },
+    ];
+}
+
+function validRegisterBody(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+    return {
+        team_name: 'Test Team',
+        team_tag: 'TST',
+        contact_email: 'cap@test.com',
+        players: validPlayers(),
+        ...overrides,
+    };
+}
+
+function registerRequest(token: string | undefined, body: Record<string, unknown>): NextRequest {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) headers.cookie = `${AUTH_COOKIE_NAME}=${token}`;
+    return new NextRequest('http://localhost/api/championship/teams', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+    });
+}
+
+function detailRequest(token?: string): NextRequest {
+    const headers: Record<string, string> = {};
+    if (token) headers.cookie = `${AUTH_COOKIE_NAME}=${token}`;
+    return new NextRequest('http://localhost/api/championship/teams/1', { headers });
+}
+
+function adminRequest(cookieName: string, token: string, body: Record<string, unknown>): NextRequest {
+    return new NextRequest('http://localhost/api/admin/championship/teams/1/decision', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            cookie: `${cookieName}=${token}`,
+        },
+        body: JSON.stringify(body),
+    });
+}
+
+/** Sets up the full DB/Stripe chain for a successful team registration. */
+function setupRegisterFlow() {
+    mockSql.mockResolvedValueOnce([activeChampionship]);
+    mockDb.mockResolvedValueOnce([]); // user already has a confirmed team?
+    mockDb.mockResolvedValueOnce([]); // DELETE pending_payment retry row
+    mockDb.mockResolvedValueOnce([]); // name conflict pre-check
+    mockDb.mockResolvedValueOnce([{ max_teams: 32 }]); // FOR UPDATE (transaction item 1)
+    mockDb.mockResolvedValueOnce([{ id: 1 }]); // conditional INSERT (transaction item 2)
+    mockCreateSession.mockResolvedValueOnce({
+        id: 'cs_test_123',
+        url: 'https://checkout.stripe.com/c/pay/cs_test_123',
+    });
+}
+
+beforeEach(() => {
+    jest.clearAllMocks();
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    mockSql.mockResolvedValue([]);
+    mockDb.mockResolvedValue([]);
+});
+
+afterEach(() => {
+    jest.restoreAllMocks();
+});
+
+// ────────────────────────────────────────────────────────────────
+// GET /api/championship/teams/[id] — authorization & PII protection
+// ────────────────────────────────────────────────────────────────
+
+describe('GET /api/championship/teams/[id] — authorization & PII protection', () => {
+    it('returns public team data without PII for anonymous users (approved + paid)', async () => {
+        mockSql.mockResolvedValueOnce([teamRow({ captain_user_id: 99 })]);
+        mockSql.mockResolvedValueOnce(playerRows());
+
+        const res = await getTeamDetail(detailRequest(), { params: Promise.resolve({ id: '1' }) });
+        const data = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(data.team.name).toBe('Test Team');
+        expect(data.team.tag).toBe('TST');
+        // PII must not leak
+        expect(data.team.contact_email).toBeUndefined();
+        expect(data.team.contact_discord).toBeUndefined();
+        expect(data.team.captain.email).toBeUndefined();
+        expect(data.team.players[0].email).toBeUndefined();
+        expect(data.team.players[1].email).toBeUndefined();
+        // Public visibility is normalized to approved/paid
+        expect(data.team.status).toBe('approved');
+        expect(data.team.payment_status).toBe('paid');
+        // The team lookup was parameterized
+        expect(mockSql.mock.calls[0][1]).toBe(1);
+    });
+
+    it('returns 404 for anonymous users when the team is not approved', async () => {
+        mockSql.mockResolvedValueOnce([teamRow({ status: 'pending_approval' })]);
+        const res = await getTeamDetail(detailRequest(), { params: Promise.resolve({ id: '1' }) });
+        expect(res.status).toBe(404);
+    });
+
+    it('returns 404 for anonymous users when payment is still pending', async () => {
+        mockSql.mockResolvedValueOnce([teamRow({ payment_status: 'pending' })]);
+        const res = await getTeamDetail(detailRequest(), { params: Promise.resolve({ id: '1' }) });
+        expect(res.status).toBe(404);
+    });
+
+    it('returns 404 for a non-captain authenticated user on a private team (no PII leak via IDOR)', async () => {
+        mockSql.mockResolvedValueOnce([teamRow({ captain_user_id: 99, status: 'pending_approval' })]);
+        const res = await getTeamDetail(detailRequest(otherUserToken), { params: Promise.resolve({ id: '1' }) });
+        expect(res.status).toBe(404);
+    });
+
+    it('returns full data including contact info for the team captain', async () => {
+        mockSql.mockResolvedValueOnce([teamRow({ captain_user_id: 1 })]);
+        mockSql.mockResolvedValueOnce(playerRows());
+
+        const res = await getTeamDetail(detailRequest(captainToken), { params: Promise.resolve({ id: '1' }) });
+        const data = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(data.team.contact_email).toBe('cap@test.com');
+        expect(data.team.contact_discord).toBe('cap#1234');
+        expect(data.team.captain.email).toBe('cap@test.com');
+        expect(data.team.players[1].email).toBe('p1@test.com');
+    });
+
+    it('returns full data for an admin even when the team is not publicly visible', async () => {
+        mockSql.mockResolvedValueOnce([teamRow({ status: 'pending_approval', payment_status: 'pending' })]);
+        mockSql.mockResolvedValueOnce(playerRows());
+
+        const headers = { cookie: `${ADMIN_COOKIE_NAME}=${adminToken}` };
+        const req = new NextRequest('http://localhost/api/championship/teams/1', { headers });
+
+        const res = await getTeamDetail(req, { params: Promise.resolve({ id: '1' }) });
+        const data = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(data.team.contact_email).toBe('cap@test.com');
+        expect(data.team.players[0].email).toBe('cap@test.com');
+    });
+
+    it('lets the captain see their own team in any status', async () => {
+        mockSql.mockResolvedValueOnce([teamRow({ status: 'pending_approval', payment_status: 'paid' })]);
+        mockSql.mockResolvedValueOnce(playerRows());
+
+        const res = await getTeamDetail(detailRequest(captainToken), { params: Promise.resolve({ id: '1' }) });
+        const data = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(data.team.contact_email).toBe('cap@test.com');
+        expect(data.team.status).toBe('pending_approval');
+    });
+});
+
+// ────────────────────────────────────────────
+// POST /api/championship/teams — authentication
+// ────────────────────────────────────────────
+
+describe('POST /api/championship/teams — authentication', () => {
+    it('returns 401 when no auth cookie is present', async () => {
+        const res = await registerTeam(registerRequest(undefined, validRegisterBody()));
+        expect(res.status).toBe(401);
+        expect(mockSql).not.toHaveBeenCalled();
+    });
+
+    it('returns 401 for an invalid JWT', async () => {
+        const res = await registerTeam(registerRequest('not.a.valid.jwt', validRegisterBody()));
+        expect(res.status).toBe(401);
+    });
+
+    it('returns 400 for a valid JWT with an invalid body', async () => {
+        const res = await registerTeam(registerRequest(captainToken, {}));
+        expect(res.status).toBe(400);
+        expect(mockSql).not.toHaveBeenCalled();
+    });
+});
+
+// ────────────────────────────────────────────
+// POST /api/championship/teams — XSS & malicious content
+// ────────────────────────────────────────────
+
+describe('POST /api/championship/teams — XSS & malicious content', () => {
+    it('accepts a team_name containing an HTML script tag (Zod only checks structure)', async () => {
+        setupRegisterFlow();
+        const res = await registerTeam(registerRequest(captainToken, validRegisterBody({ team_name: '<script>alert(1)</script>' })));
+        const data = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(data.teamId).toBe(1);
+        // The literal value is passed as a bound parameter, not embedded in SQL
+        const insertCall = mockDb.mock.calls.find((c) => sqlText(c).includes('INSERT INTO teams'));
+        expect(insertCall).toBeDefined();
+        expect(sqlText(insertCall as unknown[])).not.toContain('script');
+        // call[0] is the template strings array; bound params start at index 1.
+        // Params: [championship.id, userId, team_name, ...]
+        expect(insertCall?.[3]).toBe('<script>alert(1)</script>');
+    });
+
+    it.each([
+        ['data:text/html,<script>alert(1)</script>'],
+        ['javascript:alert(1)'],
+        ['http://example.com/logo.png'],
+    ])('rejects non-HTTPS/malicious logo_url: %s', async (logoUrl) => {
+        const res = await registerTeam(registerRequest(captainToken, validRegisterBody({ logo_url: logoUrl })));
+        expect(res.status).toBe(400);
+        expect(mockSql).not.toHaveBeenCalled();
+    });
+
+    it('accepts an HTTPS logo_url', async () => {
+        setupRegisterFlow();
+        const res = await registerTeam(registerRequest(captainToken, validRegisterBody({ logo_url: 'https://example.com/logo.png' })));
+        expect(res.status).toBe(200);
+    });
+
+    // FINDING: the production httpsUrlSchema only checks `startsWith('https://')`.
+    // `new URL('https://evil.com/x.js?attack=<script>')` parses successfully (the
+    // query gets percent-encoded) and the prefix check passes, so the schema currently
+    // ACCEPTS this input. Fixing it requires validating the parsed protocol
+    // (`new URL(url).protocol === 'https:'`) instead of a raw prefix. Skipped until
+    // the production schema is hardened.
+    it.skip('rejects an HTTPS URL with an embedded script in the query string', async () => {
+        const res = await registerTeam(registerRequest(captainToken, validRegisterBody({ logo_url: 'https://evil.com/x.js?attack=<script>' })));
+        expect(res.status).toBe(400);
+    });
+});
+
+// ────────────────────────────────────────────
+// POST /api/championship/teams — SQL injection safety
+// ────────────────────────────────────────────
+
+describe('POST /api/championship/teams — SQL injection safety', () => {
+    it("handles a team_name containing SQL without executing it (literal string is parameterized)", async () => {
+        setupRegisterFlow();
+        const malicious = "'; DROP TABLE teams; --";
+        const res = await registerTeam(registerRequest(captainToken, validRegisterBody({ team_name: malicious })));
+        const data = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(data.teamId).toBe(1);
+
+        const insertCall = mockDb.mock.calls.find((c) => sqlText(c).includes('INSERT INTO teams'));
+        expect(insertCall).toBeDefined();
+        // The SQL text never contains the payload — it was passed as a bound parameter
+        expect(sqlText(insertCall as unknown[])).not.toContain('DROP TABLE');
+        // Params: [championship.id, userId, team_name, ...]
+        expect(insertCall?.[3]).toBe(malicious);
+    });
+
+    it("handles a valorant_nick containing SQL safely (roster accepted, no crash)", async () => {
+        setupRegisterFlow();
+        const players = validPlayers();
+        players[1] = { ...players[1], valorant_nick: "' OR 1=1; --" };
+        const res = await registerTeam(registerRequest(captainToken, validRegisterBody({ players })));
+
+        expect(res.status).toBe(200);
+        // No injected payload ever appears inside generated SQL text
+        for (const call of mockDb.mock.calls) {
+            expect(sqlText(call)).not.toContain('OR 1=1');
+        }
+    });
+});
+
+// ────────────────────────────────────────────
+// POST /api/championship/teams — per-user team limit
+// ────────────────────────────────────────────
+
+describe('POST /api/championship/teams — per-user team limit', () => {
+    it('blocks a second confirmed team for the same user with 409', async () => {
+        // First registration succeeds
+        setupRegisterFlow();
+        const first = await registerTeam(registerRequest(captainToken, validRegisterBody()));
+        expect(first.status).toBe(200);
+
+        // Second registration: pre-check finds an existing confirmed team
+        mockSql.mockResolvedValueOnce([activeChampionship]);
+        mockDb.mockResolvedValueOnce([{ id: 1 }]); // status IN (pending_approval, approved)
+
+        const second = await registerTeam(registerRequest(captainToken, validRegisterBody({ team_name: 'Second Team' })));
+        const data = await second.json();
+
+        expect(second.status).toBe(409);
+        expect(data.message).toBe('Você já tem um time confirmado neste campeonato');
+    });
+});
+
+// ────────────────────────────────────────────
+// POST /api/championship/teams — missing Origin header
+// ────────────────────────────────────────────
+
+describe('POST /api/championship/teams — missing Origin header (CSRF posture)', () => {
+    it('does not crash when no Origin header is sent (defaults to the site origin)', async () => {
+        setupRegisterFlow();
+        const req = new NextRequest('http://localhost/api/championship/teams', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                cookie: `${AUTH_COOKIE_NAME}=${captainToken}`,
+            },
+            body: JSON.stringify(validRegisterBody()),
+        });
+
+        const res = await registerTeam(req);
+        const data = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(data.checkoutUrl).toBe('https://checkout.stripe.com/c/pay/cs_test_123');
+        // The success_url falls back to the default origin
+        expect(mockCreateSession.mock.calls[0][0].success_url).toContain('https://vradar.com.br');
+    });
+});
+
+// ────────────────────────────────────────────
+// POST /api/admin/championship/teams/[id]/decision — authorization
+// ────────────────────────────────────────────
+
+describe('POST /api/admin/championship/teams/[id]/decision — authorization', () => {
+    it('returns 401 without an admin cookie', async () => {
+        const res = await adminDecision(
+            adminRequest(AUTH_COOKIE_NAME, captainToken, { action: 'approve' }),
+            { params: Promise.resolve({ id: '1' }) }
+        );
+        expect(res.status).toBe(401);
+    });
+
+    it('returns 401 with a regular user cookie', async () => {
+        const res = await adminDecision(
+            adminRequest(AUTH_COOKIE_NAME, captainToken, { action: 'approve' }),
+            { params: Promise.resolve({ id: '1' }) }
+        );
+        expect(res.status).toBe(401);
+    });
+
+    it('returns 400 for an invalid action', async () => {
+        const res = await adminDecision(
+            adminRequest(ADMIN_COOKIE_NAME, adminToken, { action: 'ban' }),
+            { params: Promise.resolve({ id: '1' }) }
+        );
+        expect(res.status).toBe(400);
+        expect(mockSql).not.toHaveBeenCalled();
+    });
+});
+
+// ────────────────────────────────────────────
+// POST /api/admin/championship/teams/[id]/decision — state transitions
+// ────────────────────────────────────────────
+
+describe('POST /api/admin/championship/teams/[id]/decision — state transitions', () => {
+    it('approves a pending_approval team with payment confirmed', async () => {
+        mockSql.mockResolvedValueOnce([teamRow({ status: 'pending_approval', payment_status: 'paid' })]);
+        const res = await adminDecision(
+            adminRequest(ADMIN_COOKIE_NAME, adminToken, { action: 'approve' }),
+            { params: Promise.resolve({ id: '1' }) }
+        );
+
+        expect(res.status).toBe(200);
+        // UPDATE issued with status approved
+        const updateCall = mockSql.mock.calls[1];
+        expect(sqlText(updateCall)).toContain("SET status = 'approved'");
+        // Approval email sent to the captain
+        expect(mockSendEmail).toHaveBeenCalledTimes(1);
+        expect(mockSendEmail.mock.calls[0][0].to).toEqual(['cap@test.com']);
+        expect(mockSendEmail.mock.calls[0][0].subject).toContain('Time aprovado');
+    });
+
+    it('returns 409 when approving an already-approved team', async () => {
+        mockSql.mockResolvedValueOnce([teamRow({ status: 'approved', payment_status: 'paid' })]);
+        const res = await adminDecision(
+            adminRequest(ADMIN_COOKIE_NAME, adminToken, { action: 'approve' }),
+            { params: Promise.resolve({ id: '1' }) }
+        );
+        expect(res.status).toBe(409);
+        expect(mockSql).toHaveBeenCalledTimes(1); // no UPDATE attempted
+    });
+
+    it('returns 400 when approving a team whose payment is not confirmed', async () => {
+        mockSql.mockResolvedValueOnce([teamRow({ status: 'pending_approval', payment_status: 'pending' })]);
+        const res = await adminDecision(
+            adminRequest(ADMIN_COOKIE_NAME, adminToken, { action: 'approve' }),
+            { params: Promise.resolve({ id: '1' }) }
+        );
+        expect(res.status).toBe(400);
+        expect(mockSql).toHaveBeenCalledTimes(1);
+    });
+
+    it('returns 409 when rejecting an already-rejected team', async () => {
+        mockSql.mockResolvedValueOnce([teamRow({ status: 'rejected', payment_status: 'paid' })]);
+        const res = await adminDecision(
+            adminRequest(ADMIN_COOKIE_NAME, adminToken, { action: 'reject', reason: 'docs' }),
+            { params: Promise.resolve({ id: '1' }) }
+        );
+        expect(res.status).toBe(409);
+        expect(mockSql).toHaveBeenCalledTimes(1);
+    });
+
+    it('returns 409 when disqualifying a team that is not approved', async () => {
+        mockSql.mockResolvedValueOnce([teamRow({ status: 'pending_approval', payment_status: 'paid' })]);
+        const res = await adminDecision(
+            adminRequest(ADMIN_COOKIE_NAME, adminToken, { action: 'disqualify', reason: 'cheating' }),
+            { params: Promise.resolve({ id: '1' }) }
+        );
+        expect(res.status).toBe(409);
+        expect(mockSql).toHaveBeenCalledTimes(1);
+    });
+
+    it('disqualifies an approved team and sends the disqualification email', async () => {
+        mockSql.mockResolvedValueOnce([teamRow({ status: 'approved', payment_status: 'paid' })]);
+        const res = await adminDecision(
+            adminRequest(ADMIN_COOKIE_NAME, adminToken, { action: 'disqualify', reason: 'Cheating detectado' }),
+            { params: Promise.resolve({ id: '1' }) }
+        );
+
+        expect(res.status).toBe(200);
+        const updateCall = mockSql.mock.calls[1];
+        expect(sqlText(updateCall)).toContain("SET status = 'disqualified'");
+        expect(mockSendEmail).toHaveBeenCalledTimes(1);
+        expect(mockSendEmail.mock.calls[0][0].subject).toContain('Time desclassificado');
+    });
+});

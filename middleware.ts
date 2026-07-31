@@ -9,7 +9,16 @@ const intlMiddleware = createIntlMiddleware({
 });
 
 // Protected routes that require normal user authentication
-const protectedPaths = ['/member', '/checkout/sucesso'];
+// Note: championship URL aliases (/torneio-valorant/inscrever, /valorant-tournament/register)
+// are also protected — they rewrite to /campeonato/inscrever internally, but the
+// middleware runs on the original pathname, so both old and new paths must be listed.
+const protectedPaths = [
+    '/member',
+    '/checkout/sucesso',
+    '/campeonato/inscrever',
+    '/torneio-valorant/inscrever',
+    '/valorant-tournament/register',
+];
 
 function isProtectedPath(pathname: string): boolean {
     return protectedPaths.some(path => {

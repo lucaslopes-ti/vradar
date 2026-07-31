@@ -82,3 +82,69 @@ export const adminUserPatchSchema = z.object({
     userId: z.number().int().positive(),
     paid: z.boolean(),
 });
+
+// ── Valorant rank enum ──
+export const VALORANT_RANKS = [
+    'Iron',
+    'Bronze',
+    'Silver',
+    'Gold',
+    'Platinum',
+    'Diamond',
+    'Ascendant',
+    'Immortal',
+    'Radiant',
+] as const;
+
+// ── Team registration ──
+// A team has 1 captain + 4 starters + 1 reserve = 6 players max
+export const teamPlayerSchema = z.object({
+    full_name: z.string().min(1, 'Nome completo é obrigatório').max(255),
+    valorant_nick: z.string().min(1, 'Nick no Valorant é obrigatório').max(64),
+    riot_id: z.string().min(1, 'Riot ID é obrigatório').max(128),
+    rank: z.enum(VALORANT_RANKS, { message: 'Rank inválido' }),
+    role: z.enum(['captain', 'starter', 'reserve']),
+    email: z.string().email().optional().or(z.literal('')),
+});
+
+const httpsUrlSchema = z.string()
+    .url()
+    .refine((url) => {
+        try {
+            return new URL(url).protocol === 'https:';
+        } catch {
+            return false;
+        }
+    }, { message: 'URL deve ser HTTPS válida' });
+
+export const teamRegisterSchema = z.object({
+    team_name: z.string().min(2, 'Nome do time muito curto').max(64),
+    team_tag: z.string().min(2, 'Tag muito curta').max(8).regex(/^[A-Za-z0-9]+$/, 'Tag só pode conter letras e números'),
+    contact_email: z.string().email('Email inválido'),
+    contact_discord: z.string().max(64).optional().or(z.literal('')),
+    logo_url: httpsUrlSchema.optional().or(z.literal('')),
+    locale: z.enum(['pt', 'en']).default('pt'),
+    players: z.array(teamPlayerSchema).min(5, 'Time precisa de no mínimo 5 jogadores').max(6, 'Time pode ter no máximo 6 jogadores'),
+}).refine(
+    (data) => data.players.filter(p => p.role === 'captain').length === 1,
+    { message: 'Time deve ter exatamente 1 capitão', path: ['players'] }
+).refine(
+    (data) => data.players.filter(p => p.role === 'starter').length === 4,
+    { message: 'Time deve ter exatamente 4 titulares', path: ['players'] }
+).refine(
+    (data) => data.players.filter(p => p.role === 'reserve').length <= 1,
+    { message: 'Time pode ter no máximo 1 reserva', path: ['players'] }
+);
+
+export const championshipTeamStatusSchema = z.enum([
+    'pending_payment',
+    'pending_approval',
+    'approved',
+    'rejected',
+    'disqualified',
+]);
+
+export const adminChampionshipTeamDecisionSchema = z.object({
+    action: z.enum(['approve', 'reject', 'disqualify']),
+    reason: z.string().max(500).optional(),
+});

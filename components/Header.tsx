@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
+import { getChampionshipUrl } from '@/lib/championship-urls';
 import styles from './Header.module.css';
 
 export default function Header() {
@@ -102,6 +103,11 @@ export default function Header() {
                             </button>
                         </li>
                         <li>
+                            <Link href={getChampionshipUrl(locale)} className={styles.navLink}>
+                                {t('valorantCup')}
+                            </Link>
+                        </li>
+                        <li>
                             <Link href={`/${locale}/download`} className={styles.navLink}>
                                 {t('installGuide')}
                             </Link>
@@ -154,6 +160,11 @@ export default function Header() {
                             <button onClick={() => scrollToSection('faq')} className={styles.mobileNavLink}>
                                 {t('faq')}
                             </button>
+                        </li>
+                        <li>
+                            <Link href={getChampionshipUrl(locale)} className={styles.mobileNavLink} onClick={() => setMobileMenuOpen(false)}>
+                                {t('valorantCup')}
+                            </Link>
                         </li>
                         <li>
                             <Link href={`/${locale}/download`} className={styles.mobileNavLink} onClick={() => setMobileMenuOpen(false)}>

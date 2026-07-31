@@ -1,0 +1,353 @@
+.page {
+    min-height: 100vh;
+    background: #0a0a0a;
+    position: relative;
+    overflow: hidden;
+    padding-top: 100px;
+    padding-bottom: var(--space-4xl);
+}
+
+.background {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 80% 10%, rgba(99, 102, 241, 0.18) 0%, transparent 40%),
+        radial-gradient(circle at 20% 90%, rgba(120, 53, 255, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(26, 26, 46, 0.6) 0%, transparent 70%);
+    z-index: 0;
+}
+
+.grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(99, 102, 241, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99, 102, 241, 0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+    z-index: 0;
+}
+
+.hero {
+    position: relative;
+    z-index: 1;
+    padding: var(--space-3xl) 0 var(--space-2xl);
+    text-align: center;
+}
+
+.heroInner {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 var(--space-xl);
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-lg);
+    background: rgba(99, 102, 241, 0.12);
+    border: 1px solid rgba(99, 102, 241, 0.35);
+    border-radius: var(--radius-full);
+    color: #a5b4fc;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: var(--space-xl);
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.15);
+}
+
+.title {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: var(--space-md);
+    font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+.subtitle {
+    font-size: 1.125rem;
+    color: #a1a1aa;
+    margin-bottom: var(--space-xl);
+}
+
+.heroMeta {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-lg);
+    margin-bottom: var(--space-xl);
+    flex-wrap: wrap;
+    color: #a1a1aa;
+    font-size: 0.95rem;
+}
+
+.metaItem {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    transition: all 0.25s ease;
+    box-shadow: 0 0 25px rgba(99, 102, 241, 0.35);
+}
+
+.cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 35px rgba(99, 102, 241, 0.5);
+    color: #fff;
+}
+
+.teamsSection {
+    position: relative;
+    z-index: 1;
+    padding: var(--space-2xl) 0;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--space-xl);
+}
+
+.emptyState {
+    max-width: 480px;
+    margin: 0 auto;
+    text-align: center;
+    background: rgba(15, 15, 30, 0.7);
+    border: 1px solid rgba(99, 102, 241, 0.15);
+    border-radius: var(--radius-2xl);
+    padding: var(--space-3xl);
+}
+
+.emptyIcon {
+    font-size: 3rem;
+    margin-bottom: var(--space-lg);
+}
+
+.emptyTitle {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: var(--space-xl);
+}
+
+.emptyCta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.875rem 1.75rem;
+    background: transparent;
+    color: #a5b4fc;
+    font-size: 1rem;
+    font-weight: 600;
+    border: 1px solid rgba(99, 102, 241, 0.4);
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.emptyCta:hover {
+    background: rgba(99, 102, 241, 0.12);
+    color: #fff;
+}
+
+.teamsGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-xl);
+}
+
+.teamCard {
+    background: rgba(15, 15, 30, 0.7);
+    border: 1px solid rgba(99, 102, 241, 0.12);
+    border-radius: var(--radius-2xl);
+    padding: var(--space-2xl);
+    transition: all 0.3s ease;
+    backdrop-filter: blur(8px);
+}
+
+.teamCard:hover {
+    transform: translateY(-5px);
+    border-color: rgba(99, 102, 241, 0.35);
+    box-shadow: 0 15px 30px -10px rgba(99, 102, 241, 0.2);
+}
+
+.teamCardHeader {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    margin-bottom: var(--space-xl);
+}
+
+.teamLogo {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-lg);
+    object-fit: cover;
+    border: 2px solid rgba(99, 102, 241, 0.2);
+}
+
+.teamLogoFallback {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: #fff;
+    font-size: 1.25rem;
+    border: 2px solid rgba(99, 102, 241, 0.2);
+}
+
+.teamCardTitle {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.teamName {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.teamTag {
+    font-size: 0.9rem;
+    color: #a1a1aa;
+    font-weight: 600;
+}
+
+.teamCardBody {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.infoRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+}
+
+.infoLabel {
+    font-size: 0.85rem;
+    color: #a1a1aa;
+}
+
+.infoValue {
+    font-size: 0.95rem;
+    color: #fff;
+    font-weight: 600;
+    text-align: right;
+}
+
+.rankBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: var(--radius-full);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.rankIron {
+    background: linear-gradient(135deg, #4b5563, #6b7280);
+    color: #fff;
+}
+
+.rankBronze {
+    background: linear-gradient(135deg, #92400e, #b45309);
+    color: #fff;
+}
+
+.rankSilver {
+    background: linear-gradient(135deg, #9ca3af, #d1d5db);
+    color: #111;
+}
+
+.rankGold {
+    background: linear-gradient(135deg, #d97706, #fbbf24);
+    color: #000;
+}
+
+.rankPlatinum {
+    background: linear-gradient(135deg, #0891b2, #22d3ee);
+    color: #000;
+}
+
+.rankDiamond {
+    background: linear-gradient(135deg, #2563eb, #60a5fa);
+    color: #fff;
+}
+
+.rankAscendant {
+    background: linear-gradient(135deg, #0d9488, #2dd4bf);
+    color: #000;
+}
+
+.rankImmortal {
+    background: linear-gradient(135deg, #7c3aed, #a78bfa);
+    color: #fff;
+}
+
+.rankRadiant {
+    background: linear-gradient(135deg, #dc2626, #fbbf24);
+    color: #fff;
+}
+
+.rankDefault {
+    background: rgba(255, 255, 255, 0.1);
+    color: #a1a1aa;
+}
+
+@media (max-width: 1024px) {
+    .teamsGrid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .page {
+        padding-top: 90px;
+        padding-bottom: var(--space-3xl);
+    }
+
+    .container {
+        padding: 0 var(--space-md);
+    }
+
+    .hero {
+        padding: var(--space-2xl) 0 var(--space-xl);
+    }
+
+    .heroMeta {
+        flex-direction: column;
+        gap: var(--space-sm);
+    }
+
+    .teamsGrid {
+        grid-template-columns: 1fr;
+    }
+}

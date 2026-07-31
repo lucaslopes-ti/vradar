@@ -3,6 +3,7 @@ import Stripe from 'stripe';
 import { sql } from '@/lib/db';
 import { getStripe } from '@/lib/stripe';
 import { getResend, EMAIL_FROM } from '@/lib/email';
+import { sendTeamPaymentReceivedEmail } from '@/app/api/championship/team-emails';
 
 export async function POST(request: NextRequest) {
     try {
@@ -32,6 +33,51 @@ export async function POST(request: NextRequest) {
         if (event.type === 'checkout.session.completed') {
             const session = event.data.object as Stripe.Checkout.Session;
 
+            // ── VRadar Cup 2026 team registration payment ──
+            if (session.metadata?.type === 'championship_team') {
+                const teamId = session.metadata?.teamId;
+
+                if (!teamId || Number.isNaN(Number(teamId))) {
+                    console.error('[championship] Invalid or missing teamId in session metadata:', session.id);
+                } else {
+                    const teams = await sql`
+                        SELECT id, name, contact_email FROM teams WHERE id = ${parseInt(teamId)}
+                    `;
+                    const team = teams[0];
+
+                    if (!team) {
+                        console.error(`[championship] Team ${teamId} not found for session ${session.id}`);
+                    } else {
+                        const paymentIntentId =
+                            typeof session.payment_intent === 'string' ? session.payment_intent : null;
+
+                        await sql`
+                            UPDATE teams
+                            SET payment_status = 'paid',
+                                paid_at = NOW(),
+                                stripe_payment_intent_id = ${paymentIntentId},
+                                status = 'pending_approval',
+                                updated_at = NOW()
+                            WHERE id = ${team.id}
+                              AND payment_status = 'pending'
+                        `;
+
+                        console.log(`[championship] Payment confirmed for team ${team.id}`);
+
+                        // Send confirmation email to the captain
+                        try {
+                            await sendTeamPaymentReceivedEmail(team.contact_email, team.name);
+                            console.log(`[championship] Payment confirmation email sent to ${team.contact_email}`);
+                        } catch (emailError) {
+                            console.error(`[championship] Failed to send payment confirmation email for team ${team.id}:`, emailError);
+                        }
+                    }
+                }
+
+                return NextResponse.json({ received: true });
+            }
+
+            // ── Existing user payment logic ──
             const userId = session.metadata?.userId;
             const customerId = session.customer as string;
             const sessionId = session.id;
@@ -71,6 +117,17 @@ export async function POST(request: NextRequest) {
                 } catch (emailError) {
                     console.error('Failed to send purchase notification email:', emailError);
                 }
+            }
+        }
+
+        // ── Championship team checkout that was abandoned or failed ──
+        // No DB change needed: the team stays as pending_payment so the captain can retry.
+        if (event.type === 'checkout.session.expired' || event.type === 'checkout.session.async_payment_failed') {
+            const session = event.data.object as Stripe.Checkout.Session;
+
+            if (session.metadata?.type === 'championship_team') {
+                const teamId = session.metadata?.teamId;
+                console.log(`[championship] Checkout session ${event.type} for team ${teamId || 'unknown'} (session ${session.id})`);
             }
         }
 

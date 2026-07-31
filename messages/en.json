@@ -6,7 +6,8 @@
         "faq": "FAQ",
         "login": "Login",
         "download": "Download",
-        "installGuide": "Installation Guide"
+        "installGuide": "Installation Guide",
+        "valorantCup": "Valorant Cup"
     },
     "hero": {
         "title": "VRadar",
@@ -558,5 +559,110 @@
             "title": "Done!",
             "text": "VRadar now processes sound and displays the radar interface based on real-time captured audio. You are ready to play with complete visual accessibility!"
         }
+    },
+    "championship": {
+        "nav": "Championship",
+        "title": "VRadar Cup 2026",
+        "subtitle": "The official VRadar Valorant championship",
+        "description": "32 teams competing for the title and the R$ 5,000 total prize pool. Single-elimination format, live broadcast, and top-tier competition.",
+        "highlights": {
+            "prize": "Total prize pool",
+            "teams": "Teams",
+            "format": "Format",
+            "slots": "Available slots"
+        },
+        "register": {
+            "title": "Register your team",
+            "subtitle": "Secure your team's spot in the VRadar Cup 2026",
+            "loginRequired": "You must be logged in to register a team. ",
+            "loginLink": "Log in",
+            "registerLink": "Create account",
+            "sectionTeam": "Team info",
+            "sectionCaptain": "Captain",
+            "sectionStarters": "Starters (4)",
+            "sectionReserve": "Reserve (optional)",
+            "fields": {
+                "teamName": "Team name",
+                "teamTag": "Team tag (3-8 chars)",
+                "contactEmail": "Contact email",
+                "contactDiscord": "Discord (optional)",
+                "logoUrl": "Logo URL (optional)",
+                "fullName": "Full name",
+                "valorantNick": "Valorant nick",
+                "riotId": "Riot ID (Name#TAG)",
+                "rank": "Current rank",
+                "email": "Email (optional)"
+            },
+            "ranks": {
+                "Iron": "Iron",
+                "Bronze": "Bronze",
+                "Silver": "Silver",
+                "Gold": "Gold",
+                "Platinum": "Platinum",
+                "Diamond": "Diamond",
+                "Ascendant": "Ascendant",
+                "Immortal": "Immortal",
+                "Radiant": "Radiant"
+            },
+            "roles": {
+                "captain": "Captain",
+                "starter": "Starter",
+                "reserve": "Reserve"
+            },
+            "fee": "Entry fee",
+            "submit": "Register and pay",
+            "submitting": "Processing...",
+            "errors": {
+                "teamExists": "A team with that name is already registered in this championship",
+                "generic": "Failed to register team. Please try again."
+            }
+        },
+        "success": {
+            "title": "Registration received!",
+            "subtitle": "Your team has been registered and payment is being processed.",
+            "next": "You will receive an email once payment is confirmed and your registration is approved by the organization.",
+            "viewTeams": "View registered teams"
+        },
+        "teams": {
+            "title": "Registered Teams",
+            "subtitle": "Check out the teams confirmed for VRadar Cup 2026",
+            "empty": "No teams registered yet. Be the first!",
+            "captain": "Captain",
+            "roster": "Roster",
+            "rank": "Rank",
+            "register": "Register my team",
+            "slotsLeft": "{count} slots left"
+        },
+        "info": {
+            "registrationClosed": "Registration closed",
+            "comingSoon": "Coming soon"
+        }
+    },
+    "adminChampionship": {
+        "title": "Championship - Teams",
+        "subtitle": "Manage championship team registrations",
+        "columns": {
+            "team": "Team",
+            "captain": "Captain",
+            "status": "Status",
+            "payment": "Payment",
+            "created": "Registered at",
+            "actions": "Actions"
+        },
+        "statuses": {
+            "pending_payment": "Awaiting payment",
+            "pending_approval": "Awaiting approval",
+            "approved": "Approved",
+            "rejected": "Rejected",
+            "disqualified": "Disqualified"
+        },
+        "actions": {
+            "approve": "Approve",
+            "reject": "Reject",
+            "disqualify": "Disqualify",
+            "view": "View roster"
+        },
+        "rejectPrompt": "Reason for rejection (optional):",
+        "noTeams": "No teams registered yet."
     }
 }
