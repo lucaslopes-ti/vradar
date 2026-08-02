@@ -3,7 +3,7 @@ import { sql, getSql } from '@/lib/db';
 import { getStripe } from '@/lib/stripe';
 import { getResend } from '@/lib/email';
 import { signToken, signAdminToken, AUTH_COOKIE_NAME, ADMIN_COOKIE_NAME } from '@/lib/auth';
-import { GET as getTeamDetail } from '@/app/api/championship/teams/[id]/route';
+import { GET as getTeamDetail } from '@/app/api/championship/teams/[teamId]/route';
 import { POST as registerTeam } from '@/app/api/championship/teams/route';
 import { POST as adminDecision } from '@/app/api/admin/championship/teams/[id]/decision/route';
 
@@ -178,7 +178,7 @@ describe('GET /api/championship/teams/[id] — authorization & PII protection', 
         mockSql.mockResolvedValueOnce([teamRow({ captain_user_id: 99 })]);
         mockSql.mockResolvedValueOnce(playerRows());
 
-        const res = await getTeamDetail(detailRequest(), { params: Promise.resolve({ id: '1' }) });
+        const res = await getTeamDetail(detailRequest(), { params: Promise.resolve({ teamId: '1' }) });
         const data = await res.json();
 
         expect(res.status).toBe(200);
@@ -199,19 +199,19 @@ describe('GET /api/championship/teams/[id] — authorization & PII protection', 
 
     it('returns 404 for anonymous users when the team is not approved', async () => {
         mockSql.mockResolvedValueOnce([teamRow({ status: 'pending_approval' })]);
-        const res = await getTeamDetail(detailRequest(), { params: Promise.resolve({ id: '1' }) });
+        const res = await getTeamDetail(detailRequest(), { params: Promise.resolve({ teamId: '1' }) });
         expect(res.status).toBe(404);
     });
 
     it('returns 404 for anonymous users when payment is still pending', async () => {
         mockSql.mockResolvedValueOnce([teamRow({ payment_status: 'pending' })]);
-        const res = await getTeamDetail(detailRequest(), { params: Promise.resolve({ id: '1' }) });
+        const res = await getTeamDetail(detailRequest(), { params: Promise.resolve({ teamId: '1' }) });
         expect(res.status).toBe(404);
     });
 
     it('returns 404 for a non-captain authenticated user on a private team (no PII leak via IDOR)', async () => {
         mockSql.mockResolvedValueOnce([teamRow({ captain_user_id: 99, status: 'pending_approval' })]);
-        const res = await getTeamDetail(detailRequest(otherUserToken), { params: Promise.resolve({ id: '1' }) });
+        const res = await getTeamDetail(detailRequest(otherUserToken), { params: Promise.resolve({ teamId: '1' }) });
         expect(res.status).toBe(404);
     });
 
@@ -219,7 +219,7 @@ describe('GET /api/championship/teams/[id] — authorization & PII protection', 
         mockSql.mockResolvedValueOnce([teamRow({ captain_user_id: 1 })]);
         mockSql.mockResolvedValueOnce(playerRows());
 
-        const res = await getTeamDetail(detailRequest(captainToken), { params: Promise.resolve({ id: '1' }) });
+        const res = await getTeamDetail(detailRequest(captainToken), { params: Promise.resolve({ teamId: '1' }) });
         const data = await res.json();
 
         expect(res.status).toBe(200);
@@ -236,7 +236,7 @@ describe('GET /api/championship/teams/[id] — authorization & PII protection', 
         const headers = { cookie: `${ADMIN_COOKIE_NAME}=${adminToken}` };
         const req = new NextRequest('http://localhost/api/championship/teams/1', { headers });
 
-        const res = await getTeamDetail(req, { params: Promise.resolve({ id: '1' }) });
+        const res = await getTeamDetail(req, { params: Promise.resolve({ teamId: '1' }) });
         const data = await res.json();
 
         expect(res.status).toBe(200);
@@ -248,7 +248,7 @@ describe('GET /api/championship/teams/[id] — authorization & PII protection', 
         mockSql.mockResolvedValueOnce([teamRow({ status: 'pending_approval', payment_status: 'paid' })]);
         mockSql.mockResolvedValueOnce(playerRows());
 
-        const res = await getTeamDetail(detailRequest(captainToken), { params: Promise.resolve({ id: '1' }) });
+        const res = await getTeamDetail(detailRequest(captainToken), { params: Promise.resolve({ teamId: '1' }) });
         const data = await res.json();
 
         expect(res.status).toBe(200);

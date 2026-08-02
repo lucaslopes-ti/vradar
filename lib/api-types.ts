@@ -148,3 +148,21 @@ export const adminChampionshipTeamDecisionSchema = z.object({
     action: z.enum(['approve', 'reject', 'disqualify']),
     reason: z.string().max(500).optional(),
 });
+
+// ── Video Libras verification ──
+export const videoUploadConsentSchema = z.object({
+    player_id: z.number().int().positive(),
+    consent_accepted: z.literal(true),
+    consent_text_version: z.string().min(1),
+    guardian_declaration: z.boolean().default(false),
+    expected_size_bytes: z.number().int().min(1).max(50 * 1024 * 1024), // 50MB
+    expected_duration_seconds: z.number().int().min(1).max(60), // 60s
+    mime_type: z.literal('video/mp4'),
+});
+
+export const adminVideoDecisionSchema = z.object({
+    action: z.enum(['approve', 'reject']),
+    reason: z.string().max(500).optional(),
+});
+
+export type TeamVideoStatus = 'missing' | 'pending' | 'approved' | 'rejected' | 'deleted';

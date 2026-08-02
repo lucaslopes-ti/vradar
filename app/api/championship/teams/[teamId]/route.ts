@@ -8,15 +8,15 @@ import {
 } from '@/lib/auth';
 
 interface RouteContext {
-    params: Promise<{ id: string }>;
+    params: Promise<{ teamId: string }>;
 }
 
-// GET /api/championship/teams/[id]
+// GET /api/championship/teams/[teamId]
 // Public: returns team name/tag/logo/roster (no PII).
 // Captain (owner) or admin: gets full contact info and player emails.
 export async function GET(request: NextRequest, { params }: RouteContext) {
     try {
-        const { id } = await params;
+        const { teamId: id } = await params;
         const teamId = parseInt(id, 10);
 
         if (Number.isNaN(teamId)) {

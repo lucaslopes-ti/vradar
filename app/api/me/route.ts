@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyToken, AUTH_COOKIE_NAME } from '@/lib/auth';
 import { sql } from '@/lib/db';
+import { hasPremiumAccess } from '@/lib/access';
 
 export async function GET(request: NextRequest) {
     try {
@@ -40,6 +41,9 @@ export async function GET(request: NextRequest) {
         const trialDaysLeft = Math.max(0, 15 - diffDays);
         const trialActive = trialDaysLeft > 0;
 
+        // Effective premium access: paid OR active championship bonus OR trial
+        const access = await hasPremiumAccess(payload.userId);
+
         return NextResponse.json({
             status: 'success',
             user: {
@@ -48,7 +52,12 @@ export async function GET(request: NextRequest) {
                 email: user.email,
                 paid: user.paid,
                 trialActive: trialActive,
-                trialDaysLeft: trialDaysLeft
+                trialDaysLeft: trialDaysLeft,
+                premium: {
+                    allowed: access.allowed,
+                    source: access.source,
+                    expiresAt: access.expiresAt ? access.expiresAt.toISOString() : null,
+                },
             },
         });
 

@@ -3,7 +3,7 @@ import { sql } from '@/lib/db';
 import { signToken, signAdminToken, AUTH_COOKIE_NAME, ADMIN_COOKIE_NAME } from '@/lib/auth';
 import { GET as getInfo } from '@/app/api/championship/info/route';
 import { GET as listTeams } from '@/app/api/championship/teams/route';
-import { GET as getTeamDetail } from '@/app/api/championship/teams/[id]/route';
+import { GET as getTeamDetail } from '@/app/api/championship/teams/[teamId]/route';
 import { GET as adminListTeams } from '@/app/api/admin/championship/teams/route';
 
 // ── Mocks (hoisted by ts-jest, so they apply to the route imports above) ──
@@ -275,7 +275,7 @@ describe('GET /api/championship/teams/[id]', () => {
 
         const res = await getTeamDetail(
             new NextRequest('http://localhost/api/championship/teams/1'),
-            { params: Promise.resolve({ id: '1' }) }
+            { params: Promise.resolve({ teamId: '1' }) }
         );
         const data = await res.json();
 
@@ -287,7 +287,7 @@ describe('GET /api/championship/teams/[id]', () => {
     it('returns 404 for a non-numeric id', async () => {
         const res = await getTeamDetail(
             new NextRequest('http://localhost/api/championship/teams/abc'),
-            { params: Promise.resolve({ id: 'abc' }) }
+            { params: Promise.resolve({ teamId: 'abc' }) }
         );
         expect(res.status).toBe(404);
         expect(mockSql).not.toHaveBeenCalled();
@@ -298,7 +298,7 @@ describe('GET /api/championship/teams/[id]', () => {
 
         const res = await getTeamDetail(
             new NextRequest('http://localhost/api/championship/teams/99999'),
-            { params: Promise.resolve({ id: '99999' }) }
+            { params: Promise.resolve({ teamId: '99999' }) }
         );
         expect(res.status).toBe(404);
     });

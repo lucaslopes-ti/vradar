@@ -103,6 +103,174 @@ async function main() {
             );
         `;
 
+        // ── team_players (extensions) ──
+        console.log('Extending team_players table (video validation)...');
+        await sql`
+            ALTER TABLE team_players ADD COLUMN IF NOT EXISTS video_status VARCHAR(16) NOT NULL DEFAULT 'missing';
+        `;
+        await sql`
+            ALTER TABLE team_players ADD COLUMN IF NOT EXISTS validated_at TIMESTAMPTZ;
+        `;
+        await sql`
+            ALTER TABLE team_players ADD COLUMN IF NOT EXISTS guardian_declaration BOOLEAN NOT NULL DEFAULT FALSE;
+        `;
+        await sql`
+            ALTER TABLE team_players ADD COLUMN IF NOT EXISTS age_years SMALLINT;
+        `;
+
+        // ── teams (extensions) ──
+        console.log('Extending teams table (payment tracking)...');
+        await sql`
+            ALTER TABLE teams ADD COLUMN IF NOT EXISTS amount_paid_cents INT;
+        `;
+        await sql`
+            ALTER TABLE teams ADD COLUMN IF NOT EXISTS amount_paid_currency VARCHAR(3) DEFAULT 'brl';
+        `;
+
+        // ── championships (extensions) ──
+        console.log('Extending championships table (format & prize split)...');
+        await sql`
+            ALTER TABLE championships ADD COLUMN IF NOT EXISTS format_type VARCHAR(32) NOT NULL DEFAULT 'round_robin';
+        `;
+        await sql`
+            ALTER TABLE championships ADD COLUMN IF NOT EXISTS inscription_fee_cents INT NOT NULL DEFAULT 5000;
+        `;
+        await sql`
+            ALTER TABLE championships ADD COLUMN IF NOT EXISTS premium_split_top3 JSONB NOT NULL DEFAULT '{"first":50,"second":30,"third":20}'::jsonb;
+        `;
+        await sql`
+            ALTER TABLE championships ADD COLUMN IF NOT EXISTS premium_split_top4 JSONB NOT NULL DEFAULT '{"first":50,"second":25,"third":15,"fourth":10}'::jsonb;
+        `;
+        await sql`
+            ALTER TABLE championships ADD COLUMN IF NOT EXISTS split_threshold INT NOT NULL DEFAULT 16;
+        `;
+
+        // ── team_videos ──
+        console.log('Creating team_videos table...');
+        await sql`
+            CREATE TABLE IF NOT EXISTS team_videos (
+                id SERIAL PRIMARY KEY,
+                team_id INT NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+                player_id INT NOT NULL REFERENCES team_players(id) ON DELETE CASCADE,
+                championship_id INT NOT NULL REFERENCES championships(id) ON DELETE CASCADE,
+                blob_url TEXT NOT NULL,
+                blob_pathname TEXT UNIQUE NOT NULL,
+                duration_seconds INT,
+                size_bytes BIGINT,
+                mime_type VARCHAR(128),
+                status VARCHAR(16) NOT NULL DEFAULT 'pending',
+                rejection_reason TEXT,
+                reviewed_by INT REFERENCES users(id) ON DELETE SET NULL,
+                reviewed_at TIMESTAMPTZ,
+                expires_at TIMESTAMPTZ,
+                deleted_at TIMESTAMPTZ,
+                deletion_reason TEXT,
+                created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+            );
+        `;
+        await sql`CREATE INDEX IF NOT EXISTS idx_team_videos_team_id ON team_videos(team_id);`;
+        await sql`CREATE INDEX IF NOT EXISTS idx_team_videos_player_id ON team_videos(player_id);`;
+        await sql`CREATE INDEX IF NOT EXISTS idx_team_videos_expires_at ON team_videos(expires_at) WHERE status != 'deleted';`;
+
+        // ── video_consents ──
+        console.log('Creating video_consents table...');
+        await sql`
+            CREATE TABLE IF NOT EXISTS video_consents (
+                id SERIAL PRIMARY KEY,
+                video_id INT NOT NULL REFERENCES team_videos(id) ON DELETE CASCADE,
+                player_id INT NOT NULL REFERENCES team_players(id) ON DELETE CASCADE,
+                ip VARCHAR(64),
+                user_agent TEXT,
+                consent_text_version VARCHAR(64) NOT NULL,
+                locale VARCHAR(16) NOT NULL DEFAULT 'pt',
+                guardian_declaration BOOLEAN NOT NULL DEFAULT FALSE,
+                accepted_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+            );
+        `;
+
+        // ── championship_matches ──
+        console.log('Creating championship_matches table...');
+        await sql`
+            CREATE TABLE IF NOT EXISTS championship_matches (
+                id SERIAL PRIMARY KEY,
+                championship_id INT NOT NULL REFERENCES championships(id) ON DELETE CASCADE,
+                round_number INT NOT NULL,
+                match_number INT NOT NULL,
+                team_a_id INT NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+                team_b_id INT NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+                score_a SMALLINT,
+                score_b SMALLINT,
+                status VARCHAR(16) NOT NULL DEFAULT 'scheduled',
+                scheduled_at TIMESTAMPTZ,
+                completed_at TIMESTAMPTZ,
+                winner_team_id INT REFERENCES teams(id) ON DELETE SET NULL,
+                forfeit_team_id INT REFERENCES teams(id) ON DELETE SET NULL,
+                map_results JSONB,
+                reported_by INT REFERENCES users(id) ON DELETE SET NULL,
+                created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE (championship_id, round_number, match_number),
+                CHECK (team_a_id <> team_b_id)
+            );
+        `;
+
+        // ── championship_standings ──
+        console.log('Creating championship_standings table...');
+        await sql`
+            CREATE TABLE IF NOT EXISTS championship_standings (
+                id SERIAL PRIMARY KEY,
+                championship_id INT NOT NULL REFERENCES championships(id) ON DELETE CASCADE,
+                team_id INT NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+                wins INT NOT NULL DEFAULT 0,
+                losses INT NOT NULL DEFAULT 0,
+                map_diff INT NOT NULL DEFAULT 0,
+                round_diff INT NOT NULL DEFAULT 0,
+                position INT,
+                tiebreaker_note TEXT,
+                position_override INT,
+                updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE (championship_id, team_id)
+            );
+        `;
+
+        // ── audit_logs ──
+        console.log('Creating audit_logs table...');
+        await sql`
+            CREATE TABLE IF NOT EXISTS audit_logs (
+                id BIGSERIAL PRIMARY KEY,
+                actor_type VARCHAR(16) NOT NULL,
+                actor_user_id INT REFERENCES users(id) ON DELETE SET NULL,
+                actor_label VARCHAR(255),
+                action VARCHAR(128) NOT NULL,
+                target_type VARCHAR(64) NOT NULL,
+                target_id INT,
+                ip VARCHAR(64),
+                user_agent TEXT,
+                payload JSONB,
+                created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+            );
+        `;
+        await sql`CREATE INDEX IF NOT EXISTS idx_audit_logs_target ON audit_logs(target_type, target_id);`;
+        await sql`CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs(created_at);`;
+
+        // ── vradar_bonuses ──
+        console.log('Creating vradar_bonuses table...');
+        await sql`
+            CREATE TABLE IF NOT EXISTS vradar_bonuses (
+                id SERIAL PRIMARY KEY,
+                user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                championship_id INT NOT NULL REFERENCES championships(id) ON DELETE CASCADE,
+                team_player_id INT REFERENCES team_players(id) ON DELETE SET NULL,
+                source VARCHAR(64) NOT NULL,
+                granted_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+                expires_at TIMESTAMPTZ,
+                revoked_at TIMESTAMPTZ,
+                revoke_reason TEXT,
+                UNIQUE (user_id, championship_id, team_player_id)
+            );
+        `;
+        await sql`CREATE INDEX IF NOT EXISTS idx_vradar_bonuses_user_active ON vradar_bonuses(user_id) WHERE revoked_at IS NULL;`;
+
         // Seed an active championship if none exists
         const existingChamps = await sql`SELECT id FROM championships WHERE is_active = TRUE LIMIT 1`;
         if (existingChamps.length === 0) {
@@ -127,6 +295,15 @@ async function main() {
                 )
             `;
         }
+
+        // Backfill the seeded championship with round-robin format (idempotent)
+        console.log('Backfilling vradar-cup-2026 championship format_type...');
+        await sql`
+            UPDATE championships
+            SET format_type = 'round_robin'
+            WHERE slug = 'vradar-cup-2026'
+              AND COALESCE(format_type, '') <> 'round_robin';
+        `;
 
         const salt = await bcrypt.genSalt(10);
         const hash = await bcrypt.hash(password, salt);
