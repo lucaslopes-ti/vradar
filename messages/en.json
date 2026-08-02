@@ -1,668 +1,898 @@
 {
-    "nav": {
-        "home": "Home",
-        "features": "Features",
-        "pricing": "Pricing",
-        "faq": "FAQ",
-        "login": "Login",
-        "download": "Download",
-        "installGuide": "Installation Guide",
-        "valorantCup": "Valorant Cup"
+  "nav": {
+    "home": "Home",
+    "features": "Features",
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "login": "Login",
+    "download": "Download",
+    "installGuide": "Installation Guide",
+    "valorantCup": "Valorant Cup"
+  },
+  "hero": {
+    "title": "VRadar",
+    "subtitle": "See with your ears. Play without limits.",
+    "description": "Stop dying because you can't hear enemy footsteps. VRadar transforms ALL game sounds into a precise visual radar — know exactly where every shot, step, and explosion comes from. Built for deaf gamers who want to compete on equal footing.",
+    "trialNote": "Try VRadar free for 15 days.",
+    "cta": "Start Free Trial",
+    "cta_secondary": "See How It Works",
+    "videoDemo": "Watch VRadar in Action"
+  },
+  "trialPopup": {
+    "badge": "Free trial",
+    "title": "Start your free 15-day trial",
+    "description": "Create your account and try VRadar with full access so you can decide with confidence if it fits your needs.",
+    "benefit1": "Immediate access to the member area",
+    "benefit2": "Try it before you buy",
+    "benefit3": "No pressure to continue",
+    "primaryCta": "Activate free trial",
+    "secondaryCta": "See plans",
+    "close": "Close popup"
+  },
+  "features": {
+    "title": "Why Choose VRadar?",
+    "subtitle": "Developed with advanced technology to provide the best gaming experience",
+    "items": {
+      "radar": {
+        "title": "Smart Visual Radar",
+        "description": "Radar system that converts game sounds into precise visual indicators. Know exactly where footsteps and shots come from."
+      },
+      "realtime": {
+        "title": "Real-Time",
+        "description": "Instant processing with no delay. Our technology ensures you receive information at the same time as hearing players."
+      },
+      "games": {
+        "title": "Multiple Games",
+        "description": "Compatible with major FPS titles. CS2, Valorant, Fortnite, Warzone and more."
+      },
+      "customization": {
+        "title": "Full Customization",
+        "description": "Configure colors, position, size, and radar sensitivity. Perfectly adapt to your playstyle."
+      },
+      "lightweight": {
+        "title": "Lightweight & Optimized",
+        "description": "Developed for minimal performance impact. Play without FPS drops."
+      },
+      "support": {
+        "title": "Dedicated Support",
+        "description": "Our team is ready to help. Support in Portuguese and English."
+      }
+    }
+  },
+  "howItWorks": {
+    "title": "How It Works",
+    "subtitle": "Simple setup in 3 steps",
+    "steps": {
+      "step1": {
+        "title": "1. Create Your Account",
+        "description": "Sign up for free and access your member area."
+      },
+      "step2": {
+        "title": "2. Make Payment",
+        "description": "Complete secure payment via Stripe and get immediate access to download."
+      },
+      "step3": {
+        "title": "3. Play",
+        "description": "Download, install, configure, and gain competitive advantage with visual information."
+      }
+    }
+  },
+  "pricing": {
+    "title": "Plans & Pricing",
+    "subtitle": "Choose the ideal plan for you",
+    "popular": "Most Popular",
+    "lifetime": {
+      "title": "Lifetime License",
+      "description": "Permanent access to VRadar",
+      "features": [
+        "Free updates forever",
+        "Priority support",
+        "All supported games",
+        "Full customization"
+      ],
+      "cta": "Buy Now"
     },
-    "hero": {
-        "title": "VRadar",
-        "subtitle": "See with your ears. Play without limits.",
-        "description": "Stop dying because you can't hear enemy footsteps. VRadar transforms ALL game sounds into a precise visual radar — know exactly where every shot, step, and explosion comes from. Built for deaf gamers who want to compete on equal footing.",
-        "trialNote": "Try VRadar free for 15 days.",
-        "cta": "Start Free Trial",
-        "cta_secondary": "See How It Works",
-        "videoDemo": "Watch VRadar in Action"
+    "guarantee": "7-day money-back guarantee"
+  },
+  "testimonials": {
+    "title": "What Our Users Say",
+    "subtitle": "Deaf gamers have already transformed their gaming experience with VRadar",
+    "video1": {
+      "name": "Call of Duty Gameplay",
+      "description": "Deaf gamer using VRadar in Call of Duty — see how the visual radar transforms the experience."
     },
-    "trialPopup": {
-        "badge": "Free trial",
-        "title": "Start your free 15-day trial",
-        "description": "Create your account and try VRadar with full access so you can decide with confidence if it fits your needs.",
-        "benefit1": "Immediate access to the member area",
-        "benefit2": "Try it before you buy",
-        "benefit3": "No pressure to continue",
-        "primaryCta": "Activate free trial",
-        "secondaryCta": "See plans",
-        "close": "Close popup"
+    "video2": {
+      "name": "Valorant Gameplay",
+      "description": "Deaf gamer competing in Valorant with VRadar in action."
     },
-    "features": {
-        "title": "Why Choose VRadar?",
-        "subtitle": "Developed with advanced technology to provide the best gaming experience",
-        "items": {
-            "radar": {
-                "title": "Smart Visual Radar",
-                "description": "Radar system that converts game sounds into precise visual indicators. Know exactly where footsteps and shots come from."
-            },
-            "realtime": {
-                "title": "Real-Time",
-                "description": "Instant processing with no delay. Our technology ensures you receive information at the same time as hearing players."
-            },
-            "games": {
-                "title": "Multiple Games",
-                "description": "Compatible with major FPS titles. CS2, Valorant, Fortnite, Warzone and more."
-            },
-            "customization": {
-                "title": "Full Customization",
-                "description": "Configure colors, position, size, and radar sensitivity. Perfectly adapt to your playstyle."
-            },
-            "lightweight": {
-                "title": "Lightweight & Optimized",
-                "description": "Developed for minimal performance impact. Play without FPS drops."
-            },
-            "support": {
-                "title": "Dedicated Support",
-                "description": "Our team is ready to help. Support in Portuguese and English."
-            }
-        }
+    "video3": {
+      "name": "CS2 Gameplay",
+      "description": "Deaf gamer using VRadar in Counter-Strike 2 — real-time visual radar."
+    }
+  },
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "subtitle": "Get your questions about VRadar answered",
+    "items": {
+      "q1": {
+        "question": "Is VRadar detected by anti-cheats?",
+        "answer": "VRadar is an accessibility tool that doesn't modify game files. It only captures and processes system audio. However, we recommend checking each game's policies."
+      },
+      "q2": {
+        "question": "Which games are supported?",
+        "answer": "We currently support CS2, Valorant, Fortnite, Call of Duty: Warzone, Apex Legends, PUBG, and many other popular FPS games."
+      },
+      "q3": {
+        "question": "Do I need special hardware?",
+        "answer": "No! VRadar works on any PC with Windows 10 or later. No additional hardware required."
+      },
+      "q4": {
+        "question": "How do I receive updates?",
+        "answer": "VRadar automatically checks for updates on startup. You'll always have access to the latest version."
+      },
+      "q5": {
+        "question": "Can I use it on more than one computer?",
+        "answer": "Yes! Your license allows use on up to 2 computers simultaneously."
+      }
+    }
+  },
+  "cta": {
+    "title": "Ready to revolutionize your gameplay?",
+    "description": "Join dozens of deaf gamers already playing at the same level as hearing players.",
+    "button": "Get Started"
+  },
+  "footer": {
+    "description": "Visual accessibility tool for deaf gamers. Transforming the FPS gaming experience.",
+    "links": {
+      "product": "Product",
+      "features": "Features",
+      "pricing": "Pricing",
+      "download": "Download",
+      "support": "Support",
+      "help": "Help Center",
+      "contact": "Contact",
+      "faq": "FAQ",
+      "legal": "Legal",
+      "terms": "Terms of Service",
+      "privacy": "Privacy",
+      "refund": "Refund Policy",
+      "tutorial": "Installation Tutorial"
     },
-    "howItWorks": {
-        "title": "How It Works",
-        "subtitle": "Simple setup in 3 steps",
-        "steps": {
-            "step1": {
-                "title": "1. Create Your Account",
-                "description": "Sign up for free and access your member area."
-            },
-            "step2": {
-                "title": "2. Make Payment",
-                "description": "Complete secure payment via Stripe and get immediate access to download."
-            },
-            "step3": {
-                "title": "3. Play",
-                "description": "Download, install, configure, and gain competitive advantage with visual information."
-            }
-        }
+    "copyright": "© 2026 VRadar. All rights reserved."
+  },
+  "login": {
+    "title": "Sign in to your account",
+    "subtitle": "Access your member area to download VRadar",
+    "email": "Email",
+    "emailPlaceholder": "your@email.com",
+    "password": "Password",
+    "passwordPlaceholder": "Your password",
+    "submit": "Sign In",
+    "loading": "Signing in...",
+    "forgotPassword": "Forgot your password?",
+    "noAccount": "Don't have an account yet?",
+    "buyNow": "Create Account",
+    "errors": {
+      "invalidCredentials": "Invalid email or password",
+      "generic": "Error signing in. Please try again."
+    }
+  },
+  "register": {
+    "title": "Create your account",
+    "subtitle": "Sign up to get VRadar",
+    "name": "Name",
+    "namePlaceholder": "Your full name",
+    "email": "Email",
+    "emailPlaceholder": "your@email.com",
+    "password": "Password",
+    "passwordPlaceholder": "Minimum 6 characters",
+    "confirmPassword": "Confirm Password",
+    "confirmPasswordPlaceholder": "Repeat your password",
+    "submit": "Create Account",
+    "loading": "Creating account...",
+    "hasAccount": "Already have an account?",
+    "loginLink": "Sign In",
+    "verifyTitle": "Verify your email",
+    "verifySent": "We sent a 6-digit code to",
+    "codeLabel": "Verification code",
+    "verifyButton": "Verify",
+    "verifying": "Verifying...",
+    "noCode": "Didn't receive the code?",
+    "resendCode": "Resend code",
+    "resending": "Resending...",
+    "codeResent": "Code resent! Check your email.",
+    "errors": {
+      "passwordMismatch": "Passwords don't match",
+      "passwordTooShort": "Password must be at least 6 characters",
+      "invalidCode": "Invalid code. Please try again.",
+      "generic": "Error creating account. Please try again."
+    }
+  },
+  "forgotPassword": {
+    "title": "Reset Password",
+    "subtitle": "We'll send you a link to reset your password",
+    "email": "Email",
+    "emailPlaceholder": "your@email.com",
+    "submit": "Send Link",
+    "loading": "Sending...",
+    "success": "Email sent! Check your inbox.",
+    "backToLogin": "Back to login",
+    "errors": {
+      "notFound": "Email not found",
+      "generic": "Error sending email. Please try again."
+    }
+  },
+  "resetPassword": {
+    "title": "Reset Password",
+    "subtitle": "Enter your new password below",
+    "newPassword": "New Password",
+    "newPasswordPlaceholder": "Minimum 6 characters",
+    "confirmPassword": "Confirm New Password",
+    "confirmPasswordPlaceholder": "Repeat new password",
+    "submit": "Reset Password",
+    "loading": "Resetting...",
+    "success": "Password reset successfully! You can now sign in.",
+    "goToLogin": "Go to Login",
+    "invalidLink": "Invalid Link",
+    "invalidLinkDescription": "This reset link is invalid or has expired.",
+    "requestNew": "Request New Reset",
+    "errors": {
+      "passwordMismatch": "Passwords don't match",
+      "passwordTooShort": "Password must be at least 6 characters",
+      "generic": "Error resetting password. Please try again."
+    }
+  },
+  "member": {
+    "title": "Member Area",
+    "welcome": "Welcome back!",
+    "welcomeName": "Welcome",
+    "loading": "Loading...",
+    "downloadTitle": "Download VRadar",
+    "downloadDescription": "Click the button below to download the latest version of VRadar.",
+    "downloadButton": "Download VRadar",
+    "version": "Version",
+    "logout": "Logout",
+    "support": "Need help? Contact us:",
+    "paymentRequired": "Payment Required",
+    "paymentDescription": "To access VRadar download, complete your payment. Secure payment via Stripe.",
+    "payNow": "Pay Now — $20",
+    "redirecting": "Redirecting...",
+    "guarantee": "7-day money-back guarantee",
+    "trialActive": "You are on a free trial ({days} days left)",
+    "trialExpired": "Your free trial has expired",
+    "trialExpiredDescription": "Your 15-day free trial has ended. To continue accessing VRadar, please complete your payment.",
+    "upgradeNow": "Buy Now — $20"
+  },
+  "checkout": {
+    "processing": "Processing payment...",
+    "processingDescription": "Please wait while we confirm your payment.",
+    "successTitle": "Payment Confirmed! 🎉",
+    "successDescription": "Your payment was processed successfully. You can now download VRadar.",
+    "goToDownload": "Go to Download"
+  },
+  "contact": {
+    "title": "Contact Us",
+    "name": "Name",
+    "namePlaceholder": "Your name",
+    "email": "Email",
+    "emailPlaceholder": "your@email.com",
+    "message": "Message",
+    "messagePlaceholder": "How can we help?",
+    "submit": "Send Message",
+    "sending": "Sending...",
+    "success": "Message sent successfully!",
+    "error": "Error sending message. Please try again."
+  },
+  "terms": {
+    "title": "Terms of Use",
+    "lastUpdated": "Last updated: February 19, 2026",
+    "back": "Back to home",
+    "acceptance": {
+      "title": "1. Acceptance of Terms",
+      "text": "By accessing and using VRadar, you agree to these Terms of Use. If you do not agree with any of the terms below, do not use our software. Continued use of VRadar constitutes full acceptance of the terms described herein."
     },
-    "pricing": {
-        "title": "Plans & Pricing",
-        "subtitle": "Choose the ideal plan for you",
-        "popular": "Most Popular",
-        "lifetime": {
-            "title": "Lifetime License",
-            "description": "Permanent access to VRadar",
-            "features": [
-                "Free updates forever",
-                "Priority support",
-                "All supported games",
-                "Full customization"
-            ],
-            "cta": "Buy Now"
-        },
-        "guarantee": "7-day money-back guarantee"
+    "license": {
+      "title": "2. License",
+      "text": "Upon purchasing VRadar, you receive a personal, non-exclusive, non-transferable, lifetime license to use the software. The license includes:",
+      "items": [
+        "Permanent access to VRadar software",
+        "Free future updates included",
+        "Personal use on one device at a time",
+        "Technical support via email"
+      ]
     },
-    "testimonials": {
-        "title": "What Our Users Say",
-        "subtitle": "Deaf gamers have already transformed their gaming experience with VRadar",
-        "video1": {
-            "name": "Call of Duty Gameplay",
-            "description": "Deaf gamer using VRadar in Call of Duty — see how the visual radar transforms the experience."
-        },
-        "video2": {
-            "name": "Valorant Gameplay",
-            "description": "Deaf gamer competing in Valorant with VRadar in action."
-        },
-        "video3": {
-            "name": "CS2 Gameplay",
-            "description": "Deaf gamer using VRadar in Counter-Strike 2 — real-time visual radar."
-        }
+    "restrictions": {
+      "title": "3. Usage Restrictions",
+      "text": "The user agrees not to:",
+      "items": [
+        "Redistribute, resell, or sublicense the software",
+        "Reverse engineer, decompile, or disassemble the software",
+        "Share your license or access credentials with third parties",
+        "Use the software for illegal purposes or that violate third-party rights",
+        "Remove or alter intellectual property notices from the software"
+      ]
     },
-    "faq": {
-        "title": "Frequently Asked Questions",
-        "subtitle": "Get your questions about VRadar answered",
-        "items": {
-            "q1": {
-                "question": "Is VRadar detected by anti-cheats?",
-                "answer": "VRadar is an accessibility tool that doesn't modify game files. It only captures and processes system audio. However, we recommend checking each game's policies."
-            },
-            "q2": {
-                "question": "Which games are supported?",
-                "answer": "We currently support CS2, Valorant, Fortnite, Call of Duty: Warzone, Apex Legends, PUBG, and many other popular FPS games."
-            },
-            "q3": {
-                "question": "Do I need special hardware?",
-                "answer": "No! VRadar works on any PC with Windows 10 or later. No additional hardware required."
-            },
-            "q4": {
-                "question": "How do I receive updates?",
-                "answer": "VRadar automatically checks for updates on startup. You'll always have access to the latest version."
-            },
-            "q5": {
-                "question": "Can I use it on more than one computer?",
-                "answer": "Yes! Your license allows use on up to 2 computers simultaneously."
-            }
-        }
+    "payment": {
+      "title": "4. Payment and Pricing",
+      "text": "VRadar is sold as a lifetime license with a one-time payment. Prices are subject to change without prior notice, but price changes do not affect already purchased licenses. All payments are securely processed by Stripe."
     },
-    "cta": {
-        "title": "Ready to revolutionize your gameplay?",
-        "description": "Join dozens of deaf gamers already playing at the same level as hearing players.",
-        "button": "Get Started"
+    "disclaimer": {
+      "title": "5. Disclaimer",
+      "text": "VRadar is provided \"as is\", without warranties of any kind, express or implied. We are not liable for any direct or indirect damages arising from the use or inability to use the software. VRadar is an auxiliary tool and does not guarantee improved gaming performance."
     },
-    "footer": {
-        "description": "Visual accessibility tool for deaf gamers. Transforming the FPS gaming experience.",
-        "links": {
-            "product": "Product",
-            "features": "Features",
-            "pricing": "Pricing",
-            "download": "Download",
-            "support": "Support",
-            "help": "Help Center",
-            "contact": "Contact",
-            "faq": "FAQ",
-            "legal": "Legal",
-            "terms": "Terms of Service",
-            "privacy": "Privacy",
-            "refund": "Refund Policy",
-            "tutorial": "Installation Tutorial"
-        },
-        "copyright": "© 2026 VRadar. All rights reserved."
-    },
-    "login": {
-        "title": "Sign in to your account",
-        "subtitle": "Access your member area to download VRadar",
-        "email": "Email",
-        "emailPlaceholder": "your@email.com",
-        "password": "Password",
-        "passwordPlaceholder": "Your password",
-        "submit": "Sign In",
-        "loading": "Signing in...",
-        "forgotPassword": "Forgot your password?",
-        "noAccount": "Don't have an account yet?",
-        "buyNow": "Create Account",
-        "errors": {
-            "invalidCredentials": "Invalid email or password",
-            "generic": "Error signing in. Please try again."
-        }
-    },
-    "register": {
-        "title": "Create your account",
-        "subtitle": "Sign up to get VRadar",
-        "name": "Name",
-        "namePlaceholder": "Your full name",
-        "email": "Email",
-        "emailPlaceholder": "your@email.com",
-        "password": "Password",
-        "passwordPlaceholder": "Minimum 6 characters",
-        "confirmPassword": "Confirm Password",
-        "confirmPasswordPlaceholder": "Repeat your password",
-        "submit": "Create Account",
-        "loading": "Creating account...",
-        "hasAccount": "Already have an account?",
-        "loginLink": "Sign In",
-        "verifyTitle": "Verify your email",
-        "verifySent": "We sent a 6-digit code to",
-        "codeLabel": "Verification code",
-        "verifyButton": "Verify",
-        "verifying": "Verifying...",
-        "noCode": "Didn't receive the code?",
-        "resendCode": "Resend code",
-        "resending": "Resending...",
-        "codeResent": "Code resent! Check your email.",
-        "errors": {
-            "passwordMismatch": "Passwords don't match",
-            "passwordTooShort": "Password must be at least 6 characters",
-            "invalidCode": "Invalid code. Please try again.",
-            "generic": "Error creating account. Please try again."
-        }
-    },
-    "forgotPassword": {
-        "title": "Reset Password",
-        "subtitle": "We'll send you a link to reset your password",
-        "email": "Email",
-        "emailPlaceholder": "your@email.com",
-        "submit": "Send Link",
-        "loading": "Sending...",
-        "success": "Email sent! Check your inbox.",
-        "backToLogin": "Back to login",
-        "errors": {
-            "notFound": "Email not found",
-            "generic": "Error sending email. Please try again."
-        }
-    },
-    "resetPassword": {
-        "title": "Reset Password",
-        "subtitle": "Enter your new password below",
-        "newPassword": "New Password",
-        "newPasswordPlaceholder": "Minimum 6 characters",
-        "confirmPassword": "Confirm New Password",
-        "confirmPasswordPlaceholder": "Repeat new password",
-        "submit": "Reset Password",
-        "loading": "Resetting...",
-        "success": "Password reset successfully! You can now sign in.",
-        "goToLogin": "Go to Login",
-        "invalidLink": "Invalid Link",
-        "invalidLinkDescription": "This reset link is invalid or has expired.",
-        "requestNew": "Request New Reset",
-        "errors": {
-            "passwordMismatch": "Passwords don't match",
-            "passwordTooShort": "Password must be at least 6 characters",
-            "generic": "Error resetting password. Please try again."
-        }
-    },
-    "member": {
-        "title": "Member Area",
-        "welcome": "Welcome back!",
-        "welcomeName": "Welcome",
-        "loading": "Loading...",
-        "downloadTitle": "Download VRadar",
-        "downloadDescription": "Click the button below to download the latest version of VRadar.",
-        "downloadButton": "Download VRadar",
-        "version": "Version",
-        "logout": "Logout",
-        "support": "Need help? Contact us:",
-        "paymentRequired": "Payment Required",
-        "paymentDescription": "To access VRadar download, complete your payment. Secure payment via Stripe.",
-        "payNow": "Pay Now — $20",
-        "redirecting": "Redirecting...",
-        "guarantee": "7-day money-back guarantee",
-        "trialActive": "You are on a free trial ({days} days left)",
-        "trialExpired": "Your free trial has expired",
-        "trialExpiredDescription": "Your 15-day free trial has ended. To continue accessing VRadar, please complete your payment.",
-        "upgradeNow": "Buy Now — $20"
-    },
-    "checkout": {
-        "processing": "Processing payment...",
-        "processingDescription": "Please wait while we confirm your payment.",
-        "successTitle": "Payment Confirmed! 🎉",
-        "successDescription": "Your payment was processed successfully. You can now download VRadar.",
-        "goToDownload": "Go to Download"
+    "changes": {
+      "title": "6. Changes to Terms",
+      "text": "We reserve the right to modify these Terms of Use at any time. Changes will take effect after publication on this page. Continued use of the software after changes constitutes acceptance of the new terms."
     },
     "contact": {
-        "title": "Contact Us",
-        "name": "Name",
-        "namePlaceholder": "Your name",
-        "email": "Email",
-        "emailPlaceholder": "your@email.com",
-        "message": "Message",
-        "messagePlaceholder": "How can we help?",
-        "submit": "Send Message",
-        "sending": "Sending...",
-        "success": "Message sent successfully!",
-        "error": "Error sending message. Please try again."
-    },
-    "terms": {
-        "title": "Terms of Use",
-        "lastUpdated": "Last updated: February 19, 2026",
-        "back": "Back to home",
-        "acceptance": {
-            "title": "1. Acceptance of Terms",
-            "text": "By accessing and using VRadar, you agree to these Terms of Use. If you do not agree with any of the terms below, do not use our software. Continued use of VRadar constitutes full acceptance of the terms described herein."
-        },
-        "license": {
-            "title": "2. License",
-            "text": "Upon purchasing VRadar, you receive a personal, non-exclusive, non-transferable, lifetime license to use the software. The license includes:",
-            "items": [
-                "Permanent access to VRadar software",
-                "Free future updates included",
-                "Personal use on one device at a time",
-                "Technical support via email"
-            ]
-        },
-        "restrictions": {
-            "title": "3. Usage Restrictions",
-            "text": "The user agrees not to:",
-            "items": [
-                "Redistribute, resell, or sublicense the software",
-                "Reverse engineer, decompile, or disassemble the software",
-                "Share your license or access credentials with third parties",
-                "Use the software for illegal purposes or that violate third-party rights",
-                "Remove or alter intellectual property notices from the software"
-            ]
-        },
-        "payment": {
-            "title": "4. Payment and Pricing",
-            "text": "VRadar is sold as a lifetime license with a one-time payment. Prices are subject to change without prior notice, but price changes do not affect already purchased licenses. All payments are securely processed by Stripe."
-        },
-        "disclaimer": {
-            "title": "5. Disclaimer",
-            "text": "VRadar is provided \"as is\", without warranties of any kind, express or implied. We are not liable for any direct or indirect damages arising from the use or inability to use the software. VRadar is an auxiliary tool and does not guarantee improved gaming performance."
-        },
-        "changes": {
-            "title": "6. Changes to Terms",
-            "text": "We reserve the right to modify these Terms of Use at any time. Changes will take effect after publication on this page. Continued use of the software after changes constitutes acceptance of the new terms."
-        },
-        "contact": {
-            "title": "Questions?",
-            "text": "If you have questions about these Terms of Use, contact us:"
-        }
-    },
-    "privacy": {
-        "title": "Privacy Policy",
-        "lastUpdated": "Last updated: February 19, 2026",
-        "back": "Back to home",
-        "intro": {
-            "title": "1. Introduction",
-            "text": "VRadar respects your privacy and is committed to protecting your personal data, in compliance with applicable data protection laws. This policy describes how we collect, use, store, and protect your information."
-        },
-        "dataCollected": {
-            "title": "2. Data Collected",
-            "text": "We collect only the data strictly necessary for the service to function:",
-            "items": [
-                "Full name (provided during registration)",
-                "Email address (for authentication and communication)",
-                "Payment data (processed directly by Stripe — we do not store card data)",
-                "Account creation date and payment status"
-            ]
-        },
-        "usage": {
-            "title": "3. Purpose of Data Usage",
-            "text": "Your data is used exclusively for:",
-            "items": [
-                "Managing your account and authentication",
-                "Processing payments and issuing licenses",
-                "Sending verification codes and security messages",
-                "Communicating important software updates",
-                "Providing technical support"
-            ]
-        },
-        "sharing": {
-            "title": "4. Data Sharing",
-            "text": "Your personal data is not sold, rented, or shared with third parties for marketing purposes. Sharing occurs only with:",
-            "items": [
-                "Stripe — for secure payment processing",
-                "Resend — for transactional email delivery (verification, password recovery)",
-                "Neon — for secure account data storage",
-                "Competent authorities — when required by law"
-            ]
-        },
-        "security": {
-            "title": "5. Data Security",
-            "text": "We adopt technical and organizational measures to protect your data, including: password encryption (bcrypt), HTTPS/SSL connections, JWT token authentication, and restricted database access. Despite our efforts, no system is 100% secure, and we cannot guarantee absolute security."
-        },
-        "rights": {
-            "title": "6. Your Rights",
-            "text": "You have the right to:",
-            "items": [
-                "Access your stored personal data",
-                "Correct incomplete or inaccurate data",
-                "Request deletion of your personal data",
-                "Revoke consent for data processing",
-                "Request data portability"
-            ]
-        },
-        "cookies": {
-            "title": "7. Cookies",
-            "text": "We use only strictly necessary cookies for the service to function, such as the authentication cookie (vradar_token). We do not use tracking, advertising, or third-party analytics cookies."
-        },
-        "contact": {
-            "title": "Data Protection Contact",
-            "text": "To exercise your rights or clarify questions about this policy, contact us:"
-        }
-    },
-    "refund": {
-        "title": "Refund Policy",
-        "lastUpdated": "Last updated: February 19, 2026",
-        "back": "Back to home",
-        "summary": "We offer a full 7-day money-back guarantee after purchase, no questions asked.",
-        "guarantee": {
-            "title": "1. 7-Day Guarantee",
-            "text": "You may request a full refund of the amount paid within 7 (seven) calendar days after the purchase date, without needing to provide justification. This guarantee demonstrates our confidence in VRadar's quality and our commitment to customer satisfaction."
-        },
-        "eligibility": {
-            "title": "2. Refund Conditions",
-            "text": "To be eligible for a refund, the following conditions must be met:",
-            "items": [
-                "The request must be made within 7 calendar days of payment",
-                "The email used in the request must match the purchase account email",
-                "Each customer is entitled to one refund per product"
-            ]
-        },
-        "process": {
-            "title": "3. How to Request",
-            "text": "The refund process is simple and straightforward:",
-            "steps": [
-                "Send an email to vradar.oficial@gmail.com with the subject \"Refund Request\"",
-                "Include the email used for the purchase",
-                "Our team will process the request within 2 business days",
-                "The refund will be credited to the same payment method used for the purchase"
-            ]
-        },
-        "timeline": {
-            "title": "4. Processing Timeline",
-            "text": "After approval, the refund will be processed within 2 business days. The time for the amount to appear in your account depends on the payment method and financial institution, and may take an additional 5 to 10 business days."
-        },
-        "exceptions": {
-            "title": "5. Exceptions",
-            "text": "Refunds will not be granted in the following cases:",
-            "items": [
-                "Requests made after the 7-day calendar period",
-                "Attempts to obtain multiple refunds for the same product",
-                "Violation of VRadar's Terms of Use"
-            ]
-        },
-        "contact": {
-            "title": "Questions about refunds?",
-            "text": "We're available to help with any refund-related questions:"
-        }
-    },
-    "metadata": {
-        "title": "VRadar - Visual Accessibility for Deaf Gamers",
-        "description": "Visual accessibility tool for deaf gamers in FPS games. Transform game sounds into a precise visual radar — footsteps, gunshots, and explosions.",
-        "keywords": "VRadar, accessibility, fps games, visual radar, deaf players, deaf gamers, gaming, CS2, Valorant",
-        "ogTitle": "VRadar - Visual Accessibility for Deaf Gamers",
-        "ogDescription": "Transform all game sounds into a precise visual radar. Know exactly where every shot, step, and explosion comes from.",
-        "twitterTitle": "VRadar - Visual Accessibility for Deaf Gamers",
-        "twitterDescription": "Transform game sounds into visual indicators. Play FPS games without limits."
-    },
-    "supportedGames": {
-        "title": "Compatible with your favorite games",
-        "subtitle": "VRadar works with the top FPS titles on the market",
-        "games": {
-            "cs2": "Counter-Strike 2",
-            "valorant": "Valorant",
-            "fortnite": "Fortnite",
-            "warzone": "Call of Duty: Warzone",
-            "apex": "Apex Legends",
-            "pubg": "PUBG",
-            "r6": "Rainbow Six Siege",
-            "overwatch": "Overwatch 2"
-        },
-        "more": "...and many more FPS games!"
-    },
-    "tutorial": {
-        "title": "Step-by-Step Installation Guide – VRadar",
-        "subtitle": "Follow these detailed steps to install and configure VRadar on your computer.",
-        "videoPlaceholder": "Placeholder for YouTube video",
-        "step1": {
-            "title": "Download Required Files",
-            "items": [
-                "Download the VRadar installer using the available button.",
-                "Also download VBCABLE.zip from the official website: <a href=\"https://vb-audio.com/Cable/\" target=\"_blank\">https://vb-audio.com/Cable/</a>"
-            ]
-        },
-        "step2": {
-            "title": "Install VB-Cable",
-            "items": [
-                "Extract the VBCABLE.zip file.",
-                "Run the x64 version VB-Cable installer.",
-                "<strong>IMPORTANT:</strong> Restart your computer after installation."
-            ]
-        },
-        "step3": {
-            "title": "Check Sound Devices",
-            "subtitle": "After installing VB-Cable and restarting, the system may change default audio devices.",
-            "items": [
-                "Verify everything is working correctly."
-            ]
-        },
-        "step4": {
-            "title": "Access Windows Sound Settings",
-            "items": [
-                "Press Win + R.",
-                "Type: <code>mmsys.cpl</code>",
-                "Press Enter."
-            ],
-            "playback": {
-                "title": "On the \"Playback\" tab:",
-                "items": [
-                    "Check if \"CABLE Input\" is in the list."
-                ]
-            },
-            "recording": {
-                "title": "On the \"Recording\" tab:",
-                "items": [
-                    "Check if \"CABLE Output\" is in the list."
-                ]
-            }
-        },
-        "step5": {
-            "title": "Configure Devices Correctly",
-            "cableInput": {
-                "title": "CABLE Input:",
-                "items": [
-                    "Right-click on it.",
-                    "Select \"Configure Speakers\".",
-                    "Choose 7.1 Surround.",
-                    "Proceed to the end without changing anything else.",
-                    "Then: Go to Properties.",
-                    "Tab \"Advanced\".",
-                    "Select: 24 bit, 48000 Hz (Studio Quality)."
-                ]
-            },
-            "cableOutput": {
-                "title": "CABLE Output:",
-                "items": [
-                    "Go to Properties.",
-                    "Tab \"Advanced\".",
-                    "Select: 8 channel, 24 bit, 48000 Hz (Studio Quality)."
-                ]
-            }
-        },
-        "step6": {
-            "title": "Install VRadar (VRadar)",
-            "items": [
-                "Run the installer: <code>VRadar_setup.exe</code>",
-                "The radar interface will be displayed.",
-                "The program icon will be visible in the system tray (bottom right of the screen, near the clock)."
-            ]
-        },
-        "step7": {
-            "title": "Access VRadar Settings",
-            "subtitle": "You can open settings in two ways:",
-            "items": [
-                "Right-click the program icon in the tray.",
-                "Choose the \"Options\" option."
-            ]
-        },
-        "step8": {
-            "title": "Use with Games or Applications",
-            "items": [
-                "Open the desired game or program.",
-                "Set the game to Borderless Window mode.",
-                "Restart the game or application after these changes."
-            ]
-        },
-        "conclusion": {
-            "title": "Done!",
-            "text": "VRadar now processes sound and displays the radar interface based on real-time captured audio. You are ready to play with complete visual accessibility!"
-        }
-    },
-    "championship": {
-        "nav": "Championship",
-        "title": "VRadar Cup 2026",
-        "subtitle": "The official VRadar Valorant championship",
-        "description": "32 teams competing for the title and the R$ 5,000 total prize pool. Single-elimination format, live broadcast, and top-tier competition.",
-        "highlights": {
-            "prize": "Total prize pool",
-            "teams": "Teams",
-            "format": "Format",
-            "slots": "Available slots"
-        },
-        "register": {
-            "title": "Register your team",
-            "subtitle": "Secure your team's spot in the VRadar Cup 2026",
-            "loginRequired": "You must be logged in to register a team. ",
-            "loginLink": "Log in",
-            "registerLink": "Create account",
-            "sectionTeam": "Team info",
-            "sectionCaptain": "Captain",
-            "sectionStarters": "Starters (4)",
-            "sectionReserve": "Reserve (optional)",
-            "fields": {
-                "teamName": "Team name",
-                "teamTag": "Team tag (3-8 chars)",
-                "contactEmail": "Contact email",
-                "contactDiscord": "Discord (optional)",
-                "logoUrl": "Logo URL (optional)",
-                "fullName": "Full name",
-                "valorantNick": "Valorant nick",
-                "riotId": "Riot ID (Name#TAG)",
-                "rank": "Current rank",
-                "email": "Email (optional)"
-            },
-            "ranks": {
-                "Iron": "Iron",
-                "Bronze": "Bronze",
-                "Silver": "Silver",
-                "Gold": "Gold",
-                "Platinum": "Platinum",
-                "Diamond": "Diamond",
-                "Ascendant": "Ascendant",
-                "Immortal": "Immortal",
-                "Radiant": "Radiant"
-            },
-            "roles": {
-                "captain": "Captain",
-                "starter": "Starter",
-                "reserve": "Reserve"
-            },
-            "fee": "Entry fee",
-            "submit": "Register and pay",
-            "submitting": "Processing...",
-            "errors": {
-                "teamExists": "A team with that name is already registered in this championship",
-                "generic": "Failed to register team. Please try again."
-            }
-        },
-        "success": {
-            "title": "Registration received!",
-            "subtitle": "Your team has been registered and payment is being processed.",
-            "next": "You will receive an email once payment is confirmed and your registration is approved by the organization.",
-            "viewTeams": "View registered teams"
-        },
-        "teams": {
-            "title": "Registered Teams",
-            "subtitle": "Check out the teams confirmed for VRadar Cup 2026",
-            "empty": "No teams registered yet. Be the first!",
-            "captain": "Captain",
-            "roster": "Roster",
-            "rank": "Rank",
-            "register": "Register my team",
-            "slotsLeft": "{count} slots left"
-        },
-        "info": {
-            "registrationClosed": "Registration closed",
-            "comingSoon": "Coming soon"
-        }
-    },
-    "adminChampionship": {
-        "title": "Championship - Teams",
-        "subtitle": "Manage championship team registrations",
-        "columns": {
-            "team": "Team",
-            "captain": "Captain",
-            "status": "Status",
-            "payment": "Payment",
-            "created": "Registered at",
-            "actions": "Actions"
-        },
-        "statuses": {
-            "pending_payment": "Awaiting payment",
-            "pending_approval": "Awaiting approval",
-            "approved": "Approved",
-            "rejected": "Rejected",
-            "disqualified": "Disqualified"
-        },
-        "actions": {
-            "approve": "Approve",
-            "reject": "Reject",
-            "disqualify": "Disqualify",
-            "view": "View roster"
-        },
-        "rejectPrompt": "Reason for rejection (optional):",
-        "noTeams": "No teams registered yet."
+      "title": "Questions?",
+      "text": "If you have questions about these Terms of Use, contact us:"
     }
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "lastUpdated": "Last updated: February 19, 2026",
+    "back": "Back to home",
+    "intro": {
+      "title": "1. Introduction",
+      "text": "VRadar respects your privacy and is committed to protecting your personal data, in compliance with applicable data protection laws. This policy describes how we collect, use, store, and protect your information."
+    },
+    "dataCollected": {
+      "title": "2. Data Collected",
+      "text": "We collect only the data strictly necessary for the service to function:",
+      "items": [
+        "Full name (provided during registration)",
+        "Email address (for authentication and communication)",
+        "Payment data (processed directly by Stripe — we do not store card data)",
+        "Account creation date and payment status"
+      ]
+    },
+    "usage": {
+      "title": "3. Purpose of Data Usage",
+      "text": "Your data is used exclusively for:",
+      "items": [
+        "Managing your account and authentication",
+        "Processing payments and issuing licenses",
+        "Sending verification codes and security messages",
+        "Communicating important software updates",
+        "Providing technical support"
+      ]
+    },
+    "sharing": {
+      "title": "4. Data Sharing",
+      "text": "Your personal data is not sold, rented, or shared with third parties for marketing purposes. Sharing occurs only with:",
+      "items": [
+        "Stripe — for secure payment processing",
+        "Resend — for transactional email delivery (verification, password recovery)",
+        "Neon — for secure account data storage",
+        "Competent authorities — when required by law"
+      ]
+    },
+    "security": {
+      "title": "5. Data Security",
+      "text": "We adopt technical and organizational measures to protect your data, including: password encryption (bcrypt), HTTPS/SSL connections, JWT token authentication, and restricted database access. Despite our efforts, no system is 100% secure, and we cannot guarantee absolute security."
+    },
+    "rights": {
+      "title": "6. Your Rights",
+      "text": "You have the right to:",
+      "items": [
+        "Access your stored personal data",
+        "Correct incomplete or inaccurate data",
+        "Request deletion of your personal data",
+        "Revoke consent for data processing",
+        "Request data portability"
+      ]
+    },
+    "cookies": {
+      "title": "7. Cookies",
+      "text": "We use only strictly necessary cookies for the service to function, such as the authentication cookie (vradar_token). We do not use tracking, advertising, or third-party analytics cookies."
+    },
+    "cupVideos": {
+      "title": "8. VRadar Cup 2026 — Verification Videos (Libras)",
+      "text": "In the VRadar Cup 2026, each registered player submits a short video in Brazilian Sign Language (Libras) to verify their identity as a deaf person. This processing involves sensitive personal data (image and inferred health condition) and is governed by the Consent Term shown at the moment the video is submitted:",
+      "items": [
+        "Legal basis: specific and prominent consent (LGPD art. 11, I), with fraud prevention in an identification process as a supplementary basis (LGPD art. 11, II, 'g').",
+        "Exclusive purpose: verifying that all participants are deaf, ensuring the integrity of the competition. Videos are not used for any other purpose, including advertising or model training.",
+        "Restricted access: only the championship organizing team, with an audit trail of all processing operations (LGPD art. 37).",
+        "Storage: Vercel Inc. (USA) servers — international data transfer with adequate contractual guarantees (LGPD art. 33).",
+        "Retention and deletion: videos are automatically deleted within 7 days after the end of the championship (LGPD art. 15). After deletion, we keep only the consent record for 6 months, to demonstrate compliance (LGPD art. 16).",
+        "Your rights: you may request early deletion of your video or revoke consent at any time by emailing privacidade@vradar.com.br (LGPD art. 18). Revocation implies disqualification of the team, without prejudice to the lawfulness of the processing already carried out."
+      ]
+    },
+    "contact": {
+      "title": "Data Protection Contact",
+      "text": "To exercise your rights or clarify questions about this policy, contact us:"
+    }
+  },
+  "refund": {
+    "title": "Refund Policy",
+    "lastUpdated": "Last updated: February 19, 2026",
+    "back": "Back to home",
+    "summary": "We offer a full 7-day money-back guarantee after purchase, no questions asked.",
+    "guarantee": {
+      "title": "1. 7-Day Guarantee",
+      "text": "You may request a full refund of the amount paid within 7 (seven) calendar days after the purchase date, without needing to provide justification. This guarantee demonstrates our confidence in VRadar's quality and our commitment to customer satisfaction."
+    },
+    "eligibility": {
+      "title": "2. Refund Conditions",
+      "text": "To be eligible for a refund, the following conditions must be met:",
+      "items": [
+        "The request must be made within 7 calendar days of payment",
+        "The email used in the request must match the purchase account email",
+        "Each customer is entitled to one refund per product"
+      ]
+    },
+    "process": {
+      "title": "3. How to Request",
+      "text": "The refund process is simple and straightforward:",
+      "steps": [
+        "Send an email to vradar.oficial@gmail.com with the subject \"Refund Request\"",
+        "Include the email used for the purchase",
+        "Our team will process the request within 2 business days",
+        "The refund will be credited to the same payment method used for the purchase"
+      ]
+    },
+    "timeline": {
+      "title": "4. Processing Timeline",
+      "text": "After approval, the refund will be processed within 2 business days. The time for the amount to appear in your account depends on the payment method and financial institution, and may take an additional 5 to 10 business days."
+    },
+    "exceptions": {
+      "title": "5. Exceptions",
+      "text": "Refunds will not be granted in the following cases:",
+      "items": [
+        "Requests made after the 7-day calendar period",
+        "Attempts to obtain multiple refunds for the same product",
+        "Violation of VRadar's Terms of Use"
+      ]
+    },
+    "contact": {
+      "title": "Questions about refunds?",
+      "text": "We're available to help with any refund-related questions:"
+    }
+  },
+  "metadata": {
+    "title": "VRadar - Visual Accessibility for Deaf Gamers",
+    "description": "Visual accessibility tool for deaf gamers in FPS games. Transform game sounds into a precise visual radar — footsteps, gunshots, and explosions.",
+    "keywords": "VRadar, accessibility, fps games, visual radar, deaf players, deaf gamers, gaming, CS2, Valorant",
+    "ogTitle": "VRadar - Visual Accessibility for Deaf Gamers",
+    "ogDescription": "Transform all game sounds into a precise visual radar. Know exactly where every shot, step, and explosion comes from.",
+    "twitterTitle": "VRadar - Visual Accessibility for Deaf Gamers",
+    "twitterDescription": "Transform game sounds into visual indicators. Play FPS games without limits."
+  },
+  "supportedGames": {
+    "title": "Compatible with your favorite games",
+    "subtitle": "VRadar works with the top FPS titles on the market",
+    "games": {
+      "cs2": "Counter-Strike 2",
+      "valorant": "Valorant",
+      "fortnite": "Fortnite",
+      "warzone": "Call of Duty: Warzone",
+      "apex": "Apex Legends",
+      "pubg": "PUBG",
+      "r6": "Rainbow Six Siege",
+      "overwatch": "Overwatch 2"
+    },
+    "more": "...and many more FPS games!"
+  },
+  "tutorial": {
+    "title": "Step-by-Step Installation Guide – VRadar",
+    "subtitle": "Follow these detailed steps to install and configure VRadar on your computer.",
+    "videoPlaceholder": "Placeholder for YouTube video",
+    "step1": {
+      "title": "Download Required Files",
+      "items": [
+        "Download the VRadar installer using the available button.",
+        "Also download VBCABLE.zip from the official website: <a href=\"https://vb-audio.com/Cable/\" target=\"_blank\">https://vb-audio.com/Cable/</a>"
+      ]
+    },
+    "step2": {
+      "title": "Install VB-Cable",
+      "items": [
+        "Extract the VBCABLE.zip file.",
+        "Run the x64 version VB-Cable installer.",
+        "<strong>IMPORTANT:</strong> Restart your computer after installation."
+      ]
+    },
+    "step3": {
+      "title": "Check Sound Devices",
+      "subtitle": "After installing VB-Cable and restarting, the system may change default audio devices.",
+      "items": [
+        "Verify everything is working correctly."
+      ]
+    },
+    "step4": {
+      "title": "Access Windows Sound Settings",
+      "items": [
+        "Press Win + R.",
+        "Type: <code>mmsys.cpl</code>",
+        "Press Enter."
+      ],
+      "playback": {
+        "title": "On the \"Playback\" tab:",
+        "items": [
+          "Check if \"CABLE Input\" is in the list."
+        ]
+      },
+      "recording": {
+        "title": "On the \"Recording\" tab:",
+        "items": [
+          "Check if \"CABLE Output\" is in the list."
+        ]
+      }
+    },
+    "step5": {
+      "title": "Configure Devices Correctly",
+      "cableInput": {
+        "title": "CABLE Input:",
+        "items": [
+          "Right-click on it.",
+          "Select \"Configure Speakers\".",
+          "Choose 7.1 Surround.",
+          "Proceed to the end without changing anything else.",
+          "Then: Go to Properties.",
+          "Tab \"Advanced\".",
+          "Select: 24 bit, 48000 Hz (Studio Quality)."
+        ]
+      },
+      "cableOutput": {
+        "title": "CABLE Output:",
+        "items": [
+          "Go to Properties.",
+          "Tab \"Advanced\".",
+          "Select: 8 channel, 24 bit, 48000 Hz (Studio Quality)."
+        ]
+      }
+    },
+    "step6": {
+      "title": "Install VRadar (VRadar)",
+      "items": [
+        "Run the installer: <code>VRadar_setup.exe</code>",
+        "The radar interface will be displayed.",
+        "The program icon will be visible in the system tray (bottom right of the screen, near the clock)."
+      ]
+    },
+    "step7": {
+      "title": "Access VRadar Settings",
+      "subtitle": "You can open settings in two ways:",
+      "items": [
+        "Right-click the program icon in the tray.",
+        "Choose the \"Options\" option."
+      ]
+    },
+    "step8": {
+      "title": "Use with Games or Applications",
+      "items": [
+        "Open the desired game or program.",
+        "Set the game to Borderless Window mode.",
+        "Restart the game or application after these changes."
+      ]
+    },
+    "conclusion": {
+      "title": "Done!",
+      "text": "VRadar now processes sound and displays the radar interface based on real-time captured audio. You are ready to play with complete visual accessibility!"
+    }
+  },
+  "campeonato": {
+    "title": "VRadar Cup 2026",
+    "subtitle": "The Valorant cup for the Brazilian deaf community",
+    "description": "The VRadar Cup 2026 brings together teams of deaf players in a Valorant championship with total transparency, fair prizes, and communication in Libras.",
+    "badge": "VRADAR CUP 2026",
+    "dateLabel": "Tournament date",
+    "hero": {
+      "ctaRegister": "Register my team",
+      "ctaTeams": "View registered teams",
+      "countdown": "Registration closes in {days, plural, one {# day} other {# days}}",
+      "tournamentDate": "Tournament: {date}",
+      "slots": "{count} slots left"
+    },
+    "bonus": {
+      "title": "VRadar Bonus",
+      "text": "Every registered player gets free VRadar Premium during the tournament + 30 extra days to practice afterwards.",
+      "cta": "Download the app"
+    },
+    "prizes": {
+      "title": "Prizes",
+      "subtitle": "Total transparency",
+      "formula": "Prize = registered teams × entry fee, split by position",
+      "split3": {
+        "first": "1st place",
+        "second": "2nd place",
+        "third": "3rd place",
+        "percentages": [
+          "50%",
+          "30%",
+          "20%"
+        ]
+      },
+      "split4": {
+        "first": "1st place",
+        "second": "2nd place",
+        "third": "3rd place",
+        "fourth": "4th place",
+        "percentages": [
+          "50%",
+          "25%",
+          "15%",
+          "10%"
+        ]
+      },
+      "note": "Above 16 teams, 4th place also enters the split.",
+      "total": "Estimated total prize pool",
+      "current": "Now: {count} registered teams",
+      "currentPool": "Current pool: {amount}",
+      "simulatorLabel": "Number of teams",
+      "poolLabel": "Total prize pool",
+      "splitLabel": "Prize split",
+      "fee": "Entry fee: {amount} per team",
+      "place1": "1st place",
+      "place2": "2nd place",
+      "place3": "3rd place",
+      "place4": "4th place",
+      "threshold": "4th place enters with 17+ teams",
+      "currentEmpty": "No teams registered yet — move the slider to simulate the prize",
+      "thresholdBadge": "4th"
+    },
+    "format": {
+      "title": "Format",
+      "name": "Round-robin",
+      "subtitle": "Round-robin: everyone plays everyone",
+      "description": "Fair format: everyone plays everyone, and the final standings are decided by wins and tiebreakers.",
+      "formula": "N teams = N(N-1) / 2 matches",
+      "examples": {
+        "8": "8 teams = 28 matches",
+        "16": "16 teams = 120 matches"
+      },
+      "matchesLabel": "Number of teams (example)",
+      "matchesCount": "matches",
+      "roundsCount": "rounds",
+      "roundLabel": "Round {number}",
+      "teamPrefix": "Team",
+      "decrease": "Decrease",
+      "increase": "Increase",
+      "legend": "Every team faces every other team once. No elimination — all matches count toward the final standings.",
+      "exampleNote": "Interactive example — the real tournament uses the actual number of registered teams.",
+      "tiebreakers": {
+        "title": "Tiebreaker criteria",
+        "items": [
+          "Head-to-head result between tied teams",
+          "Map win/loss difference",
+          "Total round difference",
+          "Initial seed set by the organization"
+        ]
+      }
+    },
+    "registration": {
+      "title": "Registration and Libras verification",
+      "subtitle": "Just five steps to confirm your spot",
+      "leader": "Only the team leader registers and pays the entry fee.",
+      "steps": [
+        {
+          "title": "Leader creates account",
+          "text": "The captain logs in or creates a VRadar account."
+        },
+        {
+          "title": "Registers the team",
+          "text": "Fills in team and player details for all 5 players (4 starters + 1 optional reserve)."
+        },
+        {
+          "title": "Each player sends a video",
+          "text": "All players record a short video introducing themselves in Libras."
+        },
+        {
+          "title": "Admin review",
+          "text": "Our team confirms that everyone is part of the deaf community."
+        },
+        {
+          "title": "Team confirmed",
+          "text": "After approval, the spot is guaranteed and the team enters the bracket."
+        }
+      ],
+      "video": {
+        "title": "Libras verification video",
+        "description": "Each player (leader + 4 starters) sends a short video introducing themselves in Libras to confirm they are deaf.",
+        "maxDuration": "Maximum 60 seconds",
+        "maxSize": "Maximum 50 MB",
+        "format": "MP4 format",
+        "retention": "Automatically deleted 7 days after the tournament ends"
+      }
+    },
+    "rules": {
+      "title": "General rules",
+      "items": [
+        "Tournament exclusive to deaf players. Each player must prove deaf identity with a Libras video.",
+        "Minimum age of 16 to compete.",
+        "Full roster: 1 leader + 4 starters. Reserve is optional.",
+        "Fair play: toxic behavior, xenophobia, or cheating results in a ban.",
+        "Anti-cheat: use of any program not allowed by Valorant leads to immediate disqualification.",
+        "Matches follow the official Riot competitive mode rules.",
+        "The organization may add specific rules during the championship, always communicated in advance."
+      ]
+    },
+    "schedule": {
+      "title": "Schedule",
+      "subtitle": "Championship phases",
+      "phase": "Phase {number}",
+      "phases": [
+        {
+          "title": "Registration open",
+          "text": "Captains register teams and submit team details."
+        },
+        {
+          "title": "Video verification",
+          "text": "The VRadar team reviews each player's Libras video."
+        },
+        {
+          "title": "Official opening",
+          "text": "Bracket published and final rules confirmed."
+        },
+        {
+          "title": "Round 1",
+          "text": "First round of the round-robin."
+        },
+        {
+          "title": "Following rounds",
+          "text": "All group stage matches."
+        },
+        {
+          "title": "Finals",
+          "text": "Champions decided and prizes distributed."
+        }
+      ]
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "items": [
+        {
+          "question": "Who can participate?",
+          "answer": "Deaf players aged 16 and over. Each player must send a short Libras video introducing themselves to confirm deaf identity."
+        },
+        {
+          "question": "How much does registration cost?",
+          "answer": "Registration is per team. The fee is paid once by the leader and grants access to all registered players."
+        },
+        {
+          "question": "How does the Libras video work?",
+          "answer": "Each player records a video of up to 60 seconds in MP4, up to 50 MB, introducing themselves in Libras. The video is used only for verification and is deleted 7 days after the tournament ends."
+        },
+        {
+          "question": "Can I register more than one team?",
+          "answer": "No. Each player can be part of only one team in the same edition of the cup."
+        },
+        {
+          "question": "What is the tournament format?",
+          "answer": "Round-robin: every team plays every other team once. Prizes are distributed transparently among the top placements."
+        },
+        {
+          "question": "How do prizes work?",
+          "answer": "The total prize pool is the sum of all entry fees. For up to 16 teams, the split is 50% / 30% / 20% for 1st, 2nd, and 3rd. Above 16 teams, the split is 50% / 25% / 15% / 10%, including 4th place."
+        },
+        {
+          "question": "What if I need support?",
+          "answer": "You can contact us through Discord or the VRadar email. Our team responds in Portuguese and Libras."
+        },
+        {
+          "question": "Is my data safe?",
+          "answer": "Yes. Videos are stored encrypted and automatically deleted 7 days after the tournament ends, in accordance with LGPD."
+        }
+      ]
+    },
+    "lgpd": {
+      "title": "Our commitment to your data",
+      "text": "Your videos are stored encrypted and automatically deleted 7 days after the tournament ends. See our Privacy Policy.",
+      "link": "Privacy Policy"
+    },
+    "footer": {
+      "sponsor": "Brought to you by",
+      "socials": {
+        "discord": "Discord",
+        "instagram": "Instagram",
+        "youtube": "YouTube"
+      }
+    }
+  },
+  "championship": {
+    "nav": "Championship",
+    "title": "VRadar Cup 2026",
+    "subtitle": "The official VRadar Valorant championship",
+    "description": "32 teams competing for the title and the R$ 5,000 total prize pool. Single-elimination format, live broadcast, and top-tier competition.",
+    "highlights": {
+      "prize": "Total prize pool",
+      "teams": "Teams",
+      "format": "Format",
+      "slots": "Available slots"
+    },
+    "register": {
+      "title": "Register your team",
+      "subtitle": "Secure your team's spot in the VRadar Cup 2026",
+      "loginRequired": "You must be logged in to register a team. ",
+      "loginLink": "Log in",
+      "registerLink": "Create account",
+      "sectionTeam": "Team info",
+      "sectionCaptain": "Captain",
+      "sectionStarters": "Starters (4)",
+      "sectionReserve": "Reserve (optional)",
+      "fields": {
+        "teamName": "Team name",
+        "teamTag": "Team tag (3-8 chars)",
+        "contactEmail": "Contact email",
+        "contactDiscord": "Discord (optional)",
+        "logoUrl": "Logo URL (optional)",
+        "fullName": "Full name",
+        "valorantNick": "Valorant nick",
+        "riotId": "Riot ID (Name#TAG)",
+        "rank": "Current rank",
+        "email": "Email (optional)"
+      },
+      "ranks": {
+        "Iron": "Iron",
+        "Bronze": "Bronze",
+        "Silver": "Silver",
+        "Gold": "Gold",
+        "Platinum": "Platinum",
+        "Diamond": "Diamond",
+        "Ascendant": "Ascendant",
+        "Immortal": "Immortal",
+        "Radiant": "Radiant"
+      },
+      "roles": {
+        "captain": "Captain",
+        "starter": "Starter",
+        "reserve": "Reserve"
+      },
+      "fee": "Entry fee",
+      "submit": "Register and pay",
+      "submitting": "Processing...",
+      "errors": {
+        "teamExists": "A team with that name is already registered in this championship",
+        "generic": "Failed to register team. Please try again."
+      }
+    },
+    "success": {
+      "title": "Registration received!",
+      "subtitle": "Your team has been registered and payment is being processed.",
+      "next": "You will receive an email once payment is confirmed and your registration is approved by the organization.",
+      "viewTeams": "View registered teams"
+    },
+    "teams": {
+      "title": "Registered Teams",
+      "subtitle": "Check out the teams confirmed for VRadar Cup 2026",
+      "empty": "No teams registered yet. Be the first!",
+      "captain": "Captain",
+      "roster": "Roster",
+      "rank": "Rank",
+      "register": "Register my team",
+      "slotsLeft": "{count} slots left"
+    },
+    "info": {
+      "registrationClosed": "Registration closed",
+      "comingSoon": "Coming soon"
+    }
+  },
+  "adminChampionship": {
+    "title": "Championship - Teams",
+    "subtitle": "Manage championship team registrations",
+    "columns": {
+      "team": "Team",
+      "captain": "Captain",
+      "status": "Status",
+      "payment": "Payment",
+      "created": "Registered at",
+      "actions": "Actions"
+    },
+    "statuses": {
+      "pending_payment": "Awaiting payment",
+      "pending_approval": "Awaiting approval",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "disqualified": "Disqualified"
+    },
+    "actions": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "disqualify": "Disqualify",
+      "view": "View roster"
+    },
+    "rejectPrompt": "Reason for rejection (optional):",
+    "noTeams": "No teams registered yet."
+  }
 }

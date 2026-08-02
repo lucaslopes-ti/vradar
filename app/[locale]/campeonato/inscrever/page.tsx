@@ -78,6 +78,8 @@ export default function RegisterPage() {
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+    const [consentAccepted, setConsentAccepted] = useState(false);
+    const [consentOpen, setConsentOpen] = useState(false);
 
     useEffect(() => {
         fetch('/api/me')
@@ -146,14 +148,20 @@ export default function RegisterPage() {
             if (!p.valorant_nick.trim()) errors[`${prefix}-valorant_nick`] = 'Nick no Valorant é obrigatório';
             if (!p.riot_id.trim()) errors[`${prefix}-riot_id`] = 'Riot ID é obrigatório';
             if (!p.rank) errors[`${prefix}-rank`] = 'Rank é obrigatório';
-            if (p.email.trim() && !isValidEmail(p.email.trim())) {
+            if (!p.email.trim()) {
+                errors[`${prefix}-email`] = 'Email é obrigatório';
+            } else if (!isValidEmail(p.email.trim())) {
                 errors[`${prefix}-email`] = 'Email inválido';
             }
         });
 
+        if (!consentAccepted) {
+            errors.consent = 'Você precisa aceitar o Regulamento e o Termo LGPD';
+        }
+
         setValidationErrors(errors);
         return Object.keys(errors).length === 0;
-    }, [team, players]);
+    }, [team, players, consentAccepted]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -343,7 +351,7 @@ export default function RegisterPage() {
                                 </div>
                                 <div className={`${styles.field} ${styles.fieldWide}`}>
                                     <label htmlFor={`email-${index}`} className={styles.label}>
-                                        {t('register.fields.email')}
+                                        {t('register.fields.email')} <span className={styles.required} aria-hidden="true">*</span>
                                     </label>
                                     <input
                                         id={`email-${index}`}
@@ -353,7 +361,13 @@ export default function RegisterPage() {
                                         className={`${styles.input} ${validationErrors[`player-${index}-email`] ? styles.inputError : ''}`}
                                         placeholder={t('register.fields.email')}
                                         aria-invalid={!!validationErrors[`player-${index}-email`]}
+                                        aria-describedby={validationErrors[`player-${index}-email`] ? `error-email-${index}` : `help-email-${index}`}
                                     />
+                                    <p className={styles.fieldHelper} id={`help-email-${index}`}>
+                                        {locale === 'pt'
+                                            ? 'Obrigatório para o envio dos vídeos em Libras e notificações.'
+                                            : 'Required to receive the Libras video invitations and notifications.'}
+                                    </p>
                                 </div>
                             </div>
                             {Object.keys(validationErrors).some(k => k.startsWith(`player-${index}`)) && (
@@ -472,11 +486,63 @@ export default function RegisterPage() {
                             </div>
                         )}
 
+                        <section className={styles.consentSection} aria-labelledby="consent-title">
+                            <h2 id="consent-title" className={styles.sectionTitle}>
+                                {locale === 'pt' ? 'Consentimento' : 'Consent'}
+                            </h2>
+                            <label className={styles.consentCheckbox}>
+                                <input
+                                    type="checkbox"
+                                    checked={consentAccepted}
+                                    onChange={e => setConsentAccepted(e.target.checked)}
+                                    className={styles.consentCheckboxInput}
+                                />
+                                <span className={styles.consentCheckboxLabel}>
+                                    {locale === 'pt' ? 'Li e aceito o ' : 'I have read and accept the '}
+                                    <Link href={`/${locale}/termos`} target="_blank" rel="noopener noreferrer" className={styles.consentLink}>
+                                        {locale === 'pt' ? 'Regulamento' : 'Rules'}
+                                    </Link>
+                                    {locale === 'pt' ? ' e o ' : ' and the '}
+                                    <Link href={`/${locale}/privacidade`} target="_blank" rel="noopener noreferrer" className={styles.consentLink}>
+                                        {locale === 'pt' ? 'Termo LGPD' : 'LGPD Policy'}
+                                    </Link>
+                                </span>
+                            </label>
+                            {consentOpen && (
+                                <div className={styles.consentText} role="region" aria-label="Termo de consentimento">
+                                    <p>
+                                        {locale === 'pt'
+                                            ? 'Ao enviar os vídeos em Libras, você declara que é a pessoa identificada como jogador(a) na inscrição do time e consente com o tratamento dos seus dados pessoais sensíveis (imagem, sinais em Libras) pela VRadar, para verificação da sua identidade na VRadar Cup 2026 (base legal: art. 11, I da LGPD).'
+                                            : 'By sending the Libras videos you declare you are the person registered as a player and consent to VRadar processing your sensitive personal data (image, Libras signs) to verify your identity in VRadar Cup 2026 (legal basis: LGPD art. 11, I).'}
+                                    </p>
+                                    <p>
+                                        {locale === 'pt'
+                                            ? 'Os vídeos são eliminados automaticamente em até 7 dias após o encerramento do campeonato. Você pode solicitar eliminação antecipada por e-mail a privacidade@vradar.com.br.'
+                                            : 'Videos are automatically deleted within 7 days after the tournament ends. You may request early deletion by email at privacidade@vradar.com.br.'}
+                                    </p>
+                                </div>
+                            )}
+                            <button
+                                type="button"
+                                className={styles.consentToggle}
+                                onClick={() => setConsentOpen(o => !o)}
+                                aria-expanded={consentOpen}
+                                aria-controls="consent-text"
+                            >
+                                {locale === 'pt'
+                                    ? (consentOpen ? 'Ocultar termo' : 'Ver termo de consentimento')
+                                    : (consentOpen ? 'Hide consent text' : 'View consent text')}
+                            </button>
+                            {validationErrors.consent && (
+                                <p className={styles.fieldError} role="alert">{validationErrors.consent}</p>
+                            )}
+                        </section>
+
                         <div className={styles.submitArea}>
                             <button
                                 type="submit"
                                 className={styles.submitButton}
-                                disabled={submitting}
+                                disabled={submitting || !consentAccepted}
                                 aria-busy={submitting}
                             >
                                 {submitting ? t('register.submitting') : t('register.submit')}

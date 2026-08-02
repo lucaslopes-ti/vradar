@@ -93,6 +93,32 @@ async function getChampionshipInfo(): Promise<ChampionshipInfo> {
     return { max_teams: 32, registered_count: 0 };
 }
 
+async function getValidatedVideoCounts(): Promise<Map<number, { approved: number; total: number }>> {
+    const counts = new Map<number, { approved: number; total: number }>();
+    try {
+        const result = await sql`
+            SELECT t.id AS team_id,
+                   COUNT(tp.id) FILTER (WHERE tp.video_status = 'approved') AS approved_count,
+                   COUNT(tp.id) AS total_players
+            FROM teams t
+            LEFT JOIN team_players tp ON tp.team_id = t.id
+            WHERE t.status = 'approved' AND t.payment_status = 'paid'
+            GROUP BY t.id
+        `;
+        if (Array.isArray(result)) {
+            for (const row of result as Array<Record<string, unknown>>) {
+                counts.set(Number(row.team_id), {
+                    approved: Number(row.approved_count || 0),
+                    total: Number(row.total_players || 0),
+                });
+            }
+        }
+    } catch {
+        // Fallback if tables don't exist yet
+    }
+    return counts;
+}
+
 function rankClass(rank: string): string {
     const normalized = rank.toLowerCase();
     if (normalized.includes('iron')) return styles.rankIron;
@@ -112,6 +138,7 @@ export default async function TeamsPage({ params }: { params: Promise<{ locale: 
     const t = await getTranslations({ locale, namespace: 'championship' });
     const teams = await getApprovedTeams();
     const info = await getChampionshipInfo();
+    const videoCounts = await getValidatedVideoCounts();
     const slotsLeft = Math.max(0, info.max_teams - info.registered_count);
 
     return (
@@ -190,6 +217,19 @@ export default async function TeamsPage({ params }: { params: Promise<{ locale: 
                                                 <span className={styles.infoLabel}>{t('teams.roster')}</span>
                                                 <span className={styles.infoValue}>{team.player_count}/5</span>
                                             </div>
+                                            {(() => {
+                                                const vc = videoCounts.get(team.id);
+                                                if (!vc) return null;
+                                                if (vc.approved === 0 || vc.approved < vc.total) return null;
+                                                return (
+                                                    <div className={styles.videoBadge}>
+                                                        <span className={styles.videoBadgeIcon} aria-hidden="true">🎥</span>
+                                                        <span className={styles.videoBadgeText}>
+                                                            {vc.approved}/{vc.total} vídeos aprovados
+                                                        </span>
+                                                    </div>
+                                                );
+                                            })()}
                                         </div>
                                     </article>
                                 ))}

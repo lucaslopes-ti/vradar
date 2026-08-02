@@ -1,6 +1,6 @@
 .page {
     min-height: 100vh;
-    background: #0a0a0a;
+    background: var(--color-background);
     position: relative;
     overflow: hidden;
     padding-top: 100px;
@@ -12,9 +12,9 @@
     inset: 0;
     pointer-events: none;
     background:
-        radial-gradient(circle at 80% 10%, rgba(99, 102, 241, 0.18) 0%, transparent 40%),
-        radial-gradient(circle at 20% 90%, rgba(120, 53, 255, 0.12) 0%, transparent 45%),
-        radial-gradient(circle at 50% 50%, rgba(26, 26, 46, 0.6) 0%, transparent 70%);
+        radial-gradient(circle at 80% 10%, rgba(0, 210, 106, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 20% 90%, rgba(0, 210, 106, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(20, 20, 20, 0.6) 0%, transparent 70%);
     z-index: 0;
 }
 
@@ -22,8 +22,8 @@
     position: absolute;
     inset: 0;
     background-image:
-        linear-gradient(rgba(99, 102, 241, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(99, 102, 241, 0.04) 1px, transparent 1px);
+        linear-gradient(rgba(0, 210, 106, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 210, 106, 0.04) 1px, transparent 1px);
     background-size: 60px 60px;
     pointer-events: none;
     mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
@@ -48,29 +48,29 @@
     align-items: center;
     gap: var(--space-sm);
     padding: var(--space-sm) var(--space-lg);
-    background: rgba(99, 102, 241, 0.12);
-    border: 1px solid rgba(99, 102, 241, 0.35);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-full);
-    color: #a5b4fc;
+    color: var(--color-primary);
     font-size: 0.85rem;
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
     margin-bottom: var(--space-xl);
-    box-shadow: 0 0 20px rgba(99, 102, 241, 0.15);
+    box-shadow: var(--shadow-glow);
 }
 
 .title {
     font-size: clamp(2.5rem, 5vw, 4rem);
     font-weight: 800;
-    color: #fff;
+    color: var(--color-text);
     margin-bottom: var(--space-md);
-    font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+    font-family: var(--font-sans);
 }
 
 .subtitle {
     font-size: 1.125rem;
-    color: #a1a1aa;
+    color: var(--color-text-secondary);
     margin-bottom: var(--space-xl);
 }
 
@@ -80,7 +80,7 @@
     gap: var(--space-lg);
     margin-bottom: var(--space-xl);
     flex-wrap: wrap;
-    color: #a1a1aa;
+    color: var(--color-text-secondary);
     font-size: 0.95rem;
 }
 
@@ -94,21 +94,21 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 1rem 2rem;
-    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-    color: #fff;
+    padding: var(--space-lg) var(--space-2xl);
+    background: var(--gradient-primary);
+    color: var(--color-background);
     font-size: 1rem;
     font-weight: 700;
     border-radius: var(--radius-full);
     text-decoration: none;
-    transition: all 0.25s ease;
-    box-shadow: 0 0 25px rgba(99, 102, 241, 0.35);
+    transition: all var(--transition-base);
+    box-shadow: var(--shadow-glow);
 }
 
 .cta:hover {
     transform: translateY(-2px);
-    box-shadow: 0 0 35px rgba(99, 102, 241, 0.5);
-    color: #fff;
+    box-shadow: var(--shadow-glow-lg);
+    color: var(--color-background);
 }
 
 .teamsSection {
@@ -127,8 +127,8 @@
     max-width: 480px;
     margin: 0 auto;
     text-align: center;
-    background: rgba(15, 15, 30, 0.7);
-    border: 1px solid rgba(99, 102, 241, 0.15);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-2xl);
     padding: var(--space-3xl);
 }
@@ -141,7 +141,7 @@
 .emptyTitle {
     font-size: 1.5rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--color-text);
     margin-bottom: var(--space-xl);
 }
 
@@ -149,20 +149,20 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.875rem 1.75rem;
+    padding: var(--space-md) var(--space-xl);
     background: transparent;
-    color: #a5b4fc;
+    color: var(--color-primary);
     font-size: 1rem;
     font-weight: 600;
-    border: 1px solid rgba(99, 102, 241, 0.4);
+    border: 1px solid var(--color-primary);
     border-radius: var(--radius-full);
     text-decoration: none;
-    transition: all 0.2s ease;
+    transition: all var(--transition-base);
 }
 
 .emptyCta:hover {
-    background: rgba(99, 102, 241, 0.12);
-    color: #fff;
+    background: var(--color-primary);
+    color: var(--color-background);
 }
 
 .teamsGrid {
@@ -172,18 +172,18 @@
 }
 
 .teamCard {
-    background: rgba(15, 15, 30, 0.7);
-    border: 1px solid rgba(99, 102, 241, 0.12);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-2xl);
     padding: var(--space-2xl);
-    transition: all 0.3s ease;
+    transition: all var(--transition-base);
     backdrop-filter: blur(8px);
 }
 
 .teamCard:hover {
+    border-color: var(--color-border-hover);
     transform: translateY(-5px);
-    border-color: rgba(99, 102, 241, 0.35);
-    box-shadow: 0 15px 30px -10px rgba(99, 102, 241, 0.2);
+    box-shadow: var(--shadow-lg);
 }
 
 .teamCardHeader {
@@ -198,21 +198,21 @@
     height: 64px;
     border-radius: var(--radius-lg);
     object-fit: cover;
-    border: 2px solid rgba(99, 102, 241, 0.2);
+    border: 2px solid var(--color-border);
 }
 
 .teamLogoFallback {
     width: 64px;
     height: 64px;
     border-radius: var(--radius-lg);
-    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    background: var(--gradient-primary);
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    color: #fff;
+    color: var(--color-background);
     font-size: 1.25rem;
-    border: 2px solid rgba(99, 102, 241, 0.2);
+    border: 2px solid var(--color-border);
 }
 
 .teamCardTitle {
@@ -224,7 +224,7 @@
 .teamName {
     font-size: 1.25rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--color-text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -232,7 +232,7 @@
 
 .teamTag {
     font-size: 0.9rem;
-    color: #a1a1aa;
+    color: var(--color-text-secondary);
     font-weight: 600;
 }
 
@@ -251,12 +251,12 @@
 
 .infoLabel {
     font-size: 0.85rem;
-    color: #a1a1aa;
+    color: var(--color-text-secondary);
 }
 
 .infoValue {
     font-size: 0.95rem;
-    color: #fff;
+    color: var(--color-text);
     font-weight: 600;
     text-align: right;
 }
@@ -318,8 +318,30 @@
 }
 
 .rankDefault {
-    background: rgba(255, 255, 255, 0.1);
-    color: #a1a1aa;
+    background: var(--color-surface-elevated);
+    color: var(--color-text-secondary);
+}
+
+.videoBadge {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    background: rgba(0, 210, 106, 0.08);
+    border: 1px solid rgba(0, 210, 106, 0.25);
+    border-radius: var(--radius-full);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.videoBadgeIcon {
+    color: var(--color-primary);
+    font-size: 1rem;
+}
+
+.videoBadgeText {
+    color: var(--color-text-secondary);
 }
 
 @media (max-width: 1024px) {

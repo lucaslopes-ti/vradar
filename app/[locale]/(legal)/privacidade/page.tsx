@@ -97,6 +97,16 @@ export default function PrivacidadePage() {
                         <p className={styles.text}>{t('cookies.text')}</p>
                     </section>
 
+                    <section className={styles.section}>
+                        <h2 className={styles.sectionTitle}>{t('cupVideos.title')}</h2>
+                        <p className={styles.text}>{t('cupVideos.text')}</p>
+                        <ul className={styles.list}>
+                            {(t.raw('cupVideos.items') as string[]).map((item, i) => (
+                                <li key={i}>{item}</li>
+                            ))}
+                        </ul>
+                    </section>
+
                     <div className={styles.contactInfo}>
                         <h3>{t('contact.title')}</h3>
                         <p>{t('contact.text')}</p>

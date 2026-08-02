@@ -388,6 +388,18 @@
       "title": "7. Cookies",
       "text": "Utilizamos cookies estritamente necessários para o funcionamento do serviço, como o cookie de autenticação (vradar_token). Não utilizamos cookies de rastreamento, publicidade ou análise de terceiros."
     },
+    "cupVideos": {
+      "title": "8. VRadar Cup 2026 — Vídeos de Verificação (Libras)",
+      "text": "Na VRadar Cup 2026, cada jogador inscrito envia um vídeo curto em Língua Brasileira de Sinais (Libras) para verificação de sua identidade como pessoa surda. Este tratamento envolve dados pessoais sensíveis (imagem e condição de saúde inferida) e é disciplinado pelo Termo de Consentimento exibido no momento do envio do vídeo:",
+      "items": [
+        "Base legal: consentimento específico e destacado (art. 11, I da LGPD), com a prevenção à fraude em processo de identificação como base complementar (art. 11, II, 'g' da LGPD).",
+        "Finalidade exclusiva: verificar que todos os participantes são surdos, garantindo a integridade da competição. Os vídeos não são utilizados para nenhuma outra finalidade, incluindo publicidade ou treinamento de modelos.",
+        "Acesso restrito: apenas a equipe de organização do campeonato, com registro de auditoria de todas as operações de tratamento (art. 37 da LGPD).",
+        "Armazenamento: servidores da Vercel Inc. (EUA) — transferência internacional de dados com garantias contratuais adequadas (art. 33 da LGPD).",
+        "Retenção e eliminação: os vídeos são eliminados automaticamente em até 7 dias após o encerramento do campeonato (art. 15 da LGPD). Após a eliminação, mantemos apenas o registro do consentimento por 6 meses, para fins de comprovação de conformidade (art. 16 da LGPD).",
+        "Seus direitos: você pode solicitar a eliminação antecipada do seu vídeo ou revogar o consentimento a qualquer momento, pelo email privacidade@vradar.com.br (art. 18 da LGPD). A revogação implica a desclassificação do time, sem prejuízo da licitude do tratamento já realizado."
+      ]
+    },
     "contact": {
       "title": "Contato do Encarregado de Dados",
       "text": "Para exercer seus direitos ou esclarecer dúvidas sobre esta política, entre em contato:"
@@ -559,6 +571,224 @@
     "conclusion": {
       "title": "Pronto!",
       "text": "O VRadar agora processa o som e exibe a interface de radar com base no áudio captado em tempo real. Você está pronto para jogar com acessibilidade visual completa!"
+    }
+  },
+  "campeonato": {
+    "title": "VRadar Cup 2026",
+    "subtitle": "A copa de Valorant da comunidade surda brasileira",
+    "description": "A VRadar Cup 2026 reúne times de jogadores surdos em um campeonato de Valorant com transparência total, premiação justa e comunicação em Libras.",
+    "badge": "VRADAR CUP 2026",
+    "dateLabel": "Data do torneio",
+    "hero": {
+      "ctaRegister": "Inscrever meu time",
+      "ctaTeams": "Ver times inscritos",
+      "countdown": "Inscrições encerram em {days, plural, one {# dia} other {# dias}}",
+      "tournamentDate": "Torneio: {date}",
+      "slots": "{count} vagas restantes"
+    },
+    "bonus": {
+      "title": "Bônus VRadar",
+      "text": "Todo jogador inscrito ganha VRadar Premium grátis durante o torneio + 30 dias extras para treinar depois.",
+      "cta": "Baixar o app"
+    },
+    "prizes": {
+      "title": "Premiação",
+      "subtitle": "Transparência total",
+      "formula": "Premiação = times inscritos × taxa de inscrição, dividida por posição",
+      "split3": {
+        "first": "1º lugar",
+        "second": "2º lugar",
+        "third": "3º lugar",
+        "percentages": [
+          "50%",
+          "30%",
+          "20%"
+        ]
+      },
+      "split4": {
+        "first": "1º lugar",
+        "second": "2º lugar",
+        "third": "3º lugar",
+        "fourth": "4º lugar",
+        "percentages": [
+          "50%",
+          "25%",
+          "15%",
+          "10%"
+        ]
+      },
+      "note": "Acima de 16 times, o 4º lugar também entra no split.",
+      "total": "Premiação total estimada",
+      "current": "Agora: {count} times inscritos",
+      "currentPool": "Pool atual: {amount}",
+      "simulatorLabel": "Quantidade de times",
+      "poolLabel": "Premiação total (pool)",
+      "splitLabel": "Divisão da premiação",
+      "fee": "Taxa de inscrição: {amount} por time",
+      "place1": "1º lugar",
+      "place2": "2º lugar",
+      "place3": "3º lugar",
+      "place4": "4º lugar",
+      "threshold": "4º lugar entra a partir de 17 times",
+      "currentEmpty": "Ainda não há times inscritos — mova a barra para simular a premiação",
+      "thresholdBadge": "4º"
+    },
+    "format": {
+      "title": "Formato",
+      "name": "Round-robin",
+      "subtitle": "Round-robin: todos jogam contra todos",
+      "description": "Formato justo: todos jogam contra todos, e a classificação final é decidida por vitórias e desempates.",
+      "formula": "N times = N(N-1) / 2 partidas",
+      "examples": {
+        "8": "8 times = 28 partidas",
+        "16": "16 times = 120 partidas"
+      },
+      "matchesLabel": "Quantidade de times (exemplo)",
+      "matchesCount": "partidas",
+      "roundsCount": "rodadas",
+      "roundLabel": "Rodada {number}",
+      "teamPrefix": "Time",
+      "decrease": "Diminuir",
+      "increase": "Aumentar",
+      "legend": "Cada time enfrenta todos os outros uma vez. Sem eliminação — todas as partidas contam para a classificação final.",
+      "exampleNote": "Exemplo interativo — no torneio vale a quantidade real de times inscritos.",
+      "tiebreakers": {
+        "title": "Critérios de desempate",
+        "items": [
+          "Confronto direto entre os times empatados",
+          "Diferença de mapas vencidos e perdidos",
+          "Diferença total de rounds",
+          "Seed inicial definido pela organização"
+        ]
+      }
+    },
+    "registration": {
+      "title": "Inscrição e verificação Libras",
+      "subtitle": "Só cinco passos para confirmar sua vaga",
+      "leader": "Apenas o líder do time faz a inscrição e o pagamento.",
+      "steps": [
+        {
+          "title": "Líder cria conta",
+          "text": "O capitão faz login ou cria uma conta na VRadar."
+        },
+        {
+          "title": "Cadastra o time",
+          "text": "Preenche os dados do time e dos 5 jogadores (4 titulares + 1 reserva opcional)."
+        },
+        {
+          "title": "Cada jogador envia vídeo",
+          "text": "Todos os jogadores gravam um vídeo curto em Libras se apresentando."
+        },
+        {
+          "title": "Admin avalia",
+          "text": "Nossa equipe confirma que todos são da comunidade surda."
+        },
+        {
+          "title": "Time confirmado",
+          "text": "Após aprovação, a vaga está garantida e entra na tabela."
+        }
+      ],
+      "video": {
+        "title": "Vídeo de verificação em Libras",
+        "description": "Cada jogador (líder + 4 titulares) envia um vídeo curto se apresentando em Libras para confirmar que é surdo.",
+        "maxDuration": "Máximo 60 segundos",
+        "maxSize": "Máximo 50 MB",
+        "format": "Formato MP4",
+        "retention": "Deletados automaticamente 7 dias após o término do torneio"
+      }
+    },
+    "rules": {
+      "title": "Regras gerais",
+      "items": [
+        "Campeonato exclusivo para jogadores surdos. Cada jogador precisa comprovar identidade surda com vídeo em Libras.",
+        "Idade mínima de 16 anos para competir.",
+        "Time completo: 1 líder + 4 titulares. Reserva é opcional.",
+        "Fair play: comportamento tóxico, xenofobia ou trapaça resultam em banimento.",
+        "Anti-cheat: uso de qualquer programa não permitido pelo Valorant leva à desclassificação imediata.",
+        "Partidas seguem o regulamento oficial da Riot para modo competitivo.",
+        "A organização pode adicionar regras pontuais durante o campeonato, sempre comunicadas com antecedência."
+      ]
+    },
+    "schedule": {
+      "title": "Cronograma",
+      "subtitle": "Fases do campeonato",
+      "phase": "Fase {number}",
+      "phases": [
+        {
+          "title": "Inscrições abertas",
+          "text": "Líderes cadastram times e enviam os dados da equipe."
+        },
+        {
+          "title": "Verificação de vídeos",
+          "text": "Equipe da VRadar analisa os vídeos em Libras de cada jogador."
+        },
+        {
+          "title": "Abertura oficial",
+          "text": "Tabela publicada e regras finais confirmadas."
+        },
+        {
+          "title": "Rodada 1",
+          "text": "Primeira rodada do round-robin."
+        },
+        {
+          "title": "Rodadas seguintes",
+          "text": "Todos os confrontos da fase de grupos."
+        },
+        {
+          "title": "Final",
+          "text": "Definição dos campeões e premiação."
+        }
+      ]
+    },
+    "faq": {
+      "title": "Perguntas frequentes",
+      "items": [
+        {
+          "question": "Quem pode participar?",
+          "answer": "Jogadores surdos maiores de 16 anos. Cada jogador precisa enviar um vídeo em Libras se apresentando para confirmar a identidade surda."
+        },
+        {
+          "question": "Quanto custa para inscrever?",
+          "answer": "A inscrição é por time. O valor é cobrado uma única vez pelo líder e dá acesso a todos os jogadores inscritos."
+        },
+        {
+          "question": "Como funciona o vídeo em Libras?",
+          "answer": "Cada jogador grava um vídeo de até 60 segundos em MP4, com no máximo 50 MB, se apresentando em Libras. O vídeo é usado apenas para verificação e é deletado 7 dias após o fim do torneio."
+        },
+        {
+          "question": "Posso inscrever mais de um time?",
+          "answer": "Não. Cada jogador pode fazer parte de apenas um time durante a mesma edição da copa."
+        },
+        {
+          "question": "Qual é o formato do campeonato?",
+          "answer": "Round-robin: todos os times jogam contra todos uma vez. A premiação é dividida de forma transparente entre as melhores colocações."
+        },
+        {
+          "question": "Como funciona a premiação?",
+          "answer": "O valor total é a soma das taxas de inscrição. Para até 16 times, o split é 50% / 30% / 20% para 1º, 2º e 3º. Acima de 16 times, o split é 50% / 25% / 15% / 10%, incluindo o 4º lugar."
+        },
+        {
+          "question": "E se eu precisar de suporte?",
+          "answer": "Você pode entrar em contato pelo Discord ou email da VRadar. Nossa equipe responde em português e Libras."
+        },
+        {
+          "question": "Meus dados estão seguros?",
+          "answer": "Sim. Os vídeos são armazenados de forma criptografada e excluídos automaticamente 7 dias após o término do torneio, conforme a LGPD."
+        }
+      ]
+    },
+    "lgpd": {
+      "title": "Compromisso com seus dados",
+      "text": "Seus vídeos são armazenados de forma criptografada e excluídos automaticamente 7 dias após o término do torneio. Veja nossa Política de Privacidade.",
+      "link": "Política de Privacidade"
+    },
+    "footer": {
+      "sponsor": "Realização",
+      "socials": {
+        "discord": "Discord",
+        "instagram": "Instagram",
+        "youtube": "YouTube"
+      }
     }
   },
   "championship": {

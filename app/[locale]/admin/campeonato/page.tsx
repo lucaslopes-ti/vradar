@@ -39,6 +39,36 @@ interface ApiResponse {
     teams?: Team[];
 }
 
+interface VideoQueueItem {
+    id: number;
+    team_name: string;
+    team_tag: string;
+    player_name: string;
+    player_email: string | null;
+    uploaded_at: string;
+    expires_at: string;
+    stream_url: string;
+    size_bytes: number;
+    duration_seconds: number | null;
+}
+
+interface AdminVideosResponse {
+    status?: 'error' | 'success';
+    message?: string;
+    videos?: Array<{
+        video_id: number;
+        status: string;
+        player: { id: number; full_name: string; valorant_nick: string; role: string; email: string | null };
+        team: { id: number; name: string; tag: string };
+        size_bytes: number;
+        duration_seconds: number | null;
+        created_at: string;
+        expires_at: string;
+        rejection_reason: string | null;
+        stream_url: string;
+    }>;
+}
+
 type StatusFilter = 'all' | Team['status'];
 
 export default function AdminChampionshipPage() {
@@ -52,6 +82,74 @@ export default function AdminChampionshipPage() {
     const [filter, setFilter] = useState<StatusFilter>('all');
     const [actionLoading, setActionLoading] = useState<number | null>(null);
     const [expandedTeam, setExpandedTeam] = useState<number | null>(null);
+
+    const [showVideoQueue, setShowVideoQueue] = useState(false);
+    const [videos, setVideos] = useState<VideoQueueItem[]>([]);
+    const [videosLoading, setVideosLoading] = useState(false);
+    const [pendingVideoCount, setPendingVideoCount] = useState(0);
+    const [selectedVideo, setSelectedVideo] = useState<VideoQueueItem | null>(null);
+
+    const fetchVideos = useCallback(async () => {
+        setVideosLoading(true);
+        try {
+            const res = await fetch('/api/admin/championship/videos?status=pending&limit=50&offset=0');
+            if (res.status === 401 || res.status === 403) {
+                router.push(`/${locale}/admin/login`);
+                return;
+            }
+            const data = (await res.json()) as AdminVideosResponse;
+            if (!res.ok || data.status === 'error') {
+                return;
+            }
+            const items = (data.videos || []).map(v => ({
+                id: v.video_id,
+                team_name: v.team.name,
+                team_tag: v.team.tag,
+                player_name: v.player.full_name,
+                player_email: v.player.email,
+                uploaded_at: v.created_at,
+                expires_at: v.expires_at,
+                stream_url: v.stream_url,
+                size_bytes: v.size_bytes,
+                duration_seconds: v.duration_seconds,
+            }));
+            setVideos(items);
+            setPendingVideoCount(items.length);
+        } catch {
+            // Keep existing state on transient failures
+        } finally {
+            setVideosLoading(false);
+        }
+    }, [locale, router]);
+
+    const handleVideoDecision = async (videoId: number, action: 'approve' | 'reject') => {
+        let reason: string | undefined;
+        if (action === 'reject') {
+            const input = window.prompt('Motivo da rejeição');
+            if (input === null) return;
+            reason = input.trim();
+            if (!reason) {
+                setError('Motivo da rejeição é obrigatório');
+                return;
+            }
+        }
+        try {
+            const res = await fetch(`/api/admin/championship/videos/${videoId}/decision`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action, reason }),
+            });
+            const data = (await res.json()) as ApiResponse;
+            if (!res.ok || data.status === 'error') {
+                setError(data.message || 'Erro ao processar decisão do vídeo');
+                return;
+            }
+            setSelectedVideo(null);
+            await Promise.all([fetchVideos(), fetchTeams()]);
+        } catch (err) {
+            setError((err as Error).message || 'Erro ao processar decisão do vídeo');
+        }
+    };
 
     const fetchTeams = useCallback(async () => {
         setLoading(true);
@@ -77,7 +175,8 @@ export default function AdminChampionshipPage() {
 
     useEffect(() => {
         fetchTeams();
-    }, [fetchTeams]);
+        fetchVideos();
+    }, [fetchTeams, fetchVideos]);
 
     const handleDecision = async (teamId: number, action: 'approve' | 'reject' | 'disqualify') => {
         let reason: string | undefined;
@@ -104,6 +203,14 @@ export default function AdminChampionshipPage() {
         } finally {
             setActionLoading(null);
         }
+    };
+
+    const openVideoModal = (video: VideoQueueItem) => {
+        setSelectedVideo(video);
+    };
+
+    const closeVideoModal = () => {
+        setSelectedVideo(null);
     };
 
     const filteredTeams = filter === 'all'
@@ -183,6 +290,53 @@ export default function AdminChampionshipPage() {
                         {error}
                     </div>
                 )}
+
+                <section className={styles.videoQueueSection} aria-labelledby="video-queue-title">
+                    <button
+                        type="button"
+                        id="video-queue-title"
+                        className={styles.videoQueueToggle}
+                        onClick={() => setShowVideoQueue(!showVideoQueue)}
+                        aria-expanded={showVideoQueue}
+                        aria-controls="video-queue-panel"
+                    >
+                        🎥 Fila de revisão de vídeos
+                        <span className={styles.videoQueueBadge}>{pendingVideoCount}</span>
+                    </button>
+                    {showVideoQueue && (
+                        <div className={styles.videoQueuePanel} id="video-queue-panel">
+                            {videosLoading ? (
+                                <p className={styles.videoQueueEmpty}>Carregando...</p>
+                            ) : videos.length === 0 ? (
+                                <p className={styles.videoQueueEmpty}>Nenhum vídeo pendente.</p>
+                            ) : (
+                                videos.map(v => (
+                                    <div key={v.id} className={styles.videoQueueItem}>
+                                        <div className={styles.videoQueueInfo}>
+                                            <strong>{v.team_name}</strong> <span>({v.team_tag})</span>
+                                            <br />
+                                            <span>{v.player_name}</span>
+                                            {v.player_email && <span className={styles.videoQueueEmail}>{v.player_email}</span>}
+                                            <br />
+                                            <small>Enviado em {v.uploaded_at ? formatDate(v.uploaded_at) : '—'} · expira em {v.expires_at ? formatDate(v.expires_at) : '—'}</small>
+                                        </div>
+                                        <div className={styles.videoQueueActions}>
+                                            <button onClick={() => openVideoModal(v)} className={styles.videoQueueWatch}>
+                                                ▶ Assistir
+                                            </button>
+                                            <button onClick={() => handleVideoDecision(v.id, 'approve')} className={styles.videoQueueApprove}>
+                                                ✓ Aprovar
+                                            </button>
+                                            <button onClick={() => handleVideoDecision(v.id, 'reject')} className={styles.videoQueueReject}>
+                                                ✗ Rejeitar
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    )}
+                </section>
 
                 <div className={styles.tableWrapper}>
                     {loading ? (
@@ -323,6 +477,38 @@ export default function AdminChampionshipPage() {
                     )}
                 </div>
             </div>
+
+            {selectedVideo && (
+                <div className={styles.videoModal} role="dialog" aria-modal="true" aria-label="Vídeo em revisão" onClick={closeVideoModal}>
+                    <div className={styles.videoModalContent} onClick={e => e.stopPropagation()}>
+                        <button
+                            type="button"
+                            className={styles.videoModalClose}
+                            onClick={closeVideoModal}
+                            aria-label="Fechar"
+                        >
+                            ✕
+                        </button>
+                        <h3 className={styles.videoModalTitle}>
+                            {selectedVideo.team_name} ({selectedVideo.team_tag}) — {selectedVideo.player_name}
+                        </h3>
+                        <video
+                            src={selectedVideo.stream_url}
+                            controls
+                            autoPlay
+                            className={styles.videoModalVideo}
+                        />
+                        <div className={styles.videoModalActions}>
+                            <button onClick={() => handleVideoDecision(selectedVideo.id, 'approve')} className={styles.videoQueueApprove}>
+                                ✓ Aprovar
+                            </button>
+                            <button onClick={() => handleVideoDecision(selectedVideo.id, 'reject')} className={styles.videoQueueReject}>
+                                ✗ Rejeitar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

@@ -6,12 +6,15 @@ import Footer from '@/components/Footer';
 import { sql } from '@/lib/db';
 import { getChampionshipPricing } from '@/lib/pricing';
 import { getChampionshipRegisterUrl, getChampionshipTeamsUrl } from '@/lib/championship-urls';
+import Countdown from './_components/Countdown';
+import PrizeSimulator from './_components/PrizeSimulator';
+import MatchTable from './_components/MatchTable';
 import styles from './campeonato.module.css';
 import { Metadata } from 'next';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
-    const t = await getTranslations({ locale, namespace: 'championship' });
+    const t = await getTranslations({ locale, namespace: 'campeonato' });
     return {
         title: `${t('title')} | VRadar`,
         description: t('description'),
@@ -65,16 +68,27 @@ async function getChampionshipInfo(): Promise<ChampionshipInfo> {
     return {
         id: null,
         name: 'VRadar Cup 2026',
-        description: 'O campeonato oficial de Valorant da VRadar. 32 times competindo pelo título e pela premiação total. Formato eliminatório, transmissão ao vivo e muita competitividade.',
+        description: 'A copa de Valorant da comunidade surda brasileira.',
         starts_at: null,
         ends_at: null,
         registration_closes_at: null,
         max_teams: 32,
-        prize_pool: 'R$ 5.000',
-        format: 'Eliminatório',
+        prize_pool: null,
+        format: 'Round-robin',
         rules_url: null,
         registered_count: 0,
     };
+}
+
+function formatDate(dateStr: string | null, locale: string): string | null {
+    if (!dateStr) return null;
+    const date = new Date(dateStr);
+    if (Number.isNaN(date.getTime())) return null;
+    return date.toLocaleDateString(locale === 'pt' ? 'pt-BR' : 'en-US', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    });
 }
 
 function daysUntil(dateStr: string | null): number | null {
@@ -85,13 +99,86 @@ function daysUntil(dateStr: string | null): number | null {
     return diff > 0 ? diff : null;
 }
 
+
+function StepCard({
+    step,
+    index,
+    isLast,
+}: {
+    step: { title: string; text: string };
+    index: number;
+    isLast: boolean;
+}) {
+    return (
+        <div className={styles.stepCard}>
+            <div className={styles.stepNumber} aria-hidden="true">
+                {index + 1}
+            </div>
+            <div className={styles.stepContent}>
+                <h3 className={styles.stepTitle}>{step.title}</h3>
+                <p className={styles.stepText}>{step.text}</p>
+            </div>
+            {!isLast && <div className={styles.stepConnector} aria-hidden="true" />}
+        </div>
+    );
+}
+
+function PhaseItem({
+    phase,
+    isLast,
+    phaseLabel,
+}: {
+    phase: { title: string; text: string };
+    isLast: boolean;
+    phaseLabel: string;
+}) {
+    return (
+        <div className={styles.phaseItem}>
+            <div className={styles.phaseMarker} aria-hidden="true">
+                <span className={styles.phaseDot} />
+                {!isLast && <span className={styles.phaseLine} />}
+            </div>
+            <div className={styles.phaseContent}>
+                <span className={styles.phaseIndex}>{phaseLabel}</span>
+                <h3 className={styles.phaseTitle}>{phase.title}</h3>
+                <p className={styles.phaseText}>{phase.text}</p>
+            </div>
+        </div>
+    );
+}
+
+function FaqItem({
+    item,
+}: {
+    item: { question: string; answer: string };
+}) {
+    return (
+        <details className={styles.faqItem}>
+            <summary className={styles.faqQuestion}>
+                {item.question}
+                <svg className={styles.faqIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                </svg>
+            </summary>
+            <div className={styles.faqAnswer}>
+                <p>{item.answer}</p>
+            </div>
+        </details>
+    );
+}
+
 export default async function ChampionshipPage({ params }: { params: Promise<{ locale: string }> }) {
     const { locale } = await params;
-    const t = await getTranslations({ locale, namespace: 'championship' });
+    const t = await getTranslations({ locale, namespace: 'campeonato' });
     const info = await getChampionshipInfo();
     const pricing = getChampionshipPricing(locale);
     const slotsLeft = Math.max(0, info.max_teams - info.registered_count);
     const daysLeft = daysUntil(info.registration_closes_at);
+    const tournamentDate = formatDate(info.starts_at, locale);
+    const steps = t.raw('registration.steps') as Array<{ title: string; text: string }>;
+    const phases = t.raw('schedule.phases') as Array<{ title: string; text: string }>;
+    const faqItems = t.raw('faq.items') as Array<{ question: string; answer: string }>;
+    const rules = t.raw('rules.items') as string[];
 
     return (
         <>
@@ -100,121 +187,247 @@ export default async function ChampionshipPage({ params }: { params: Promise<{ l
                 <div className={styles.heroBackground} aria-hidden="true" />
                 <div className={styles.heroGrid} aria-hidden="true" />
 
-                <section className={styles.hero}>
+                <section className={styles.hero} aria-labelledby="hero-title">
                     <div className={styles.heroInner}>
-                        <span className={styles.badge}>Valorant • 2026</span>
-                        <h1 className={styles.title}>{info.name}</h1>
-                        <p className={styles.subtitle}>{t('subtitle')}</p>
-                        <p className={styles.description}>{info.description || t('description')}</p>
+                        <span className={styles.badge}>{t('badge')}</span>
+                        <h1 id="hero-title" className={styles.title}>
+                            {t('subtitle')}
+                        </h1>
+                        <p className={styles.subtitle}>{t('description')}</p>
+                        {tournamentDate && (
+                            <p className={styles.tournamentDate}>
+                                <span aria-hidden="true">📅</span>
+                                {t('hero.tournamentDate', { date: tournamentDate })}
+                            </p>
+                        )}
 
                         <div className={styles.ctas}>
                             <Link href={getChampionshipRegisterUrl(locale)} className={styles.ctaPrimary}>
-                                {t('register.submit')}
+                                <span aria-hidden="true">🎮</span>
+                                {t('hero.ctaRegister')}
                             </Link>
                             <Link href={getChampionshipTeamsUrl(locale)} className={styles.ctaSecondary}>
-                                {t('teams.title')}
+                                <span aria-hidden="true">🏆</span>
+                                {t('hero.ctaTeams')}
                             </Link>
                         </div>
 
-                        {(daysLeft !== null && daysLeft > 0) && (
-                            <p className={styles.countdown}>
-                                {locale === 'pt'
-                                    ? `Inscrições encerram em ${daysLeft} dia${daysLeft > 1 ? 's' : ''}`
-                                    : `Registration closes in ${daysLeft} day${daysLeft > 1 ? 's' : ''}`}
+                        {info.ends_at && (
+                            <Countdown
+                                targetDate={info.ends_at}
+                                label={locale === 'pt' ? 'Torneio termina em' : 'Tournament ends in'}
+                                locale={locale}
+                            />
+                        )}
+
+                        {daysLeft !== null && (
+                            <p className={styles.countdownNote}>
+                                {t('hero.countdown', { days: daysLeft })}
+                                <span aria-hidden="true"> · {t('hero.slots', { count: slotsLeft })}</span>
                             </p>
                         )}
                     </div>
                 </section>
 
-                <section className={styles.highlights}>
+                <section className={styles.bonus} aria-labelledby="bonus-title">
                     <div className={styles.container}>
-                        <div className={styles.highlightsGrid}>
-                            <div className={styles.highlightCard}>
-                                <div className={styles.highlightIcon}>🏆</div>
-                                <div className={styles.highlightLabel}>{t('highlights.prize')}</div>
-                                <div className={styles.highlightValue}>{info.prize_pool || '—'}</div>
+                        <div className={styles.bonusCard}>
+                            <div className={styles.bonusIcon} aria-hidden="true">🎁</div>
+                            <div className={styles.bonusContent}>
+                                <h2 id="bonus-title" className={styles.bonusTitle}>{t('bonus.title')}</h2>
+                                <p className={styles.bonusText}>{t('bonus.text')}</p>
                             </div>
-                            <div className={styles.highlightCard}>
-                                <div className={styles.highlightIcon}>🎮</div>
-                                <div className={styles.highlightLabel}>{t('highlights.teams')}</div>
-                                <div className={styles.highlightValue}>{info.max_teams}</div>
-                            </div>
-                            <div className={styles.highlightCard}>
-                                <div className={styles.highlightIcon}>⚔️</div>
-                                <div className={styles.highlightLabel}>{t('highlights.format')}</div>
-                                <div className={styles.highlightValue}>{info.format || '—'}</div>
-                            </div>
-                            <div className={styles.highlightCard}>
-                                <div className={styles.highlightIcon}>🎟️</div>
-                                <div className={styles.highlightLabel}>{t('highlights.slots')}</div>
-                                <div className={styles.highlightValue}>{slotsLeft}</div>
+                            <Link href={`/${locale}/#pricing`} className={styles.bonusCta}>
+                                <span aria-hidden="true">📱</span>
+                                {t('bonus.cta')}
+                            </Link>
+                        </div>
+                    </div>
+                </section>
+
+                <section className={styles.prizes} aria-labelledby="prizes-title">
+                    <div className={styles.container}>
+                        <div className={styles.sectionHeader}>
+                            <span className={styles.sectionEyebrow}>{t('prizes.subtitle')}</span>
+                            <h2 id="prizes-title" className={styles.sectionTitle}>{t('prizes.title')}</h2>
+                            <p className={styles.sectionDescription}>{t('prizes.formula')}</p>
+                        </div>
+
+                        <PrizeSimulator
+                            locale={locale}
+                            feeAmountCents={pricing.amount}
+                            currency={pricing.currency}
+                            maxTeams={info.max_teams}
+                            registeredCount={info.registered_count}
+                            feeFormatted={pricing.display}
+                            strings={{
+                                simulatorLabel: t('prizes.simulatorLabel'),
+                                poolLabel: t('prizes.poolLabel'),
+                                splitLabel: t('prizes.splitLabel'),
+                                note: t('prizes.note'),
+                                current: t('prizes.current'),
+                                currentPool: t('prizes.currentPool'),
+                                currentEmpty: t('prizes.currentEmpty'),
+                                fee: t('prizes.fee'),
+                                formula: t('prizes.formula'),
+                                place1: t('prizes.place1'),
+                                place2: t('prizes.place2'),
+                                place3: t('prizes.place3'),
+                                place4: t('prizes.place4'),
+                                threshold: t('prizes.threshold'),
+                                thresholdBadge: t('prizes.thresholdBadge'),
+                            }}
+                        />
+                    </div>
+                </section>
+
+                <section className={styles.format} aria-labelledby="format-title">
+                    <div className={styles.container}>
+                        <div className={styles.sectionHeader}>
+                            <span className={styles.sectionEyebrow}>{t('format.subtitle')}</span>
+                            <h2 id="format-title" className={styles.sectionTitle}>{t('format.title')}</h2>
+                            <p className={styles.sectionDescription}>{t('format.description')}</p>
+                        </div>
+
+                        <MatchTable
+                            locale={locale}
+                            maxExampleTeams={16}
+                            strings={{
+                                labelTitle: t('format.matchesLabel'),
+                                labelRounds: t('format.roundsCount'),
+                                labelMatches: t('format.matchesCount'),
+                                labelTeamPrefix: t('format.teamPrefix'),
+                                labelLegend: t('format.legend'),
+                                labelExampleNote: t('format.exampleNote'),
+                                labelRound: t('format.roundLabel'),
+                                labelDecrease: t('format.decrease'),
+                                labelIncrease: t('format.increase'),
+                            }}
+                        />
+
+                        <div className={styles.formatGrid}>
+                            <div className={styles.formatCard}>
+                                <div className={styles.formatIcon} aria-hidden="true">⚖️</div>
+                                <h3 className={styles.formatCardTitle}>{t('format.tiebreakers.title')}</h3>
+                                <ul className={styles.formatList}>
+                                    {(t.raw('format.tiebreakers.items') as string[]).map((item, idx) => (
+                                        <li key={idx}>{item}</li>
+                                    ))}
+                                </ul>
                             </div>
                         </div>
                     </div>
                 </section>
 
-                <section className={styles.details}>
+                <section className={styles.registration} aria-labelledby="registration-title">
                     <div className={styles.container}>
-                        <div className={styles.detailsGrid}>
-                            <div className={styles.detailCard}>
-                                <h2 className={styles.detailTitle}>{t('register.fee')}</h2>
-                                <p className={styles.detailText}>
-                                    {locale === 'pt'
-                                        ? `Taxa de inscrição por time: `
-                                        : `Entry fee per team: `}
-                                    <strong className={styles.fee}>{pricing.display}</strong>
-                                </p>
-                                <Link href={getChampionshipRegisterUrl(locale)} className={styles.detailCta}>
-                                    {t('register.submit')}
-                                </Link>
-                            </div>
+                        <div className={styles.sectionHeader}>
+                            <span className={styles.sectionEyebrow}>{t('registration.subtitle')}</span>
+                            <h2 id="registration-title" className={styles.sectionTitle}>{t('registration.title')}</h2>
+                            <p className={styles.sectionDescription}>{t('registration.leader')}</p>
+                        </div>
 
-                            {info.rules_url && (
-                                <div className={styles.detailCard}>
-                                    <h2 className={styles.detailTitle}>
-                                        {locale === 'pt' ? 'Regulamento' : 'Rules'}
-                                    </h2>
-                                    <p className={styles.detailText}>
-                                        {locale === 'pt'
-                                            ? 'Leia o regulamento completo do campeonato antes de se inscrever.'
-                                            : 'Read the full championship rules before registering.'}
-                                    </p>
-                                    <a
-                                        href={info.rules_url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className={styles.detailCta}
-                                    >
-                                        {locale === 'pt' ? 'Abrir regulamento' : 'Open rules'}
-                                    </a>
+                        <div className={styles.steps}>
+                            {steps.map((step, index) => (
+                                <StepCard
+                                    key={index}
+                                    step={step}
+                                    index={index}
+                                    isLast={index === steps.length - 1}
+                                />
+                            ))}
+                        </div>
+
+                        <div className={styles.videoCard}>
+                            <div className={styles.videoIcon} aria-hidden="true">🎥</div>
+                            <div className={styles.videoContent}>
+                                <h3 className={styles.videoTitle}>{t('registration.video.title')}</h3>
+                                <p className={styles.videoText}>{t('registration.video.description')}</p>
+                                <div className={styles.videoSpecs}>
+                                    <span className={styles.videoSpec}>✅ {t('registration.video.maxDuration')}</span>
+                                    <span className={styles.videoSpec}>✅ {t('registration.video.maxSize')}</span>
+                                    <span className={styles.videoSpec}>✅ {t('registration.video.format')}</span>
+                                    <span className={styles.videoSpec}>🔒 {t('registration.video.retention')}</span>
                                 </div>
-                            )}
+                            </div>
+                        </div>
+                    </div>
+                </section>
 
-                            <div className={styles.detailCard}>
-                                <h2 className={styles.detailTitle}>{t('teams.title')}</h2>
-                                <p className={styles.detailText}>
-                                    {locale === 'pt'
-                                        ? 'Acompanhe os times já confirmados e se prepare para a competição.'
-                                        : 'Follow the confirmed teams and get ready for the competition.'}
-                                </p>
-                                <Link href={getChampionshipTeamsUrl(locale)} className={styles.detailCta}>
-                                    {t('teams.title')}
+                <section className={styles.rules} aria-labelledby="rules-title">
+                    <div className={styles.container}>
+                        <div className={styles.sectionHeader}>
+                            <h2 id="rules-title" className={styles.sectionTitle}>{t('rules.title')}</h2>
+                        </div>
+                        <ul className={styles.rulesList}>
+                            {rules.map((rule, index) => (
+                                <li key={index} className={styles.ruleItem}>
+                                    <span className={styles.ruleBullet} aria-hidden="true">✓</span>
+                                    {rule}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </section>
+
+                <section className={styles.schedule} aria-labelledby="schedule-title">
+                    <div className={styles.container}>
+                        <div className={styles.sectionHeader}>
+                            <span className={styles.sectionEyebrow}>{t('schedule.subtitle')}</span>
+                            <h2 id="schedule-title" className={styles.sectionTitle}>{t('schedule.title')}</h2>
+                        </div>
+                        <div className={styles.phases}>
+                            {phases.map((phase, index) => (
+                                <PhaseItem
+                                    key={index}
+                                    phase={phase}
+                                    isLast={index === phases.length - 1}
+                                    phaseLabel={t('schedule.phase', { number: index + 1 })}
+                                />
+                            ))}
+
+                        </div>
+                    </div>
+                </section>
+
+                <section className={styles.faq} aria-labelledby="faq-title">
+                    <div className={styles.container}>
+                        <div className={styles.sectionHeader}>
+                            <h2 id="faq-title" className={styles.sectionTitle}>{t('faq.title')}</h2>
+                        </div>
+                        <div className={styles.faqList}>
+                            {faqItems.map((item, index) => (
+                                <FaqItem key={index} item={item} />
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                <section className={styles.lgpd} aria-labelledby="lgpd-title">
+                    <div className={styles.container}>
+                        <div className={styles.lgpdCard}>
+                            <div className={styles.lgpdIcon} aria-hidden="true">🔒</div>
+                            <div className={styles.lgpdContent}>
+                                <h2 id="lgpd-title" className={styles.lgpdTitle}>{t('lgpd.title')}</h2>
+                                <p className={styles.lgpdText}>{t('lgpd.text')}</p>
+                                <Link
+                                    href={`/${locale}/privacidade`}
+                                    className={styles.lgpdLink}
+                                >
+                                    {t('lgpd.link')}
                                 </Link>
                             </div>
                         </div>
                     </div>
                 </section>
 
-                <section className={styles.sponsor}>
+                <section className={styles.sponsor} aria-labelledby="sponsor-title">
                     <div className={styles.container}>
                         <div className={styles.sponsorCard}>
                             <div className={styles.sponsorContent}>
-                                <h2 className={styles.sponsorTitle}>VRadar</h2>
-                                <p className={styles.sponsorText}>
-                                    {locale === 'pt'
-                                        ? 'O campeonato oficial da ferramenta de acessibilidade visual para jogadores surdos.'
-                                        : 'The official championship of the visual accessibility tool for deaf gamers.'}
-                                </p>
+                                <span className={styles.sponsorEyebrow}>{t('footer.sponsor')}</span>
+                                <h2 id="sponsor-title" className={styles.sponsorTitle}>VRadar</h2>
+                                <p className={styles.sponsorText}>{t('description')}</p>
                             </div>
                             <Image
                                 src="/images/logo-vradar.png"
