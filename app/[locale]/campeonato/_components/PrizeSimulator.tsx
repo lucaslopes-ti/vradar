@@ -71,7 +71,7 @@ export default function PrizeSimulator({
     strings,
 }: Props) {
     const [teamCount, setTeamCount] = useState(Math.max(registeredCount, 8));
-    const prizePoolPerTeamCents = Math.round(feeAmountCents * 0.8); // 80% to prize pool
+    const prizePoolPerTeamCents = Math.round(feeAmountCents * 0.85); // 85% to prize pool
     const pool = (teamCount * prizePoolPerTeamCents) / 100;
     const currentPool = (registeredCount * prizePoolPerTeamCents) / 100;
 

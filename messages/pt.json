@@ -594,7 +594,7 @@
     "prizes": {
       "title": "Premiação",
       "subtitle": "Transparência total",
-      "formula": "Premiação = 80% das taxas de inscrição arrecadadas, dividida por posição",
+      "formula": "Premiação = 85% das taxas de inscrição arrecadadas, dividida por posição",
       "split3": {
         "first": "1º lugar",
         "second": "2º lugar",
