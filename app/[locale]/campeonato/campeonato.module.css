@@ -3,7 +3,7 @@
     background: var(--color-background);
     position: relative;
     overflow: hidden;
-    padding-top: 100px;
+    padding-top: calc(var(--space-4xl) + 20px);
     padding-bottom: var(--space-4xl);
 }
 
@@ -64,6 +64,7 @@
     color: var(--color-text);
     margin-bottom: var(--space-md);
     line-height: 1.15;
+    letter-spacing: -0.02em;
 }
 
 .sectionDescription {
@@ -105,12 +106,14 @@
 }
 
 .title {
-    font-size: clamp(2.5rem, 6vw, 4.5rem);
-    font-weight: 800;
+    font-size: clamp(3rem, 7vw, 5rem);
+    font-weight: 900;
     line-height: 1.05;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.04em;
     margin-bottom: var(--space-lg);
-    color: var(--color-text);
+    background: linear-gradient(135deg, var(--color-text) 0%, rgba(255, 255, 255, 0.4) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
 .subtitle {

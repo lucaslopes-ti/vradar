@@ -397,7 +397,7 @@
         "Acesso restrito: apenas a equipe de organização do campeonato, com registro de auditoria de todas as operações de tratamento (art. 37 da LGPD).",
         "Armazenamento: servidores da Vercel Inc. (EUA) — transferência internacional de dados com garantias contratuais adequadas (art. 33 da LGPD).",
         "Retenção e eliminação: os vídeos são eliminados automaticamente em até 7 dias após o encerramento do campeonato (art. 15 da LGPD). Após a eliminação, mantemos apenas o registro do consentimento por 6 meses, para fins de comprovação de conformidade (art. 16 da LGPD).",
-        "Seus direitos: você pode solicitar a eliminação antecipada do seu vídeo ou revogar o consentimento a qualquer momento, pelo email privacidade@vradar.com.br (art. 18 da LGPD). A revogação implica a desclassificação do time, sem prejuízo da licitude do tratamento já realizado."
+        "Seus direitos: você pode solicitar a eliminação antecipada do seu vídeo ou revogar o consentimento a qualquer momento, pelo email vradar.oficial@gmail.com (art. 18 da LGPD). A revogação implica a desclassificação do time, sem prejuízo da licitude do tratamento já realizado."
       ]
     },
     "contact": {
@@ -594,7 +594,7 @@
     "prizes": {
       "title": "Premiação",
       "subtitle": "Transparência total",
-      "formula": "Premiação = times inscritos × taxa de inscrição, dividida por posição",
+      "formula": "Premiação = 80% das taxas de inscrição arrecadadas, dividida por posição",
       "split3": {
         "first": "1º lugar",
         "second": "2º lugar",
@@ -727,16 +727,12 @@
           "text": "Tabela publicada e regras finais confirmadas."
         },
         {
-          "title": "Rodada 1",
-          "text": "Primeira rodada do round-robin."
+          "title": "Dia 13: Fase de Grupo",
+          "text": "Primeiras rodadas com os confrontos de todos contra todos."
         },
         {
-          "title": "Rodadas seguintes",
-          "text": "Todos os confrontos da fase de grupos."
-        },
-        {
-          "title": "Final",
-          "text": "Definição dos campeões e premiação."
+          "title": "Dia 14: Finalistas",
+          "text": "Finais, definição dos campeões e premiação."
         }
       ]
     },

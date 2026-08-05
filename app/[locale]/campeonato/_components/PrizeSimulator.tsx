@@ -71,8 +71,9 @@ export default function PrizeSimulator({
     strings,
 }: Props) {
     const [teamCount, setTeamCount] = useState(Math.max(registeredCount, 8));
-    const pool = (teamCount * feeAmountCents) / 100;
-    const currentPool = (registeredCount * feeAmountCents) / 100;
+    const prizePoolPerTeamCents = Math.round(feeAmountCents * 0.8); // 80% to prize pool
+    const pool = (teamCount * prizePoolPerTeamCents) / 100;
+    const currentPool = (registeredCount * prizePoolPerTeamCents) / 100;
 
     const split = useMemo(() => getSplit(teamCount, strings), [teamCount, strings]);
     const splitAriaLabel = split.map((s) => `${s.label}: ${s.pct}%`).join(', ');

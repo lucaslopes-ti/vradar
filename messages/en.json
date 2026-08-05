@@ -396,7 +396,7 @@
         "Restricted access: only the championship organizing team, with an audit trail of all processing operations (LGPD art. 37).",
         "Storage: Vercel Inc. (USA) servers — international data transfer with adequate contractual guarantees (LGPD art. 33).",
         "Retention and deletion: videos are automatically deleted within 7 days after the end of the championship (LGPD art. 15). After deletion, we keep only the consent record for 6 months, to demonstrate compliance (LGPD art. 16).",
-        "Your rights: you may request early deletion of your video or revoke consent at any time by emailing privacidade@vradar.com.br (LGPD art. 18). Revocation implies disqualification of the team, without prejudice to the lawfulness of the processing already carried out."
+        "Your rights: you may request early deletion of your video or revoke consent at any time by emailing vradar.oficial@gmail.com (LGPD art. 18). Revocation implies disqualification of the team, without prejudice to the lawfulness of the processing already carried out."
       ]
     },
     "contact": {
@@ -593,7 +593,7 @@
     "prizes": {
       "title": "Prizes",
       "subtitle": "Total transparency",
-      "formula": "Prize = registered teams × entry fee, split by position",
+      "formula": "Prize pool = 80% of collected entry fees, split by position",
       "split3": {
         "first": "1st place",
         "second": "2nd place",
@@ -726,16 +726,12 @@
           "text": "Bracket published and final rules confirmed."
         },
         {
-          "title": "Round 1",
-          "text": "First round of the round-robin."
+          "title": "Day 13: Group Stage",
+          "text": "First rounds with round-robin matches."
         },
         {
-          "title": "Following rounds",
-          "text": "All group stage matches."
-        },
-        {
-          "title": "Finals",
-          "text": "Champions decided and prizes distributed."
+          "title": "Day 14: Finals",
+          "text": "Finals, deciding the champions and prizes."
         }
       ]
     },
