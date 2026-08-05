@@ -759,7 +759,7 @@
         },
         {
           "question": "How do prizes work?",
-          "answer": "The total prize pool is the sum of all entry fees. For up to 16 teams, the split is 50% / 30% / 20% for 1st, 2nd, and 3rd. Above 16 teams, the split is 50% / 25% / 15% / 10%, including 4th place."
+          "answer": "The total prize pool is the sum of all entry fees. For up to 16 teams (minimum of 3), the split is 50% / 30% / 20% for 1st, 2nd, and 3rd. For only 2 teams, the split is 70% / 30%. Above 16 teams, the split is 50% / 25% / 15% / 10%, including 4th place."
         },
         {
           "question": "What if I need support?",

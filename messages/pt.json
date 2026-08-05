@@ -761,7 +761,7 @@
         },
         {
           "question": "Como funciona a premiação?",
-          "answer": "O valor total é a soma das taxas de inscrição. Para até 16 times, o split é 50% / 30% / 20% para 1º, 2º e 3º. Acima de 16 times, o split é 50% / 25% / 15% / 10%, incluindo o 4º lugar."
+          "answer": "O valor total é a soma das taxas de inscrição. Para até 16 times (mínimo de 3), o split é 50% / 30% / 20% para 1º, 2º e 3º. Para apenas 2 times, o split é 70% / 30%. Acima de 16 times, o split é 50% / 25% / 15% / 10%, incluindo o 4º lugar."
         },
         {
           "question": "E se eu precisar de suporte?",

@@ -296,9 +296,8 @@
 }
 
 .formatGrid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-xl);
+    max-width: 600px;
+    margin: 0 auto;
 }
 
 .formatCard {
@@ -506,10 +505,10 @@
 
 .rulesList {
     list-style: none;
-    display: grid;
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
     gap: var(--space-lg);
-    max-width: 960px;
+    max-width: 800px;
     margin: 0 auto;
 }
 
@@ -555,13 +554,16 @@
 }
 
 .phases {
-    display: grid;
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: var(--space-xl);
 }
 
 .phaseItem {
     display: flex;
+    flex: 1 1 300px;
+    max-width: 400px;
     gap: var(--space-lg);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
@@ -847,31 +849,11 @@
     .steps {
         grid-template-columns: repeat(2, 1fr);
     }
-
-    .formatGrid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .phases {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .rulesList {
-        grid-template-columns: repeat(2, 1fr);
-    }
 }
 
 @media (min-width: 1024px) {
     .steps {
         grid-template-columns: repeat(5, 1fr);
-    }
-
-    .formatGrid {
-        grid-template-columns: repeat(3, 1fr);
-    }
-
-    .phases {
-        grid-template-columns: repeat(3, 1fr);
     }
 }
 

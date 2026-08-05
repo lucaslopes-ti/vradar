@@ -46,6 +46,12 @@ interface SplitEntry {
 }
 
 function getSplit(teamCount: number, strings: PrizeSimulatorStrings): SplitEntry[] {
+    if (teamCount === 2) {
+        return [
+            { place: 1, label: strings.place1, pct: 70, color: 'var(--color-primary)' },
+            { place: 2, label: strings.place2, pct: 30, color: 'var(--color-primary-dark)' },
+        ];
+    }
     if (teamCount <= 16) {
         return [
             { place: 1, label: strings.place1, pct: 50, color: 'var(--color-primary)' },
