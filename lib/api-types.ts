@@ -104,7 +104,7 @@ export const teamPlayerSchema = z.object({
     riot_id: z.string().min(1, 'Riot ID é obrigatório').max(128),
     rank: z.enum(VALORANT_RANKS, { message: 'Rank inválido' }),
     role: z.enum(['captain', 'starter', 'reserve']),
-    email: z.string().email().optional().or(z.literal('')),
+    email: z.string().email('Email inválido'),
 });
 
 const httpsUrlSchema = z.string()

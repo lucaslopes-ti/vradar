@@ -149,7 +149,9 @@ export default function RegisterPage() {
             if (!p.valorant_nick.trim()) errors[`${prefix}-valorant_nick`] = t('validation.required');
             if (!p.riot_id.trim()) errors[`${prefix}-riot_id`] = t('validation.required');
             if (!p.rank) errors[`${prefix}-rank`] = t('validation.required');
-            if (p.email.trim() && !isValidEmail(p.email.trim())) {
+            if (!p.email.trim()) {
+                errors[`${prefix}-email`] = t('validation.required');
+            } else if (!isValidEmail(p.email.trim())) {
                 errors[`${prefix}-email`] = t('validation.emailInvalid');
             }
         });
@@ -350,7 +352,7 @@ export default function RegisterPage() {
                                 </div>
                                 <div className={`${styles.field} ${styles.fieldWide}`}>
                                     <label htmlFor={`email-${index}`} className={styles.label}>
-                                        {t('register.fields.email')}
+                                        {t('register.fields.email')} <span className={styles.required} aria-hidden="true">*</span>
                                     </label>
                                     <input
                                         id={`email-${index}`}
@@ -364,8 +366,8 @@ export default function RegisterPage() {
                                     />
                                     <p className={styles.fieldHelper} id={`help-email-${index}`}>
                                         {locale === 'pt'
-                                            ? 'Opcional. Usado para notificações sobre os vídeos em Libras do campeonato.'
-                                            : 'Optional. Used for Libras video invitations and tournament notifications.'}
+                                            ? 'Obrigatório. O sistema criará a conta VRadar Premium VIP usando este email.'
+                                            : 'Required. The system will create the VRadar Premium VIP account using this email.'}
                                     </p>
                                 </div>
                             </div>
