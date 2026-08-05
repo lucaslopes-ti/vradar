@@ -196,12 +196,10 @@ export default async function ChampionshipPage({ params }: { params: Promise<{ l
                             {t('subtitle')}
                         </h1>
                         <p className={styles.subtitle}>{t('description')}</p>
-                        {tournamentDate && (
-                            <p className={styles.tournamentDate}>
-                                <span aria-hidden="true">📅</span>
-                                {t('hero.tournamentDate', { date: tournamentDate })}
-                            </p>
-                        )}
+                        <p className={styles.tournamentDate}>
+                            <span aria-hidden="true">📅</span>
+                            {t('hero.tournamentDate')}
+                        </p>
 
                         <div className={styles.ctas}>
                             <Link href={getChampionshipRegisterUrl(locale)} className={styles.ctaPrimary}>

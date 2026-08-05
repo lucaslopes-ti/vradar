@@ -583,7 +583,7 @@
       "ctaRegister": "Inscrever meu time",
       "ctaTeams": "Ver times inscritos",
       "countdown": "Inscrições encerram em {days, plural, one {# dia} other {# dias}}",
-      "tournamentDate": "Torneio: {date}",
+      "tournamentDate": "Dia 13 Fase de Grupos • Dia 14 Finais",
       "slots": "{count} vagas restantes"
     },
     "bonus": {

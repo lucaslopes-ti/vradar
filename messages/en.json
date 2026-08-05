@@ -582,13 +582,11 @@
       "ctaRegister": "Register my team",
       "ctaTeams": "View registered teams",
       "countdown": "Registration closes in {days, plural, one {# day} other {# days}}",
-      "tournamentDate": "Tournament: {date}",
-      "slots": "{count} slots left"
+      "tournamentDate": "Day 13 Group Stage • Day 14 Finals",
     },
     "bonus": {
       "title": "VRadar Bonus",
       "text": "Every registered player gets free VRadar Premium during the tournament + 30 extra days to practice afterwards.",
-      "cta": "Download the app"
     },
     "prizes": {
       "title": "Prizes",
