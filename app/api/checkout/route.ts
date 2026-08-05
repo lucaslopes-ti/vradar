@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
         const pricing = getPricing(locale);
 
         const isBRL = locale === 'pt';
-        const origin = request.headers.get('origin') || 'https://vradar.com.br';
+        const origin = (process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || 'https://vradar.com.br').replace(/\/+$/, '');
 
         // Create Stripe Checkout session
         const session = await getStripe().checkout.sessions.create({
@@ -63,6 +63,7 @@ export async function POST(request: NextRequest) {
             cancel_url: `${origin}/${locale}/member`,
             customer_email: payload.email,
             metadata: {
+                type: 'product_license',
                 userId: payload.userId.toString(),
                 email: payload.email,
             },

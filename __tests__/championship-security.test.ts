@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { sql, getSql } from '@/lib/db';
-import { getStripe } from '@/lib/stripe';
+import { getMercadoPago } from '@/lib/mercadopago';
 import { getResend } from '@/lib/email';
 import { signToken, signAdminToken, AUTH_COOKIE_NAME, ADMIN_COOKIE_NAME } from '@/lib/auth';
 import { GET as getTeamDetail } from '@/app/api/championship/teams/[teamId]/route';
@@ -23,12 +23,12 @@ jest.mock('@/lib/db', () => {
     return { sql: mockSql, getSql: mockGetSql, __esModule: true };
 });
 
-jest.mock('@/lib/stripe', () => {
-    const mockCreateSession = jest.fn();
+jest.mock('@/lib/mercadopago', () => {
+    const mockCreatePreference = jest.fn();
     return {
-        getStripe: jest.fn(() => ({
-            checkout: { sessions: { create: mockCreateSession } },
-            webhooks: { constructEvent: jest.fn() },
+        getMercadoPago: jest.fn(() => ({
+            config: {},
+            preference: { create: mockCreatePreference },
         })),
         __esModule: true,
     };
@@ -47,10 +47,10 @@ jest.mock('@/lib/email', () => {
 
 const mockSql = sql as unknown as jest.Mock;
 const mockDb = getSql() as unknown as jest.Mock & { transaction: jest.Mock };
-const mockCreateSession = (getStripe() as unknown as {
-    checkout: { sessions: { create: jest.Mock } };
-    webhooks: { constructEvent: jest.Mock };
-}).checkout.sessions.create;
+const mockPreferenceCreate = (getMercadoPago() as unknown as {
+    config: unknown;
+    preference: { create: jest.Mock };
+}).preference.create;
 const mockSendEmail = (getResend() as unknown as { emails: { send: jest.Mock } }).emails.send;
 
 process.env.JWT_SECRET = 'vradar-test-jwt-secret';
@@ -67,6 +67,7 @@ const activeChampionship = {
     id: 1,
     slug: 'vradar-cup-2026',
     name: 'VRadar Cup 2026',
+    inscription_fee_cents: 5000,
     registration_opens_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
     registration_closes_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
     max_teams: 32,
@@ -143,7 +144,7 @@ function adminRequest(cookieName: string, token: string, body: Record<string, un
     });
 }
 
-/** Sets up the full DB/Stripe chain for a successful team registration. */
+/** Sets up the full DB/Mercado Pago chain for a successful team registration. */
 function setupRegisterFlow() {
     mockSql.mockResolvedValueOnce([activeChampionship]);
     mockDb.mockResolvedValueOnce([]); // user already has a confirmed team?
@@ -151,9 +152,9 @@ function setupRegisterFlow() {
     mockDb.mockResolvedValueOnce([]); // name conflict pre-check
     mockDb.mockResolvedValueOnce([{ max_teams: 32 }]); // FOR UPDATE (transaction item 1)
     mockDb.mockResolvedValueOnce([{ id: 1 }]); // conditional INSERT (transaction item 2)
-    mockCreateSession.mockResolvedValueOnce({
-        id: 'cs_test_123',
-        url: 'https://checkout.stripe.com/c/pay/cs_test_123',
+    mockPreferenceCreate.mockResolvedValueOnce({
+        id: 'pref_test_123',
+        init_point: 'https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123',
     });
 }
 
@@ -408,9 +409,78 @@ describe('POST /api/championship/teams — missing Origin header (CSRF posture)'
         const data = await res.json();
 
         expect(res.status).toBe(200);
-        expect(data.checkoutUrl).toBe('https://checkout.stripe.com/c/pay/cs_test_123');
-        // The success_url falls back to the default origin
-        expect(mockCreateSession.mock.calls[0][0].success_url).toContain('https://vradar.com.br');
+        expect(data.checkoutUrl).toBe('https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123');
+        // The MP preference URLs fall back to the default origin
+        expect(mockPreferenceCreate.mock.calls[0][0].body.back_urls.success).toContain('https://vradar.com.br');
+        expect(mockPreferenceCreate.mock.calls[0][0].body.notification_url).toBe('https://vradar.com.br/api/webhook/mercadopago');
+    });
+
+    it('uses the trusted origin (not a malicious Origin header) for the MP preference URLs', async () => {
+        setupRegisterFlow();
+        const req = new NextRequest('http://localhost/api/championship/teams', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                cookie: `${AUTH_COOKIE_NAME}=${captainToken}`,
+                origin: 'https://evil.example.com',
+            },
+            body: JSON.stringify(validRegisterBody()),
+        });
+
+        const res = await registerTeam(req);
+        const data = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(data.checkoutUrl).toBe('https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123');
+        const body = mockPreferenceCreate.mock.calls[0][0].body;
+        // back_urls and notification_url must be built from the trusted origin only
+        expect(body.back_urls.success).toContain('https://vradar.com.br');
+        expect(body.back_urls.success).not.toContain('evil.example.com');
+        expect(body.notification_url).toBe('https://vradar.com.br/api/webhook/mercadopago');
+    });
+});
+
+// ────────────────────────────────────────────
+// POST /api/championship/teams — Mercado Pago preference invariants
+// ────────────────────────────────────────────
+
+describe('POST /api/championship/teams — Mercado Pago preference invariants', () => {
+    it('creates a Mercado Pago preference (not Stripe) with the championship fee and external_reference=teamId', async () => {
+        setupRegisterFlow();
+        const res = await registerTeam(registerRequest(captainToken, validRegisterBody()));
+        const data = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(data.teamId).toBe(1);
+        expect(data.checkoutUrl).toBe('https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123');
+
+        // The team is paid via Mercado Pago Checkout Pro, never via Stripe
+        expect(mockPreferenceCreate).toHaveBeenCalledTimes(1);
+        const body = mockPreferenceCreate.mock.calls[0][0].body;
+
+        // Fee comes from championship.inscription_fee_cents (5000 cents = R$ 50)
+        expect(body.items).toHaveLength(1);
+        expect(body.items[0]).toMatchObject({
+            id: '1',
+            quantity: 1,
+            unit_price: 50,
+            currency_id: 'BRL',
+        });
+
+        // external_reference is the teamId; metadata keeps type/team/championship/user
+        expect(body.external_reference).toBe('1');
+        expect(body.metadata).toMatchObject({
+            type: 'championship_team',
+            teamId: '1',
+            championshipId: '1',
+            userId: '1',
+        });
+
+        // The payment notification goes to the Mercado Pago webhook on the trusted origin
+        expect(body.notification_url).toBe('https://vradar.com.br/api/webhook/mercadopago');
+        // back_urls are built from the trusted origin, not the request Origin header
+        expect(body.back_urls.success).toBe('https://vradar.com.br/pt/torneio-valorant/sucesso?team_id=1');
+        expect(body.back_urls.failure).toBe('https://vradar.com.br/pt/torneio-valorant/inscrever');
     });
 });
 

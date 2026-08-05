@@ -69,7 +69,7 @@ function completedChampionshipEvent(teamId?: string): Record<string, unknown> {
     };
 }
 
-function completedUserPaymentEvent(): Record<string, unknown> {
+function completedProductLicenseEvent(): Record<string, unknown> {
     return {
         type: 'checkout.session.completed',
         data: {
@@ -77,13 +77,13 @@ function completedUserPaymentEvent(): Record<string, unknown> {
                 id: 'cs_user_123',
                 customer: 'cus_user_789',
                 payment_intent: 'pi_user_456',
-                metadata: { userId: '1', email: 'user@test.com' },
+                metadata: { type: 'product_license', userId: '1', email: 'user@test.com' },
             },
         },
     };
 }
 
-function abandonedChampionshipEvent(type: 'checkout.session.expired' | 'checkout.session.async_payment_failed'): Record<string, unknown> {
+function nonCompletedEvent(type: string): Record<string, unknown> {
     return {
         type,
         data: {
@@ -134,40 +134,26 @@ describe('POST /api/webhook — signature validation', () => {
 });
 
 // ────────────────────────────────────────────
-// Championship team payment handling
+// Championship team sessions are ignored here (paid via Mercado Pago)
 // ────────────────────────────────────────────
 
-describe('POST /api/webhook — championship team payment', () => {
-    it('marks the team as paid and pending_approval, stores the intent, and emails the captain', async () => {
+describe('POST /api/webhook — championship_team sessions are ignored (Mercado Pago only)', () => {
+    it('ignores a completed championship_team session without UPDATE or email', async () => {
         mockConstructEvent.mockReturnValue(completedChampionshipEvent('5'));
-        mockSql.mockResolvedValueOnce([{ id: 5, name: 'Test Team', contact_email: 'cap@test.com' }]);
 
         const res = await webhookPost(webhookRequest(completedChampionshipEvent('5'), 'valid-sig'));
         const data = await res.json();
 
         expect(res.status).toBe(200);
         expect(data.received).toBe(true);
-
-        // SELECT + UPDATE
-        expect(mockSql).toHaveBeenCalledTimes(2);
-        const updateCall = mockSql.mock.calls[1];
-        const updateSql = sqlText(updateCall);
-        expect(updateSql).toContain('UPDATE teams');
-        expect(updateSql).toContain("payment_status = 'paid'");
-        expect(updateSql).toContain("status = 'pending_approval'");
-        expect(updateSql).toContain('stripe_payment_intent_id');
-        expect(updateSql).toContain('AND payment_status');
-        // Bound params: [payment_intent_id, team_id]
-        expect(updateCall[1]).toBe('pi_test_456');
-        expect(updateCall[2]).toBe(5);
-
-        // Confirmation email sent to the captain
-        expect(mockSendEmail).toHaveBeenCalledTimes(1);
-        expect(mockSendEmail.mock.calls[0][0].to).toEqual(['cap@test.com']);
-        expect(mockSendEmail.mock.calls[0][0].subject).toContain('Inscrição recebida');
+        // This Stripe webhook never marks championship_team rows as paid — that is
+        // handled exclusively by /api/webhook/mercadopago.
+        expect(mockSql).not.toHaveBeenCalled();
+        expect(mockSendEmail).not.toHaveBeenCalled();
+        expect(console.log).toHaveBeenCalled();
     });
 
-    it('logs and returns 200 when the teamId metadata is missing', async () => {
+    it('logs and returns 200 when the championship_team session is missing the teamId metadata', async () => {
         mockConstructEvent.mockReturnValue(completedChampionshipEvent());
 
         const res = await webhookPost(webhookRequest(completedChampionshipEvent(), 'valid-sig'));
@@ -176,10 +162,10 @@ describe('POST /api/webhook — championship team payment', () => {
         expect(res.status).toBe(200);
         expect(data.received).toBe(true);
         expect(mockSql).not.toHaveBeenCalled();
-        expect(console.error).toHaveBeenCalled();
+        expect(mockSendEmail).not.toHaveBeenCalled();
     });
 
-    it('logs and returns 200 when the teamId metadata is invalid', async () => {
+    it('logs and returns 200 when the championship_team session has an invalid teamId', async () => {
         mockConstructEvent.mockReturnValue(completedChampionshipEvent('abc'));
 
         const res = await webhookPost(webhookRequest(completedChampionshipEvent('abc'), 'valid-sig'));
@@ -188,53 +174,19 @@ describe('POST /api/webhook — championship team payment', () => {
         expect(res.status).toBe(200);
         expect(data.received).toBe(true);
         expect(mockSql).not.toHaveBeenCalled();
-        expect(console.error).toHaveBeenCalled();
-    });
-
-    it('logs and returns 200 when the team does not exist', async () => {
-        mockConstructEvent.mockReturnValue(completedChampionshipEvent('5'));
-        mockSql.mockResolvedValueOnce([]);
-
-        const res = await webhookPost(webhookRequest(completedChampionshipEvent('5'), 'valid-sig'));
-        const data = await res.json();
-
-        expect(res.status).toBe(200);
-        expect(data.received).toBe(true);
-        expect(mockSql).toHaveBeenCalledTimes(1); // only the SELECT
-        expect(console.error).toHaveBeenCalled();
-    });
-
-    it('is idempotent on re-delivery: the UPDATE keeps the payment_status guard', async () => {
-        // First delivery: team is still pending
-        mockConstructEvent.mockReturnValue(completedChampionshipEvent('5'));
-        mockSql.mockResolvedValueOnce([{ id: 5, name: 'Test Team', contact_email: 'cap@test.com' }]);
-        const first = await webhookPost(webhookRequest(completedChampionshipEvent('5'), 'valid-sig'));
-        expect(first.status).toBe(200);
-        expect(mockSendEmail).toHaveBeenCalledTimes(1);
-
-        // Re-delivery: the team is already paid. The UPDATE is issued with
-        // `AND payment_status = 'pending'`, so a real DB would match 0 rows.
-        jest.clearAllMocks();
-        mockSql.mockResolvedValueOnce([{ id: 5, name: 'Test Team', contact_email: 'cap@test.com', payment_status: 'paid' }]);
-
-        const second = await webhookPost(webhookRequest(completedChampionshipEvent('5'), 'valid-sig'));
-        expect(second.status).toBe(200);
-
-        const updateCall = mockSql.mock.calls.find((c) => sqlText(c).includes('UPDATE teams'));
-        expect(updateCall).toBeDefined();
-        expect(sqlText(updateCall as unknown[])).toContain("AND payment_status = 'pending'");
+        expect(mockSendEmail).not.toHaveBeenCalled();
     });
 });
 
 // ────────────────────────────────────────────
-// Existing user payment flow (unchanged)
+// Product license (Stripe) payment flow
 // ────────────────────────────────────────────
 
-describe('POST /api/webhook — existing user payment flow', () => {
-    it('keeps the user payment flow for sessions without championship_team metadata', async () => {
-        mockConstructEvent.mockReturnValue(completedUserPaymentEvent());
+describe('POST /api/webhook — product license payment flow', () => {
+    it('updates the user and notifies support for a product_license session', async () => {
+        mockConstructEvent.mockReturnValue(completedProductLicenseEvent());
 
-        const res = await webhookPost(webhookRequest(completedUserPaymentEvent(), 'valid-sig'));
+        const res = await webhookPost(webhookRequest(completedProductLicenseEvent(), 'valid-sig'));
         const data = await res.json();
 
         expect(res.status).toBe(200);
@@ -256,22 +208,22 @@ describe('POST /api/webhook — existing user payment flow', () => {
 });
 
 // ────────────────────────────────────────────
-// Abandoned / failed championship checkouts
+// Other Stripe event types are acknowledged without side effects
 // ────────────────────────────────────────────
 
-describe('POST /api/webhook — abandoned or failed championship checkouts', () => {
-    it.each(['checkout.session.expired', 'checkout.session.async_payment_failed'] as const)(
-        'logs and returns 200 for %s (no DB change, user can retry)',
+describe('POST /api/webhook — non-completed events are acknowledged without side effects', () => {
+    it.each(['checkout.session.expired', 'checkout.session.async_payment_failed', 'charge.refunded'])(
+        'returns 200 for %s (no DB change, no email)',
         async (eventType) => {
-            mockConstructEvent.mockReturnValue(abandonedChampionshipEvent(eventType));
+            mockConstructEvent.mockReturnValue(nonCompletedEvent(eventType));
 
-            const res = await webhookPost(webhookRequest(abandonedChampionshipEvent(eventType), 'valid-sig'));
+            const res = await webhookPost(webhookRequest(nonCompletedEvent(eventType), 'valid-sig'));
             const data = await res.json();
 
             expect(res.status).toBe(200);
             expect(data.received).toBe(true);
             expect(mockSql).not.toHaveBeenCalled();
-            expect(console.log).toHaveBeenCalled();
+            expect(mockSendEmail).not.toHaveBeenCalled();
         }
     );
 });

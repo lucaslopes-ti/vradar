@@ -55,7 +55,7 @@ function championshipEmailHtml(title: string, contentHtml: string): string {
 }
 
 /**
- * Sent right after the Stripe payment is confirmed (checkout.session.completed).
+ * Sent right after the Mercado Pago payment is confirmed (webhook mercadopago).
  * Tells the captain the registration was received and is awaiting approval.
  */
 export async function sendTeamPaymentReceivedEmail(contactEmail: string, teamName: string) {

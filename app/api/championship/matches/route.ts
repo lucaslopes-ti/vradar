@@ -47,26 +47,15 @@ export async function GET(request: NextRequest) {
             return empty;
         }
 
-        const params: unknown[] = [championship.id];
-        let where = 'm.championship_id = $1';
-        if (round !== null) {
-            params.push(round);
-            where += ` AND m.round_number = $${params.length}`;
-        }
-        if (status) {
-            params.push(status);
-            where += ` AND m.status = $${params.length}`;
-        }
+        const query = status && round !== null
+            ? db`SELECT m.id, m.round_number, m.match_number, m.team_a_id, m.team_b_id, m.score_a, m.score_b, m.status, m.scheduled_at, m.completed_at, m.winner_team_id, m.map_results FROM championship_matches m WHERE m.championship_id = ${championship.id} AND m.round_number = ${round} AND m.status = ${status} ORDER BY m.round_number, m.match_number`
+            : status
+            ? db`SELECT m.id, m.round_number, m.match_number, m.team_a_id, m.team_b_id, m.score_a, m.score_b, m.status, m.scheduled_at, m.completed_at, m.winner_team_id, m.map_results FROM championship_matches m WHERE m.championship_id = ${championship.id} AND m.status = ${status} ORDER BY m.round_number, m.match_number`
+            : round !== null
+            ? db`SELECT m.id, m.round_number, m.match_number, m.team_a_id, m.team_b_id, m.score_a, m.score_b, m.status, m.scheduled_at, m.completed_at, m.winner_team_id, m.map_results FROM championship_matches m WHERE m.championship_id = ${championship.id} AND m.round_number = ${round} ORDER BY m.round_number, m.match_number`
+            : db`SELECT m.id, m.round_number, m.match_number, m.team_a_id, m.team_b_id, m.score_a, m.score_b, m.status, m.scheduled_at, m.completed_at, m.winner_team_id, m.map_results FROM championship_matches m WHERE m.championship_id = ${championship.id} ORDER BY m.round_number, m.match_number`;
 
-        const matches = await db.query(
-            `SELECT m.id, m.round_number, m.match_number, m.team_a_id, m.team_b_id,
-                    m.score_a, m.score_b, m.status, m.scheduled_at, m.completed_at,
-                    m.winner_team_id, m.map_results
-             FROM championship_matches m
-             WHERE ${where}
-             ORDER BY m.round_number, m.match_number`,
-            params,
-        );
+        const matches = await query;
 
         const teams = await db`
             SELECT id, name, tag, logo_url

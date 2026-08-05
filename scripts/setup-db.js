@@ -79,6 +79,8 @@ async function main() {
                 payment_status VARCHAR(32) NOT NULL DEFAULT 'pending',
                 stripe_session_id VARCHAR(255),
                 stripe_payment_intent_id VARCHAR(255),
+                mp_preference_id VARCHAR(255),
+                mp_payment_id VARCHAR(255),
                 paid_at TIMESTAMPTZ,
                 approved_at TIMESTAMPTZ,
                 rejected_reason TEXT,
@@ -120,6 +122,14 @@ async function main() {
 
         // ── teams (extensions) ──
         console.log('Extending teams table (payment tracking)...');
+        // Mercado Pago columns (championship payments). Legacy Stripe columns
+        // above are kept for historical records.
+        await sql`
+            ALTER TABLE teams ADD COLUMN IF NOT EXISTS mp_preference_id VARCHAR(255);
+        `;
+        await sql`
+            ALTER TABLE teams ADD COLUMN IF NOT EXISTS mp_payment_id VARCHAR(255);
+        `;
         await sql`
             ALTER TABLE teams ADD COLUMN IF NOT EXISTS amount_paid_cents INT;
         `;

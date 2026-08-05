@@ -31,6 +31,23 @@ export async function POST(request: NextRequest) {
         const stripe = getStripe();
         const session = await stripe.checkout.sessions.retrieve(session_id);
 
+        // This endpoint confirms product/license (Stripe) payments only.
+        // Championship sessions or sessions owned by another user must never
+        // mark this user as paid — no UPDATE in those cases.
+        const metadata = session.metadata;
+        if (metadata?.type !== 'product_license') {
+            return NextResponse.json(
+                { status: 'error', message: 'Sessão de pagamento inválida' },
+                { status: 403 }
+            );
+        }
+        if (!metadata.userId || String(metadata.userId) !== String(payload.userId)) {
+            return NextResponse.json(
+                { status: 'error', message: 'Sessão de pagamento inválida' },
+                { status: 403 }
+            );
+        }
+
         if (session.payment_status === 'paid') {
             const customerId = session.customer as string;
 

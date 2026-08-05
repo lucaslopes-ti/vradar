@@ -57,7 +57,8 @@ function isValidTag(tag: string): boolean {
 export default function RegisterPage() {
     const t = useTranslations('championship');
     const locale = useLocale();
-    const pricing = getChampionshipPricing(locale);
+    // Mercado Pago championship checkout is BRL-only.
+    const pricing = getChampionshipPricing('pt');
 
     const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
     const [team, setTeam] = useState<TeamFormData>({
@@ -120,48 +121,48 @@ export default function RegisterPage() {
         const errors: Record<string, string> = {};
 
         if (team.team_name.trim().length < 2) {
-            errors.team_name = 'Nome do time muito curto';
+            errors.team_name = t('validation.required');
         }
         if (team.team_tag.trim().length < 2 || team.team_tag.trim().length > 8) {
-            errors.team_tag = 'Tag deve ter 2 a 8 caracteres';
+            errors.team_tag = t('validation.required');
         } else if (!isValidTag(team.team_tag.trim())) {
-            errors.team_tag = 'Tag só pode conter letras e números';
+            errors.team_tag = t('validation.tagInvalid');
         }
         if (!isValidEmail(team.contact_email.trim())) {
-            errors.contact_email = 'Email inválido';
+            errors.contact_email = t('validation.emailInvalid');
         }
         if (team.logo_url.trim() && !team.logo_url.trim().startsWith('http')) {
-            errors.logo_url = 'URL inválida';
+            errors.logo_url = t('validation.logoInvalid');
         }
 
         const captainCount = players.filter(p => p.role === 'captain').length;
         const starterCount = players.filter(p => p.role === 'starter').length;
         const reserveCount = players.filter(p => p.role === 'reserve').length;
 
-        if (captainCount !== 1) errors.players = 'Time deve ter exatamente 1 capitão';
-        if (starterCount !== 4) errors.players = 'Time deve ter exatamente 4 titulares';
-        if (reserveCount > 1) errors.players = 'Time pode ter no máximo 1 reserva';
+        if (captainCount !== 1) errors.players = t('validation.captainCount');
+        if (starterCount !== 4) errors.players = t('validation.starterCount');
+        if (reserveCount > 1) errors.players = t('validation.reserveCount');
 
         players.forEach((p, idx) => {
             const prefix = `player-${idx}`;
-            if (!p.full_name.trim()) errors[`${prefix}-full_name`] = 'Nome completo é obrigatório';
-            if (!p.valorant_nick.trim()) errors[`${prefix}-valorant_nick`] = 'Nick no Valorant é obrigatório';
-            if (!p.riot_id.trim()) errors[`${prefix}-riot_id`] = 'Riot ID é obrigatório';
-            if (!p.rank) errors[`${prefix}-rank`] = 'Rank é obrigatório';
+            if (!p.full_name.trim()) errors[`${prefix}-full_name`] = t('validation.required');
+            if (!p.valorant_nick.trim()) errors[`${prefix}-valorant_nick`] = t('validation.required');
+            if (!p.riot_id.trim()) errors[`${prefix}-riot_id`] = t('validation.required');
+            if (!p.rank) errors[`${prefix}-rank`] = t('validation.required');
             if (!p.email.trim()) {
-                errors[`${prefix}-email`] = 'Email é obrigatório';
+                errors[`${prefix}-email`] = t('validation.required');
             } else if (!isValidEmail(p.email.trim())) {
-                errors[`${prefix}-email`] = 'Email inválido';
+                errors[`${prefix}-email`] = t('validation.emailInvalid');
             }
         });
 
         if (!consentAccepted) {
-            errors.consent = 'Você precisa aceitar o Regulamento e o Termo LGPD';
+            errors.consent = t('validation.required');
         }
 
         setValidationErrors(errors);
         return Object.keys(errors).length === 0;
-    }, [team, players, consentAccepted]);
+    }, [team, players, consentAccepted, t]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();

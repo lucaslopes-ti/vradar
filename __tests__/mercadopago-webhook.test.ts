@@ -1,0 +1,252 @@
+import { NextRequest } from 'next/server';
+import { sql } from '@/lib/db';
+import { Payment, WebhookSignatureValidator } from 'mercadopago';
+import { sendTeamPaymentReceivedEmail } from '@/app/api/championship/team-emails';
+import { POST as mpWebhookPost } from '@/app/api/webhook/mercadopago/route';
+
+// ── Mocks (hoisted by ts-jest, so they apply to the route import above) ──
+
+jest.mock('@/lib/db', () => {
+    const mockSql = jest.fn();
+    const mockGetSql = jest.fn(() => jest.fn());
+    return { sql: mockSql, getSql: mockGetSql, __esModule: true };
+});
+
+jest.mock('@/lib/mercadopago', () => {
+    return {
+        getMercadoPago: jest.fn(() => ({ config: { accessToken: 'TEST_TOKEN' } })),
+        __esModule: true,
+    };
+});
+
+jest.mock('mercadopago', () => {
+    const mockPaymentGet = jest.fn();
+    const mockValidate = jest.fn();
+    return {
+        Payment: Object.assign(jest.fn(() => ({ get: mockPaymentGet })), {
+            __mockPaymentGet: mockPaymentGet,
+        }),
+        WebhookSignatureValidator: Object.assign({ validate: mockValidate }, {
+            __mockValidate: mockValidate,
+        }),
+        __esModule: true,
+    };
+});
+
+jest.mock('@/app/api/championship/team-emails', () => {
+    const mockSendTeamPaymentReceivedEmail = jest.fn();
+    return { sendTeamPaymentReceivedEmail: mockSendTeamPaymentReceivedEmail, __esModule: true };
+});
+
+// ── Test doubles ──
+
+const mockSql = sql as unknown as jest.Mock;
+const MockPayment = Payment as unknown as jest.Mock & { __mockPaymentGet: jest.Mock };
+const mockPaymentGet = MockPayment.__mockPaymentGet;
+const mockValidate = (WebhookSignatureValidator as unknown as {
+    validate: jest.Mock;
+    __mockValidate: jest.Mock;
+}).__mockValidate;
+const mockSendTeamEmail = sendTeamPaymentReceivedEmail as unknown as jest.Mock;
+
+process.env.MERCADOPAGO_WEBHOOK_SECRET = 'test-webhook-secret';
+
+function sqlText(call: unknown[]): string {
+    return (call[0] as readonly string[]).join('?');
+}
+
+function mpRequest(dataId: string, type: string = 'payment'): NextRequest {
+    return new NextRequest(`http://localhost/api/webhook/mercadopago?type=${type}&data.id=${dataId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'x-signature': 'ts=1,v1=abc123',
+            'x-request-id': 'req_test_1',
+        },
+        body: JSON.stringify({ type, data: { id: dataId } }),
+    });
+}
+
+function approvedPayment(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+    return {
+        id: 123456,
+        status: 'approved',
+        external_reference: '5',
+        currency_id: 'BRL',
+        transaction_amount: 50,
+        metadata: { preference_id: 'pref_test_123' },
+        ...overrides,
+    };
+}
+
+function mpTeamRow(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+    return {
+        id: 5,
+        name: 'Test Team',
+        contact_email: 'cap@test.com',
+        mp_preference_id: 'pref_test_123',
+        inscription_fee_cents: 5000,
+        ...overrides,
+    };
+}
+
+beforeEach(() => {
+    jest.clearAllMocks();
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    process.env.MERCADOPAGO_WEBHOOK_SECRET = 'test-webhook-secret';
+    mockSql.mockResolvedValue([]);
+    mockValidate.mockImplementation(() => {}); // signature valid by default
+});
+
+afterEach(() => {
+    jest.restoreAllMocks();
+});
+
+// ────────────────────────────────────────────
+// POST /api/webhook/mercadopago
+// ────────────────────────────────────────────
+
+describe('POST /api/webhook/mercadopago', () => {
+    it('returns 500 when MERCADOPAGO_WEBHOOK_SECRET is not configured', async () => {
+        delete process.env.MERCADOPAGO_WEBHOOK_SECRET;
+
+        const res = await mpWebhookPost(mpRequest('123456'));
+        const data = await res.json();
+
+        expect(res.status).toBe(500);
+        expect(data.error).toBe('Webhook not configured');
+        expect(mockValidate).not.toHaveBeenCalled();
+        expect(mockPaymentGet).not.toHaveBeenCalled();
+        expect(mockSql).not.toHaveBeenCalled();
+    });
+
+    it('returns 401 and performs no work when the x-signature header is missing', async () => {
+        // The mocked validator rejects — same path the real validator takes on
+        // a missing/invalid signature, so no HMAC is computed in the test.
+        mockValidate.mockImplementation(() => {
+            throw new Error('Invalid signature');
+        });
+
+        const req = new NextRequest('http://localhost/api/webhook/mercadopago?type=payment&data.id=123456', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: 'payment', data: { id: '123456' } }),
+        });
+
+        const res = await mpWebhookPost(req);
+        const data = await res.json();
+
+        expect(res.status).toBe(401);
+        expect(data.error).toBe('Invalid signature');
+        expect(mockPaymentGet).not.toHaveBeenCalled();
+        expect(mockSql).not.toHaveBeenCalled();
+        expect(mockSendTeamEmail).not.toHaveBeenCalled();
+    });
+
+    it('returns 401 and performs no work when the signature is invalid', async () => {
+        mockValidate.mockImplementation(() => {
+            throw new Error('Invalid signature');
+        });
+
+        const res = await mpWebhookPost(mpRequest('123456'));
+        const data = await res.json();
+
+        expect(res.status).toBe(401);
+        expect(data.error).toBe('Invalid signature');
+        expect(mockPaymentGet).not.toHaveBeenCalled();
+        expect(mockSql).not.toHaveBeenCalled();
+        expect(mockSendTeamEmail).not.toHaveBeenCalled();
+    });
+
+    it('marks the team as paid and emails the captain once for an approved payment', async () => {
+        mockPaymentGet.mockResolvedValueOnce(approvedPayment());
+        mockSql.mockResolvedValueOnce([mpTeamRow()]); // SELECT team + championship
+        mockSql.mockResolvedValueOnce([{ id: 5, name: 'Test Team', contact_email: 'cap@test.com' }]); // UPDATE RETURNING
+
+        const res = await mpWebhookPost(mpRequest('123456'));
+        const data = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(data.received).toBe(true);
+
+        // Signature validated against the data.id and the configured secret
+        expect(mockValidate).toHaveBeenCalledWith(expect.objectContaining({
+            dataId: '123456',
+            secret: 'test-webhook-secret',
+            toleranceSeconds: 300,
+        }));
+
+        // Payment confirmed via the Mercado Pago API with the payment id
+        expect(mockPaymentGet).toHaveBeenCalledTimes(1);
+        expect(mockPaymentGet).toHaveBeenCalledWith({ id: '123456' });
+
+        // SELECT team JOIN championship, bound teamId = external_reference = 5
+        expect(mockSql).toHaveBeenCalledTimes(2);
+        const selectCall = mockSql.mock.calls[0];
+        expect(sqlText(selectCall)).toContain('FROM teams t');
+        expect(sqlText(selectCall)).toContain('JOIN championships c');
+        expect(selectCall[1]).toBe(5);
+
+        // Guarded UPDATE flips pending → paid/pending_approval with RETURNING
+        const updateCall = mockSql.mock.calls[1];
+        const updateSql = sqlText(updateCall);
+        expect(updateSql).toContain('UPDATE teams');
+        expect(updateSql).toContain("payment_status = 'paid'");
+        expect(updateSql).toContain("status = 'pending_approval'");
+        expect(updateSql).toContain("AND payment_status = 'pending'");
+        expect(updateSql).toContain('RETURNING id, name, contact_email');
+        // Params: [mp_payment_id, amount_paid_cents, team_id]
+        expect(updateCall[1]).toBe('123456');
+        expect(updateCall[2]).toBe(5000);
+        expect(updateCall[3]).toBe(5);
+
+        // Confirmation email sent exactly once to the captain
+        expect(mockSendTeamEmail).toHaveBeenCalledTimes(1);
+        expect(mockSendTeamEmail).toHaveBeenCalledWith('cap@test.com', 'Test Team');
+    });
+
+    it('returns 200 without UPDATE/email when the paid amount diverges from the fee', async () => {
+        mockPaymentGet.mockResolvedValueOnce(approvedPayment({ transaction_amount: 99 }));
+        mockSql.mockResolvedValueOnce([mpTeamRow()]);
+
+        const res = await mpWebhookPost(mpRequest('123456'));
+
+        expect(res.status).toBe(200);
+        expect(mockSql).toHaveBeenCalledTimes(1); // only the SELECT
+        expect(mockSendTeamEmail).not.toHaveBeenCalled();
+    });
+
+    it('returns 200 without writing when the payment is not approved', async () => {
+        mockPaymentGet.mockResolvedValueOnce(approvedPayment({ status: 'pending' }));
+
+        const res = await mpWebhookPost(mpRequest('123456'));
+
+        expect(res.status).toBe(200);
+        expect(mockSql).not.toHaveBeenCalled();
+        expect(mockSendTeamEmail).not.toHaveBeenCalled();
+    });
+
+    it('is idempotent on re-delivery: UPDATE returning [] → 200 without a duplicate email', async () => {
+        mockPaymentGet.mockResolvedValueOnce(approvedPayment());
+        mockSql.mockResolvedValueOnce([mpTeamRow()]);
+        mockSql.mockResolvedValueOnce([]); // UPDATE RETURNING matched 0 rows (already processed)
+
+        const res = await mpWebhookPost(mpRequest('123456'));
+
+        expect(res.status).toBe(200);
+        expect(mockSql).toHaveBeenCalledTimes(2);
+        expect(mockSendTeamEmail).not.toHaveBeenCalled();
+    });
+
+    it('returns 200 without writing when the payment belongs to another preference', async () => {
+        mockPaymentGet.mockResolvedValueOnce(approvedPayment({ metadata: { preference_id: 'pref_other' } }));
+        mockSql.mockResolvedValueOnce([mpTeamRow()]);
+
+        const res = await mpWebhookPost(mpRequest('123456'));
+
+        expect(res.status).toBe(200);
+        expect(mockSql).toHaveBeenCalledTimes(1);
+        expect(mockSendTeamEmail).not.toHaveBeenCalled();
+    });
+});

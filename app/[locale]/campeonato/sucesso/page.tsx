@@ -109,15 +109,13 @@ export default async function SuccessPage({ params, searchParams }: { params: Pr
                         <div className={styles.videoCta}>
                             <div className={styles.videoCtaIcon} aria-hidden="true">🎥</div>
                             <h2 className={styles.videoCtaTitle}>
-                                {locale === 'pt' ? 'Próximo passo: enviar vídeos em Libras' : 'Next step: send Libras videos'}
+                                {t('success.nextStep')}
                             </h2>
                             <p className={styles.videoCtaDescription}>
-                                {locale === 'pt'
-                                    ? 'Cada jogador (incluindo você, o líder) precisa enviar um vídeo curto em Libras se apresentando. Os vídeos são revisados pela nossa equipe em até 48h e armazenados de forma criptografada.'
-                                    : 'Each player (including you, the leader) must send a short video in Libras introducing themselves. Videos are reviewed within 48h and stored encrypted.'}
+                                {t('success.description')}
                             </p>
                             <Link href={`/${locale}/campeonato/videos`} className={styles.videoCtaButton}>
-                                {locale === 'pt' ? 'Enviar vídeos agora →' : 'Send videos now →'}
+                                {t('success.button')} →
                             </Link>
                         </div>
 

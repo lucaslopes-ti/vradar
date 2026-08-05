@@ -171,7 +171,9 @@ export default async function ChampionshipPage({ params }: { params: Promise<{ l
     const { locale } = await params;
     const t = await getTranslations({ locale, namespace: 'campeonato' });
     const info = await getChampionshipInfo();
-    const pricing = getChampionshipPricing(locale);
+    // Mercado Pago championship checkout is BRL-only; keep the displayed fee
+    // aligned with the amount sent by the registration API.
+    const pricing = getChampionshipPricing('pt');
     const slotsLeft = Math.max(0, info.max_teams - info.registered_count);
     const daysLeft = daysUntil(info.registration_closes_at);
     const tournamentDate = formatDate(info.starts_at, locale);

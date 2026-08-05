@@ -671,20 +671,20 @@
           "text": "The captain logs in or creates a VRadar account."
         },
         {
-          "title": "Registers the team",
-          "text": "Fills in team and player details for all 5 players (4 starters + 1 optional reserve)."
+          "title": "Captain registers the team",
+          "text": "The captain must insert the team first, filling in the details of all players."
         },
         {
-          "title": "Each player sends a video",
-          "text": "All players record a short video introducing themselves in Libras."
+          "title": "Players log in and send video",
+          "text": "All players must log in and send their Libras video. Their status waits for the video, and then stays pending until admin review."
         },
         {
-          "title": "Admin review",
-          "text": "Our team confirms that everyone is part of the deaf community."
+          "title": "Admin reviews videos",
+          "text": "The admin approves the player's participation only after watching and validating their video."
         },
         {
           "title": "Team confirmed",
-          "text": "After approval, the spot is guaranteed and the team enters the bracket."
+          "text": "After all videos are approved by the admin, the team's spot is guaranteed."
         }
       ],
       "video": {
@@ -847,10 +847,24 @@
         "generic": "Failed to register team. Please try again."
       }
     },
+    "validation": {
+      "required": "Required field",
+      "emailInvalid": "Invalid email",
+      "tagInvalid": "The tag may only contain letters and numbers (no spaces)",
+      "logoInvalid": "The logo URL must start with http:// or https://",
+      "captainCount": "Exactly 1 captain is required",
+      "starterCount": "Exactly 4 starters are required",
+      "reserveCount": "At most 1 reserve is allowed",
+      "minPlayers": "You must add at least the leader and 4 starters",
+      "discordFormat": "Discord must be in the format name#1234 or just name"
+    },
     "success": {
       "title": "Registration received!",
       "subtitle": "Your team has been registered and payment is being processed.",
       "next": "You will receive an email once payment is confirmed and your registration is approved by the organization.",
+      "nextStep": "Next step: send Libras videos",
+      "description": "Your registration is paid. Now, all players must submit their verification videos.",
+      "button": "Access video portal",
       "viewTeams": "View registered teams"
     },
     "teams": {
@@ -862,6 +876,69 @@
       "rank": "Rank",
       "register": "Register my team",
       "slotsLeft": "{count} slots left"
+    },
+    "videos": {
+      "title": "Libras Videos",
+      "teamSubtitle": "Team {name} ({tag})",
+      "loadingTeam": "Loading your team...",
+      "loading": "Loading...",
+      "counters": {
+        "sent": "Sent",
+        "approved": "Approved"
+      },
+      "refresh": {
+        "button": "↻ Refresh",
+        "refreshing": "Refreshing..."
+      },
+      "errors": {
+        "loadFailed": "Failed to load team data",
+        "retry": "Try again"
+      },
+      "allValidated": {
+        "title": "All videos approved!",
+        "text": "Your team is confirmed for the cup."
+      },
+      "players": {
+        "ariaLabel": "Players"
+      },
+      "roles": {
+        "captain": "Captain",
+        "starter": "Starter",
+        "reserve": "Reserve"
+      },
+      "status": {
+        "missing": "Awaiting video",
+        "pending": "In review",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "deleted": "Deleted"
+      },
+      "approved": {
+        "text": "Video approved on {date}"
+      },
+      "rejected": {
+        "title": "Video rejected",
+        "noReason": "No reason provided."
+      },
+      "pending": {
+        "text": "Video sent, awaiting team review (up to 48h)."
+      },
+      "upload": {
+        "send": "Send video",
+        "replace": "Replace video"
+      },
+      "deadline": {
+        "title": "Deadline",
+        "sendBy": "Send all videos by {date}"
+      },
+      "privacy": {
+        "title": "Privacy",
+        "text": "Your videos are stored encrypted and automatically deleted within 7 days after the tournament ends, per LGPD.",
+        "link": "View privacy policy"
+      },
+      "sidebar": {
+        "ariaLabel": "Information"
+      }
     },
     "info": {
       "registrationClosed": "Registration closed",

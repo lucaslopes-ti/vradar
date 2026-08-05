@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sql, getSql } from '@/lib/db';
 import { verifyToken, AUTH_COOKIE_NAME } from '@/lib/auth';
-import { getStripe } from '@/lib/stripe';
-import { getChampionshipPricing } from '@/lib/pricing';
+import { getMercadoPago } from '@/lib/mercadopago';
 import { teamRegisterSchema } from '@/lib/api-types';
 import { getChampionshipRegisterUrl, getChampionshipSuccessUrl } from '@/lib/championship-urls';
+
+// Trusted, configured origin used for redirect/notification URLs. The
+// client-controlled Origin header must never be used for building these URLs.
+function getAppOrigin(): string {
+    return (process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || 'https://vradar.com.br').replace(/\/+$/, '');
+}
 
 function mapTeam(team: Record<string, unknown>) {
     return {
@@ -102,7 +107,7 @@ export async function GET(request: NextRequest) {
     }
 }
 
-// POST /api/championship/teams — Register a team and create the Stripe checkout session
+// POST /api/championship/teams — Register a team and create the Mercado Pago preference
 export async function POST(request: NextRequest) {
     try {
         // Auth check
@@ -194,6 +199,7 @@ export async function POST(request: NextRequest) {
             WHERE championship_id = ${championship.id}
               AND captain_user_id = ${payload.userId}
               AND status = 'pending_payment'
+              AND mp_preference_id IS NULL
         `;
 
         // Pre-check: name conflict
@@ -268,53 +274,61 @@ export async function POST(request: NextRequest) {
             `;
         }
 
-        // Create Stripe checkout session
-        const pricing = getChampionshipPricing(locale);
-        const origin = request.headers.get('origin') || 'https://vradar.com.br';
+        // Create Mercado Pago preference. Single source of truth for the fee:
+        // championship.inscription_fee_cents (default R$ 50 = 5000 cents).
+        const origin = getAppOrigin();
+        const feeCents = Number(championship.inscription_fee_cents) > 0
+            ? Number(championship.inscription_fee_cents)
+            : 5000;
 
-        let session;
+        let preferenceRes;
         try {
-            session = await getStripe().checkout.sessions.create({
-                payment_method_types: ['card'],
-                line_items: [
-                    {
-                        price_data: {
-                            currency: pricing.currency,
-                            product_data: {
-                                name: `${championship.name} - Inscrição do time ${team_name}`,
-                                description: 'Taxa de inscrição por time',
-                            },
-                            unit_amount: pricing.amount,
-                        },
-                        quantity: 1,
+            const { preference } = getMercadoPago();
+            preferenceRes = await preference.create({
+                body: {
+                    items: [
+                        {
+                            id: championship.id.toString(),
+                            title: `${championship.name} - Inscrição do time ${team_name}`,
+                            description: 'Taxa de inscrição por time',
+                            quantity: 1,
+                            unit_price: feeCents / 100,
+                            currency_id: 'BRL',
+                        }
+                    ],
+                    payer: {
+                        email: contact_email,
                     },
-                ],
-                mode: 'payment',
-                success_url: `${origin}${getChampionshipSuccessUrl(locale)}?team_id=${teamId}&session_id={CHECKOUT_SESSION_ID}`,
-                cancel_url: `${origin}${getChampionshipRegisterUrl(locale)}`,
-                customer_email: contact_email,
-                metadata: {
-                    type: 'championship_team',
-                    teamId: teamId.toString(),
-                    championshipId: championship.id.toString(),
-                    userId: payload.userId.toString(),
-                },
+                    back_urls: {
+                        success: `${origin}${getChampionshipSuccessUrl(locale)}?team_id=${teamId}`,
+                        failure: `${origin}${getChampionshipRegisterUrl(locale)}`,
+                        pending: `${origin}${getChampionshipRegisterUrl(locale)}`,
+                    },
+                    auto_return: 'approved',
+                    external_reference: teamId.toString(),
+                    metadata: {
+                        type: 'championship_team',
+                        teamId: teamId.toString(),
+                        championshipId: championship.id.toString(),
+                        userId: payload.userId.toString(),
+                    },
+                    notification_url: `${origin}/api/webhook/mercadopago`,
+                }
             });
-        } catch (stripeError) {
-            // Team already exists with status=pending_payment so the user can retry
-            console.error(`[championship] Team ${teamId} created but Stripe checkout session failed:`, stripeError);
+        } catch (mpError) {
+            console.error(`[championship] Team ${teamId} created but MP preference failed:`, mpError);
             return NextResponse.json(
                 { status: 'error', message: 'Erro ao criar sessão de pagamento. Tente novamente.' },
                 { status: 500 }
             );
         }
 
-        // Store the session id on the team
-        await sql`UPDATE teams SET stripe_session_id = ${session.id} WHERE id = ${teamId}`;
+        // Store the MP preference id on the team
+        await sql`UPDATE teams SET mp_preference_id = ${preferenceRes.id} WHERE id = ${teamId}`;
 
         return NextResponse.json({
             status: 'success',
-            checkoutUrl: session.url,
+            checkoutUrl: preferenceRes.init_point,
             teamId,
         });
     } catch (error) {

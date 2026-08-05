@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import VideoUploader from '../_components/VideoUploader';
 import styles from './videos.module.css';
 
@@ -45,21 +46,16 @@ interface ApiResponse {
     all_validated?: boolean;
 }
 
-const STATUS_LABEL: Record<string, { label: Record<'pt' | 'en', string>; cls: string }> = {
-    missing: { label: { pt: 'Aguardando vídeo', en: 'Awaiting video' }, cls: 'statusMissing' },
-    pending: { label: { pt: 'Em revisão', en: 'In review' }, cls: 'statusPending' },
-    approved: { label: { pt: 'Aprovado', en: 'Approved' }, cls: 'statusApproved' },
-    rejected: { label: { pt: 'Rejeitado', en: 'Rejected' }, cls: 'statusRejected' },
-    deleted: { label: { pt: 'Removido', en: 'Deleted' }, cls: 'statusMissing' },
-};
-
-const ROLE_LABEL: Record<string, Record<'pt' | 'en', string>> = {
-    captain: { pt: 'Capitão', en: 'Captain' },
-    starter: { pt: 'Titular', en: 'Starter' },
-    reserve: { pt: 'Reserva', en: 'Reserve' },
+const STATUS_LABEL: Record<string, { cls: string }> = {
+    missing: { cls: 'statusMissing' },
+    pending: { cls: 'statusPending' },
+    approved: { cls: 'statusApproved' },
+    rejected: { cls: 'statusRejected' },
+    deleted: { cls: 'statusMissing' },
 };
 
 export default function VideosClient({ locale }: { locale: 'pt' | 'en' }) {
+    const t = useTranslations('championship.videos');
     const [data, setData] = useState<TeamState | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -77,7 +73,7 @@ export default function VideosClient({ locale }: { locale: 'pt' | 'en' }) {
             }
             const json = (await res.json()) as ApiResponse;
             if (!res.ok || json.status === 'error') {
-                setError(json.message || (locale === 'pt' ? 'Erro ao carregar os dados do time' : 'Failed to load team data'));
+                setError(json.message || t('errors.loadFailed'));
                 return;
             }
             if (json.team && json.championship && json.players) {
@@ -89,11 +85,11 @@ export default function VideosClient({ locale }: { locale: 'pt' | 'en' }) {
                 });
             }
         } catch (err) {
-            setError((err as Error).message || (locale === 'pt' ? 'Erro ao carregar os dados do time' : 'Failed to load team data'));
+            setError((err as Error).message || t('errors.loadFailed'));
         } finally {
             setLoading(false);
         }
-    }, [locale]);
+    }, [locale, t]);
 
     useEffect(() => {
         fetchData();
@@ -145,23 +141,21 @@ export default function VideosClient({ locale }: { locale: 'pt' | 'en' }) {
                 <header className={styles.header}>
                     <span className={styles.badge}>VRadar Cup 2026</span>
                     <h1 className={styles.title}>
-                        {locale === 'pt' ? 'Vídeos em Libras' : 'Libras Videos'}
+                        {t('title')}
                     </h1>
                     <p className={styles.subtitle}>
                         {data
-                            ? (locale === 'pt'
-                                ? `Time ${data.team.name} (${data.team.tag})`
-                                : `Team ${data.team.name} (${data.team.tag})`)
-                            : (locale === 'pt' ? 'Carregando seu time...' : 'Loading your team...')}
+                            ? t('teamSubtitle', { name: data.team.name, tag: data.team.tag })
+                            : t('loadingTeam')}
                     </p>
 
                     {data && (
                         <div className={styles.progressChips} role="status">
                             <span className={styles.progressChip}>
-                                {locale === 'pt' ? 'Enviados' : 'Sent'}: {sentCount}/{totalCount}
+                                {t('counters.sent')}: {sentCount}/{totalCount}
                             </span>
                             <span className={styles.progressChip}>
-                                {locale === 'pt' ? 'Aprovados' : 'Approved'}: {approvedCount}/{totalCount}
+                                {t('counters.approved')}: {approvedCount}/{totalCount}
                             </span>
                         </div>
                     )}
@@ -173,8 +167,8 @@ export default function VideosClient({ locale }: { locale: 'pt' | 'en' }) {
                         disabled={loading}
                     >
                         {loading
-                            ? (locale === 'pt' ? 'Atualizando...' : 'Refreshing...')
-                            : (locale === 'pt' ? '↻ Atualizar' : '↻ Refresh')}
+                            ? t('refresh.refreshing')
+                            : t('refresh.button')}
                     </button>
                 </header>
 
@@ -182,7 +176,7 @@ export default function VideosClient({ locale }: { locale: 'pt' | 'en' }) {
                     <div className={styles.error} role="alert">
                         {error}
                         <button type="button" className={styles.errorRetry} onClick={fetchData}>
-                            {locale === 'pt' ? 'Tentar novamente' : 'Try again'}
+                            {t('errors.retry')}
                         </button>
                     </div>
                 )}
@@ -190,7 +184,7 @@ export default function VideosClient({ locale }: { locale: 'pt' | 'en' }) {
                 {loading && !data ? (
                     <div className={styles.loadingContainer}>
                         <div className={styles.spinner} aria-hidden="true" />
-                        <p>{locale === 'pt' ? 'Carregando...' : 'Loading...'}</p>
+                        <p>{t('loading')}</p>
                     </div>
                 ) : data ? (
                     <>
@@ -198,17 +192,15 @@ export default function VideosClient({ locale }: { locale: 'pt' | 'en' }) {
                             <section className={styles.allValidated} role="status">
                                 <div className={styles.allValidatedIcon} aria-hidden="true">🎉</div>
                                 <h2 className={styles.allValidatedTitle}>
-                                    {locale === 'pt' ? 'Todos os vídeos aprovados!' : 'All videos approved!'}
+                                    {t('allValidated.title')}
                                 </h2>
                                 <p className={styles.allValidatedText}>
-                                    {locale === 'pt'
-                                        ? 'Seu time está confirmado para a copa.'
-                                        : 'Your team is confirmed for the cup.'}
+                                    {t('allValidated.text')}
                                 </p>
                             </section>
                         ) : null}
 
-                        <section className={styles.layout} aria-label={locale === 'pt' ? 'Jogadores' : 'Players'}>
+                        <section className={styles.layout} aria-label={t('players.ariaLabel')}>
                             <div className={styles.playerGrid}>
                                 {data.players.map(player => {
                                     const statusMeta = STATUS_LABEL[player.video_status] ?? STATUS_LABEL.missing;
@@ -219,13 +211,13 @@ export default function VideosClient({ locale }: { locale: 'pt' | 'en' }) {
                                                 <div className={styles.playerInfo}>
                                                     <h3 className={styles.playerName}>{player.full_name}</h3>
                                                     <p className={styles.playerMeta}>
-                                                        {ROLE_LABEL[player.role]?.[locale] ?? player.role}
+                                                        {t(`roles.${player.role}`)}
                                                         {player.valorant_nick ? ` · ${player.valorant_nick}` : ''}
                                                     </p>
                                                     {player.email && <p className={styles.playerEmail}>{player.email}</p>}
                                                 </div>
                                                 <span className={`${styles.statusBadge} ${styles[statusMeta.cls]}`}>
-                                                    {statusMeta.label[locale]}
+                                                    {t(`status.${player.video_status}`)}
                                                 </span>
                                             </div>
 
@@ -234,9 +226,7 @@ export default function VideosClient({ locale }: { locale: 'pt' | 'en' }) {
                                                     <div className={styles.approvedBox}>
                                                         <span className={styles.approvedCheck} aria-hidden="true">✓</span>
                                                         <p className={styles.approvedText}>
-                                                            {locale === 'pt'
-                                                                ? `Vídeo aprovado em ${formatDate(player.validated_at)}`
-                                                                : `Video approved on ${formatDate(player.validated_at)}`}
+                                                            {t('approved.text', { date: formatDate(player.validated_at) })}
                                                         </p>
                                                     </div>
                                                 )}
@@ -244,10 +234,10 @@ export default function VideosClient({ locale }: { locale: 'pt' | 'en' }) {
                                                 {player.video_status === 'rejected' && (
                                                     <div className={styles.rejectedBox} role="alert">
                                                         <p className={styles.rejectedTitle}>
-                                                            {locale === 'pt' ? 'Vídeo rejeitado' : 'Video rejected'}
+                                                            {t('rejected.title')}
                                                         </p>
                                                         <p className={styles.rejectedReason}>
-                                                            {player.rejection_reason || (locale === 'pt' ? 'Sem motivo informado.' : 'No reason provided.')}
+                                                            {player.rejection_reason || t('rejected.noReason')}
                                                         </p>
                                                     </div>
                                                 )}
@@ -255,9 +245,7 @@ export default function VideosClient({ locale }: { locale: 'pt' | 'en' }) {
                                                 {player.video_status === 'pending' && (
                                                     <div className={styles.pendingBox}>
                                                         <p className={styles.pendingText}>
-                                                            {locale === 'pt'
-                                                                ? 'Vídeo enviado, aguardando revisão da equipe (até 48h).'
-                                                                : 'Video sent, awaiting team review (up to 48h).'}
+                                                            {t('pending.text')}
                                                         </p>
                                                     </div>
                                                 )}
@@ -278,8 +266,8 @@ export default function VideosClient({ locale }: { locale: 'pt' | 'en' }) {
                                                     disabled={uploading !== null && !isUploading}
                                                 >
                                                     {player.video_status === 'approved'
-                                                        ? (locale === 'pt' ? 'Substituir vídeo' : 'Replace video')
-                                                        : (locale === 'pt' ? 'Enviar vídeo' : 'Send video')}
+                                                        ? t('upload.replace')
+                                                        : t('upload.send')}
                                                 </button>
                                             </div>
                                         </article>
@@ -287,23 +275,20 @@ export default function VideosClient({ locale }: { locale: 'pt' | 'en' }) {
                                 })}
                             </div>
 
-                            <aside className={styles.sidebar} aria-label="Informações">
+                            <aside className={styles.sidebar} aria-label={t('sidebar.ariaLabel')}>
                                 <div className={styles.infoCard}>
-                                    <h3 className={styles.infoTitle}>⏰ {locale === 'pt' ? 'Prazo' : 'Deadline'}</h3>
+                                    <h3 className={styles.infoTitle}>⏰ {t('deadline.title')}</h3>
                                     <p className={styles.infoText}>
-                                        {locale === 'pt' ? 'Envie todos os vídeos até' : 'Send all videos by'}:{' '}
-                                        <strong>{formatDeadline(data.championship.ends_at)}</strong>
+                                        {t('deadline.sendBy', { date: formatDeadline(data.championship.ends_at) })}
                                     </p>
                                 </div>
                                 <div className={styles.infoCard}>
-                                    <h3 className={styles.infoTitle}>🔒 {locale === 'pt' ? 'Privacidade' : 'Privacy'}</h3>
+                                    <h3 className={styles.infoTitle}>🔒 {t('privacy.title')}</h3>
                                     <p className={styles.infoText}>
-                                        {locale === 'pt'
-                                            ? 'Seus vídeos são armazenados de forma criptografada e excluídos automaticamente em até 7 dias após o encerramento do campeonato, conforme a LGPD.'
-                                            : 'Your videos are stored encrypted and automatically deleted within 7 days after the tournament ends, per LGPD.'}
+                                        {t('privacy.text')}
                                     </p>
                                     <Link href={`/${locale}/privacidade`} target="_blank" rel="noopener noreferrer" className={styles.infoLink}>
-                                        {locale === 'pt' ? 'Ver política de privacidade' : 'View privacy policy'}
+                                        {t('privacy.link')}
                                     </Link>
                                 </div>
                             </aside>

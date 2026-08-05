@@ -672,20 +672,20 @@
           "text": "O capitão faz login ou cria uma conta na VRadar."
         },
         {
-          "title": "Cadastra o time",
-          "text": "Preenche os dados do time e dos 5 jogadores (4 titulares + 1 reserva opcional)."
+          "title": "Capitão cadastra o time",
+          "text": "O capitão precisa inserir o time primeiro, preenchendo os dados de todos os jogadores."
         },
         {
-          "title": "Cada jogador envia vídeo",
-          "text": "Todos os jogadores gravam um vídeo curto em Libras se apresentando."
+          "title": "Jogadores entram e enviam vídeo",
+          "text": "Todos os jogadores devem entrar no site e enviar o vídeo em Libras. Ficam aguardando envio, e após enviado, pendentes de aprovação."
         },
         {
-          "title": "Admin avalia",
-          "text": "Nossa equipe confirma que todos são da comunidade surda."
+          "title": "Admin avalia vídeos",
+          "text": "O admin aprova a participação do jogador apenas depois de assistir e validar o seu vídeo."
         },
         {
           "title": "Time confirmado",
-          "text": "Após aprovação, a vaga está garantida e entra na tabela."
+          "text": "Após a aprovação de todos os vídeos pelo admin, a vaga do time está garantida."
         }
       ],
       "video": {
@@ -848,10 +848,24 @@
         "generic": "Erro ao inscrever time. Tente novamente."
       }
     },
+    "validation": {
+      "required": "Campo obrigatório",
+      "emailInvalid": "E-mail inválido",
+      "tagInvalid": "A tag deve conter apenas letras e números (sem espaços)",
+      "logoInvalid": "O link do logo deve começar com http:// ou https://",
+      "captainCount": "É necessário exatamente 1 capitão",
+      "starterCount": "É necessário exatamente 4 titulares",
+      "reserveCount": "É permitido no máximo 1 reserva",
+      "minPlayers": "Você precisa adicionar pelo menos o líder e 4 titulares",
+      "discordFormat": "O Discord deve ser no formato nome#1234 ou apenas nome"
+    },
     "success": {
       "title": "Inscrição recebida!",
       "subtitle": "Seu time foi inscrito com sucesso e o pagamento está sendo processado.",
       "next": "Você receberá um email assim que o pagamento for confirmado e a inscrição for aprovada pela organização.",
+      "nextStep": "Próximo passo: enviar vídeos em Libras",
+      "description": "Sua inscrição foi paga. Agora, todos os jogadores precisam enviar seus vídeos de verificação.",
+      "button": "Acessar portal de vídeos",
       "viewTeams": "Ver times inscritos"
     },
     "teams": {
@@ -863,6 +877,69 @@
       "rank": "Rank",
       "register": "Inscrever meu time",
       "slotsLeft": "{count} vagas restantes"
+    },
+    "videos": {
+      "title": "Vídeos em Libras",
+      "teamSubtitle": "Time {name} ({tag})",
+      "loadingTeam": "Carregando seu time...",
+      "loading": "Carregando...",
+      "counters": {
+        "sent": "Enviados",
+        "approved": "Aprovados"
+      },
+      "refresh": {
+        "button": "↻ Atualizar",
+        "refreshing": "Atualizando..."
+      },
+      "errors": {
+        "loadFailed": "Erro ao carregar os dados do time",
+        "retry": "Tentar novamente"
+      },
+      "allValidated": {
+        "title": "Todos os vídeos aprovados!",
+        "text": "Seu time está confirmado para a copa."
+      },
+      "players": {
+        "ariaLabel": "Jogadores"
+      },
+      "roles": {
+        "captain": "Capitão",
+        "starter": "Titular",
+        "reserve": "Reserva"
+      },
+      "status": {
+        "missing": "Aguardando vídeo",
+        "pending": "Em revisão",
+        "approved": "Aprovado",
+        "rejected": "Rejeitado",
+        "deleted": "Removido"
+      },
+      "approved": {
+        "text": "Vídeo aprovado em {date}"
+      },
+      "rejected": {
+        "title": "Vídeo rejeitado",
+        "noReason": "Sem motivo informado."
+      },
+      "pending": {
+        "text": "Vídeo enviado, aguardando revisão da equipe (até 48h)."
+      },
+      "upload": {
+        "send": "Enviar vídeo",
+        "replace": "Substituir vídeo"
+      },
+      "deadline": {
+        "title": "Prazo",
+        "sendBy": "Envie todos os vídeos até {date}"
+      },
+      "privacy": {
+        "title": "Privacidade",
+        "text": "Seus vídeos são armazenados de forma criptografada e excluídos automaticamente em até 7 dias após o encerramento do campeonato, conforme a LGPD.",
+        "link": "Ver política de privacidade"
+      },
+      "sidebar": {
+        "ariaLabel": "Informações"
+      }
     },
     "info": {
       "registrationClosed": "Inscrições encerradas",

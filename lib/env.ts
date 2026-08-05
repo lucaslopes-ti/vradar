@@ -8,15 +8,14 @@ const requiredVars = [
     'JWT_SECRET',
     'STRIPE_SECRET_KEY',
     'STRIPE_WEBHOOK_SECRET',
+    'MERCADOPAGO_ACCESS_TOKEN',
+    'MERCADOPAGO_WEBHOOK_SECRET',
     'RESEND_API_KEY',
 ] as const;
 
 type EnvVar = (typeof requiredVars)[number];
 
-const optionalVars = [
-    'ADMIN_PASSWORD',
-    'VRADAR_DOWNLOAD_URL',
-] as const;
+type OptionalEnvVar = 'ADMIN_PASSWORD' | 'VRADAR_DOWNLOAD_URL';
 
 export function validateEnv(): Record<EnvVar, string> {
     const missing: string[] = [];
@@ -38,6 +37,6 @@ export function validateEnv(): Record<EnvVar, string> {
     ) as Record<EnvVar, string>;
 }
 
-export function getEnv(key: EnvVar | (typeof optionalVars)[number]): string | undefined {
+export function getEnv(key: EnvVar | OptionalEnvVar): string | undefined {
     return process.env[key];
 }
