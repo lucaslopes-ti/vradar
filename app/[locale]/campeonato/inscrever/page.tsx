@@ -22,6 +22,7 @@ interface PlayerFormData {
 interface TeamFormData {
     team_name: string;
     team_tag: string;
+    contact_whatsapp: string;
     contact_email: string;
     contact_discord: string;
     logo_url: string;
@@ -64,6 +65,7 @@ export default function RegisterPage() {
     const [team, setTeam] = useState<TeamFormData>({
         team_name: '',
         team_tag: '',
+        contact_whatsapp: '',
         contact_email: '',
         contact_discord: '',
         logo_url: '',
@@ -128,6 +130,9 @@ export default function RegisterPage() {
         } else if (!isValidTag(team.team_tag.trim())) {
             errors.team_tag = t('validation.tagInvalid');
         }
+        if (!team.contact_whatsapp.trim()) {
+            errors.contact_whatsapp = t('validation.required');
+        }
         if (!isValidEmail(team.contact_email.trim())) {
             errors.contact_email = t('validation.emailInvalid');
         }
@@ -178,6 +183,7 @@ export default function RegisterPage() {
             const payload = {
                 team_name: team.team_name.trim(),
                 team_tag: team.team_tag.trim().toUpperCase(),
+                contact_whatsapp: team.contact_whatsapp.trim(),
                 contact_email: team.contact_email.trim(),
                 contact_discord: team.contact_discord.trim(),
                 logo_url: team.logo_url.trim(),
@@ -430,6 +436,16 @@ export default function RegisterPage() {
                                     />
                                 </div>
                                 <div className={styles.field}>
+                                    <label htmlFor="contact_whatsapp" className={styles.label}>{t('register.fields.contactWhatsapp')}</label>
+                                    <input
+                                        id="contact_whatsapp"
+                                        type="tel"
+                                        value={team.contact_whatsapp}
+                                        onChange={e => updateTeam('contact_whatsapp', e.target.value)}
+                                        className={`${styles.input} ${validationErrors.contact_whatsapp ? styles.inputError : ''}`}
+                                        placeholder={t('register.fields.contactWhatsapp')}
+                                        aria-invalid={!!validationErrors.contact_whatsapp}
+                                    />
                                     <label htmlFor="contact_email" className={styles.label}>{t('register.fields.contactEmail')}</label>
                                     <input
                                         id="contact_email"

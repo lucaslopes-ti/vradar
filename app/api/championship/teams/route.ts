@@ -137,7 +137,7 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const { team_name, team_tag, contact_email, contact_discord, logo_url, players, locale } = result.data;
+        const { team_name, team_tag, contact_whatsapp, contact_email, contact_discord, logo_url, players, locale } = result.data;
 
         // Find the active championship
         const champs = await sql`
@@ -223,9 +223,9 @@ export async function POST(request: NextRequest) {
                 db`SELECT max_teams FROM championships WHERE id = ${championship.id} FOR UPDATE`,
                 // Conditional INSERT: only inserts if count < max_teams (atomic with the count check)
                 db`
-                    INSERT INTO teams (championship_id, captain_user_id, name, tag, logo_url, contact_email, contact_discord, status, payment_status)
+                    INSERT INTO teams (championship_id, captain_user_id, name, tag, logo_url, contact_email, contact_whatsapp, contact_discord, status, payment_status)
                     SELECT ${championship.id}, ${payload.userId}, ${team_name}, ${team_tag},
-                           ${logo_url || null}, ${contact_email}, ${contact_discord || null},
+                           ${logo_url || null}, ${contact_email}, ${contact_whatsapp}, ${contact_discord || null},
                            'pending_payment', 'pending'
                     FROM championships
                     WHERE id = ${championship.id}

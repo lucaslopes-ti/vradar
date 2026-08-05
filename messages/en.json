@@ -810,6 +810,7 @@
         "teamName": "Team name",
         "teamTag": "Team tag (3-8 chars)",
         "contactEmail": "Contact email",
+        "contactWhatsapp": "Captain's WhatsApp",
         "contactDiscord": "Discord (optional)",
         "logoUrl": "Logo URL (optional)",
         "fullName": "Full name",

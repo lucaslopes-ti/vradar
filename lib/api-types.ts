@@ -121,6 +121,7 @@ export const teamRegisterSchema = z.object({
     team_name: z.string().min(2, 'Nome do time muito curto').max(64),
     team_tag: z.string().min(2, 'Tag muito curta').max(8).regex(/^[A-Za-z0-9]+$/, 'Tag só pode conter letras e números'),
     contact_email: z.string().email('Email inválido'),
+    contact_whatsapp: z.string().min(1, 'WhatsApp é obrigatório').max(32),
     contact_discord: z.string().max(64).optional().or(z.literal('')),
     logo_url: httpsUrlSchema.optional().or(z.literal('')),
     locale: z.enum(['pt', 'en']).default('pt'),
