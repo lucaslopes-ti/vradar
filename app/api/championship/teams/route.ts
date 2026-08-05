@@ -317,7 +317,14 @@ export async function POST(request: NextRequest) {
             });
         } catch (mpError) {
             console.error(`[championship] Team ${teamId} created but MP preference failed:`, mpError);
-            const errorMessage = mpError instanceof Error ? mpError.message : String(mpError);
+            let errorMessage = '';
+            try {
+                // @ts-expect-error mp error structure
+                const details = mpError?.cause || mpError?.response || mpError;
+                errorMessage = JSON.stringify(details);
+            } catch {
+                errorMessage = String(mpError);
+            }
             return NextResponse.json(
                 { status: 'error', message: `Erro no Mercado Pago: ${errorMessage}` },
                 { status: 500 }
