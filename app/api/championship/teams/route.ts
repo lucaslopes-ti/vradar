@@ -333,12 +333,16 @@ export async function POST(request: NextRequest) {
 
         // Store the MP preference id on the team
         await sql`UPDATE teams SET mp_preference_id = ${preferenceRes.id} WHERE id = ${teamId}`;
+        
+        const isTest = process.env.MERCADOPAGO_ACCESS_TOKEN?.startsWith('TEST-');
+        const checkoutUrl = isTest ? preferenceRes.sandbox_init_point : preferenceRes.init_point;
 
         return NextResponse.json({
             status: 'success',
-            checkoutUrl: preferenceRes.init_point,
+            checkoutUrl,
             teamId,
         });
+
     } catch (error) {
         console.error('[championship] Team registration error:', error);
         return NextResponse.json(
