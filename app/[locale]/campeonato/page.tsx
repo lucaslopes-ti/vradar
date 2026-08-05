@@ -40,7 +40,7 @@ async function getChampionshipInfo(): Promise<ChampionshipInfo> {
         const result = await sql`
             SELECT id, name, description, starts_at, ends_at, registration_closes_at,
                    max_teams, prize_pool, format, rules_url,
-                   (SELECT COUNT(*) FROM teams WHERE championship_id = championships.id) as registered_count
+                   (SELECT COUNT(*) FROM teams WHERE championship_id = championships.id AND payment_status = 'paid') as registered_count
             FROM championships
             WHERE is_active = true
             ORDER BY created_at DESC
