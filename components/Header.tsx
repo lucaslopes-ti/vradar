@@ -36,13 +36,24 @@ export default function Header() {
 
     const switchLocale = () => {
         const newLocale = locale === 'pt' ? 'en' : 'pt';
-        // Get the current path without locale prefix
         let currentPath = pathname;
         if (pathname.startsWith(`/${locale}`)) {
             currentPath = pathname.substring(locale.length + 1) || '/';
         }
-        // Navigate to the new locale
-        globalThis.location.href = `/${newLocale}${currentPath === '/' ? '' : currentPath}`;
+
+        const pathMap: Record<string, Record<string, string>> = {
+            '/torneio-valorant': { 'pt': '/torneio-valorant', 'en': '/valorant-tournament' },
+            '/torneio-valorant/inscrever': { 'pt': '/torneio-valorant/inscrever', 'en': '/valorant-tournament/register' },
+            '/torneio-valorant/times': { 'pt': '/torneio-valorant/times', 'en': '/valorant-tournament/teams' },
+            '/torneio-valorant/sucesso': { 'pt': '/torneio-valorant/sucesso', 'en': '/valorant-tournament/success' },
+            '/valorant-tournament': { 'pt': '/torneio-valorant', 'en': '/valorant-tournament' },
+            '/valorant-tournament/register': { 'pt': '/torneio-valorant/inscrever', 'en': '/valorant-tournament/register' },
+            '/valorant-tournament/teams': { 'pt': '/torneio-valorant/times', 'en': '/valorant-tournament/teams' },
+            '/valorant-tournament/success': { 'pt': '/torneio-valorant/sucesso', 'en': '/valorant-tournament/success' },
+        };
+
+        const mappedPath = pathMap[currentPath]?.[newLocale] || currentPath;
+        globalThis.location.href = `/${newLocale}${mappedPath === '/' ? '' : mappedPath}`;
     };
 
     const scrollToSection = (id: string) => {
@@ -115,8 +126,10 @@ export default function Header() {
                     </ul>
 
                     <div className={styles.navActions}>
-                        <button onClick={switchLocale} className={styles.langButton} aria-label={locale === 'pt' ? 'Switch to English' : 'Mudar para Português'}>
-                            {locale === 'pt' ? '🇧🇷 PT' : '🇺🇸 EN'}
+                        <button onClick={switchLocale} className={styles.langButton} aria-label={locale === 'pt' ? 'Switch to English' : 'Mudar para Português'} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            {locale === 'pt'
+                                ? <><img src="https://flagcdn.com/w20/br.png" alt="BR" width="20" height="15" /> PT</>
+                                : <><img src="https://flagcdn.com/w20/us.png" alt="US" width="20" height="15" /> EN</>}
                         </button>
                         <Link href={`/${locale}/login`} className={styles.loginButton}>
                             {t('login')}
@@ -173,8 +186,10 @@ export default function Header() {
                         </li>
                     </ul>
                     <div className={styles.mobileActions}>
-                        <button onClick={switchLocale} className={styles.langButton} aria-label={locale === 'pt' ? 'Switch to English' : 'Mudar para Português'}>
-                            {locale === 'pt' ? '🇧🇷 PT' : '🇺🇸 EN'}
+                        <button onClick={switchLocale} className={styles.langButton} aria-label={locale === 'pt' ? 'Switch to English' : 'Mudar para Português'} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            {locale === 'pt'
+                                ? <><img src="https://flagcdn.com/w20/br.png" alt="BR" width="20" height="15" /> PT</>
+                                : <><img src="https://flagcdn.com/w20/us.png" alt="US" width="20" height="15" /> EN</>}
                         </button>
                         <Link href={`/${locale}/login`} className={styles.mobileLoginButton} onClick={() => setMobileMenuOpen(false)}>
                             {t('login')}
