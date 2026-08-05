@@ -317,8 +317,9 @@ export async function POST(request: NextRequest) {
             });
         } catch (mpError) {
             console.error(`[championship] Team ${teamId} created but MP preference failed:`, mpError);
+            const errorMessage = mpError instanceof Error ? mpError.message : String(mpError);
             return NextResponse.json(
-                { status: 'error', message: 'Erro ao criar sessão de pagamento. Tente novamente.' },
+                { status: 'error', message: `Erro no Mercado Pago: ${errorMessage}` },
                 { status: 500 }
             );
         }
