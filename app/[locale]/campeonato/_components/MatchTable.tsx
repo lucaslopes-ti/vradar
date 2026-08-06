@@ -100,7 +100,7 @@ export default function MatchTable({ locale, maxExampleTeams, strings }: Props) 
                     {rounds.map(([roundNumber, roundMatches]) => (
                         <div key={roundNumber} className={styles.roundColumn}>
                             <h3 className={styles.roundHeader}>
-                                {strings.labelRound.replace('{number}', String(roundNumber))}
+                                {strings.labelRound}
                             </h3>
                             <ul className={styles.matchList}>
                                 {roundMatches.map((match, index) => (
