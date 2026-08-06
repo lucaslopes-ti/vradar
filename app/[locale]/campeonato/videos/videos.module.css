@@ -207,6 +207,82 @@
     align-items: start;
 }
 
+.registrationBanner {
+    border-radius: var(--radius-xl);
+    padding: var(--space-lg) var(--space-xl);
+    margin-bottom: var(--space-2xl);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+}
+
+.registrationTitle {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: var(--space-xs);
+}
+
+.registrationText {
+    font-size: 0.9rem;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+    margin: 0;
+}
+
+.registrationPendingPayment {
+    background: rgba(99, 102, 241, 0.08);
+    border-color: rgba(99, 102, 241, 0.3);
+}
+
+.registrationPendingPayment .registrationTitle {
+    color: #a5b4fc;
+}
+
+.registrationPendingApproval {
+    background: rgba(255, 184, 0, 0.08);
+    border-color: rgba(255, 184, 0, 0.3);
+}
+
+.registrationPendingApproval .registrationTitle {
+    color: #FFB800;
+}
+
+.registrationApproved {
+    background: rgba(0, 210, 106, 0.08);
+    border-color: rgba(0, 210, 106, 0.35);
+}
+
+.registrationApproved .registrationTitle {
+    color: var(--color-primary);
+}
+
+.registrationRejected {
+    background: rgba(239, 68, 68, 0.08);
+    border-color: rgba(239, 68, 68, 0.3);
+}
+
+.registrationRejected .registrationTitle {
+    color: var(--color-error);
+}
+
+.registrationDisqualified {
+    background: rgba(107, 114, 128, 0.1);
+    border-color: rgba(107, 114, 128, 0.3);
+}
+
+.registrationDisqualified .registrationTitle {
+    color: #9ca3af;
+}
+
+.uploadHint {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+    margin: 0;
+    padding: var(--space-xs) var(--space-sm);
+    border-left: 2px solid var(--color-border);
+}
+
 .playerGrid {
     display: grid;
     grid-template-columns: 1fr;

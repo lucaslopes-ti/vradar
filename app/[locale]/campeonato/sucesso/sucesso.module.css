@@ -130,6 +130,36 @@
     margin-bottom: var(--space-lg);
 }
 
+.badgePendingPayment {
+    background: rgba(99, 102, 241, 0.12);
+    border-color: rgba(99, 102, 241, 0.3);
+    color: #818cf8;
+}
+
+.badgePendingApproval {
+    background: rgba(255, 184, 0, 0.12);
+    border-color: rgba(255, 184, 0, 0.3);
+    color: #FFB800;
+}
+
+.badgeApproved {
+    background: rgba(0, 210, 106, 0.12);
+    border-color: rgba(0, 210, 106, 0.35);
+    color: var(--color-primary);
+}
+
+.badgeRejected {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.3);
+    color: #ef4444;
+}
+
+.badgeDisqualified {
+    background: rgba(107, 114, 128, 0.15);
+    border-color: rgba(107, 114, 128, 0.3);
+    color: #9ca3af;
+}
+
 .description {
     color: var(--color-text-secondary);
     margin-bottom: var(--space-xl);
@@ -165,6 +195,21 @@
     margin-top: var(--space-2xl);
     margin-bottom: var(--space-xl);
     text-align: center;
+}
+
+.videoCtaLocked {
+    border: 1px dashed var(--color-border);
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl);
+    margin-top: var(--space-2xl);
+    margin-bottom: var(--space-xl);
+    text-align: center;
+    opacity: 0.85;
+}
+
+.videoCtaLocked .videoCtaIcon {
+    opacity: 0.6;
 }
 
 .videoCtaIcon {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
 import { verifyToken, AUTH_COOKIE_NAME } from '@/lib/auth';
+import { computeRegistrationStats } from '@/lib/registration';
 
 interface LatestVideo {
     id: number;
@@ -89,7 +90,19 @@ export async function GET(request: NextRequest) {
             };
         });
 
+        // Registration completeness: 1 captain + at least 4 starters, at least
+        // 5 players total, and a non-empty email for every player.
+        const { player_count, captain_count, starter_count, missing_email_count, registration_complete } = computeRegistrationStats(players);
+
+        // Non-deleted video counts (useful for the dashboard).
+        const total_video_count = videos.length;
+        const approved_video_count = videos.filter((v) => v.status === 'approved').length;
+
+        // all_validated is only meaningful once the team is approved and paid.
+        // Until then it is always false, even if every uploaded video is approved.
         const all_validated =
+            team.status === 'approved' &&
+            team.payment_status === 'paid' &&
             resultPlayers.length > 0 &&
             resultPlayers.every((p) => p.video_status === 'approved');
 
@@ -106,6 +119,13 @@ export async function GET(request: NextRequest) {
                 amount_paid_currency: team.amount_paid_currency ?? 'brl',
                 paid_at: team.paid_at ?? null,
                 created_at: team.created_at,
+                registration_complete,
+                player_count,
+                captain_count,
+                starter_count,
+                missing_email_count,
+                approved_video_count,
+                total_video_count,
             },
             championship: {
                 id: championship.id,

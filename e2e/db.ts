@@ -1,0 +1,81 @@
+/**
+ * Guarded access to the ISOLATED database used for payment simulation and
+ * final-state assertions.
+ *
+ * Safety:
+ *  - Requires an explicit `E2E_DATABASE_URL` (never falls back to DATABASE_URL).
+ *  - Only rows owned by this test run (team names matching /^E2E\b/) are ever
+ *    touched, and `markTeamPaid` additionally requires the team to still be in
+ *    the `pending_payment` / `pending` state of the active championship.
+ *  - The write path is only reached when E2E_SIMULATE_PAYMENT=true (see env.ts).
+ */
+
+import { neon, NeonQueryFunction } from '@neondatabase/serverless';
+import { config } from './env';
+
+let client: NeonQueryFunction<false, false> | null = null;
+
+function getClient(): NeonQueryFunction<false, false> {
+  if (!client) {
+    if (!config.databaseUrl) {
+      throw new Error('E2E_DATABASE_URL is not set; cannot access the isolated database.');
+    }
+    client = neon(config.databaseUrl);
+  }
+  return client;
+}
+
+function assertSafeTeamName(teamName: string): void {
+  if (!/^E2E\b/.test(teamName)) {
+    throw new Error(`[e2e] Refusing to touch DB rows for non-E2E team name "${teamName}".`);
+  }
+}
+
+/**
+ * Stand-in for the Mercado Pago webhook effect on the isolated DB: flips the
+ * freshly-created team to payment_status='paid' + status='pending_approval'.
+ * Returns the team id, or null when no matching pending team was found.
+ */
+export async function markTeamPaid(teamName: string): Promise<number | null> {
+  assertSafeTeamName(teamName);
+  const rows = await getClient()`
+    UPDATE teams
+    SET payment_status = 'paid',
+        status = 'pending_approval',
+        paid_at = NOW(),
+        updated_at = NOW()
+    WHERE name = ${teamName}
+      AND status = 'pending_payment'
+      AND payment_status = 'pending'
+      AND championship_id = (
+        SELECT id FROM championships
+        WHERE is_active = TRUE
+        ORDER BY created_at DESC
+        LIMIT 1
+      )
+    RETURNING id
+  `;
+  return rows.length > 0 ? Number(rows[0].id) : null;
+}
+
+export interface TeamDbState {
+  id: number;
+  status: string;
+  payment_status: string;
+}
+
+export async function getTeamDbState(teamName: string): Promise<TeamDbState | null> {
+  assertSafeTeamName(teamName);
+  const rows = await getClient()`
+    SELECT id, status, payment_status
+    FROM teams
+    WHERE name = ${teamName}
+    LIMIT 1
+  `;
+  if (rows.length === 0) return null;
+  return {
+    id: Number(rows[0].id),
+    status: String(rows[0].status),
+    payment_status: String(rows[0].payment_status),
+  };
+}

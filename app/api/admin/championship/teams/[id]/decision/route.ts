@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { sql } from '@/lib/db';
+import { sql, getSql } from '@/lib/db';
 import { verifyAdminToken, ADMIN_COOKIE_NAME } from '@/lib/auth';
 import { adminChampionshipTeamDecisionSchema } from '@/lib/api-types';
+import { isRegistrationComplete } from '@/lib/registration';
 import {
     sendTeamApprovedEmail,
     sendTeamRejectedEmail,
@@ -73,17 +74,42 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
                     );
                 }
 
-                await sql`
-                    UPDATE teams
-                    SET status = 'approved',
-                        approved_at = NOW(),
-                        rejected_reason = NULL,
-                        updated_at = NOW()
-                    WHERE id = ${teamId}
-                `;
+                const db = getSql();
+                // Atomic: lock team row, verify roster, and update status in one transaction.
+                const rosterAndStatus = await db.transaction([
+                    db`SELECT role, email FROM team_players WHERE team_id = ${teamId}`,
+                    db`
+                        UPDATE teams
+                        SET status = 'approved',
+                            approved_at = NOW(),
+                            rejected_reason = NULL,
+                            updated_at = NOW()
+                        WHERE id = ${teamId} AND status = 'pending_approval'
+                        RETURNING id, contact_email, name
+                    `,
+                ]);
+
+                const roster = rosterAndStatus[0];
+                const updatedTeam = rosterAndStatus[1]?.[0];
+
+                if (!updatedTeam) {
+                    return NextResponse.json(
+                        { status: 'error', message: 'Este time não está mais pendente de aprovação' },
+                        { status: 409 }
+                    );
+                }
+
+                if (!isRegistrationComplete(roster)) {
+                    // Roll back: revert the status change.
+                    await sql`UPDATE teams SET status = 'pending_approval', updated_at = NOW() WHERE id = ${teamId} AND status = 'approved'`;
+                    return NextResponse.json(
+                        { status: 'error', message: 'O time precisa ter o cadastro completo (1 capitão, 4 titulares e email de todos os jogadores) antes de ser aprovado' },
+                        { status: 400 }
+                    );
+                }
 
                 try {
-                    await sendTeamApprovedEmail(team.contact_email, team.name);
+                    await sendTeamApprovedEmail(updatedTeam.contact_email, updatedTeam.name);
                 } catch (emailError) {
                     console.error(`[championship] Failed to send approval email for team ${teamId}:`, emailError);
                 }
@@ -99,16 +125,28 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
                 }
                 const rejectReason = (reason || '').trim() || fallbackReason;
 
-                await sql`
-                    UPDATE teams
-                    SET status = 'rejected',
-                        rejected_reason = ${rejectReason},
-                        updated_at = NOW()
-                    WHERE id = ${teamId}
-                `;
+                const db = getSql();
+                const rejected = await db.transaction([
+                    db`
+                        UPDATE teams
+                        SET status = 'rejected',
+                            rejected_reason = ${rejectReason},
+                            updated_at = NOW()
+                        WHERE id = ${teamId} AND status IN ('pending_approval', 'approved')
+                        RETURNING id, contact_email, name
+                    `,
+                ]);
+
+                const rejectedTeam = rejected[0]?.[0];
+                if (!rejectedTeam) {
+                    return NextResponse.json(
+                        { status: 'error', message: 'Este time não está mais pendente de aprovação' },
+                        { status: 409 }
+                    );
+                }
 
                 try {
-                    await sendTeamRejectedEmail(team.contact_email, team.name, rejectReason);
+                    await sendTeamRejectedEmail(rejectedTeam.contact_email, rejectedTeam.name, rejectReason);
                 } catch (emailError) {
                     console.error(`[championship] Failed to send rejection email for team ${teamId}:`, emailError);
                 }
@@ -124,18 +162,66 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
                 }
                 const disqualifyReason = (reason || '').trim() || fallbackReason;
 
-                await sql`
-                    UPDATE teams
-                    SET status = 'disqualified',
-                        rejected_reason = ${disqualifyReason},
-                        updated_at = NOW()
-                    WHERE id = ${teamId}
-                `;
+                const db = getSql();
+                const disqualified = await db.transaction([
+                    db`
+                        UPDATE teams
+                        SET status = 'disqualified',
+                            rejected_reason = ${disqualifyReason},
+                            updated_at = NOW()
+                        WHERE id = ${teamId} AND status = 'approved'
+                        RETURNING id, contact_email, name
+                    `,
+                ]);
+
+                const disqualifiedTeam = disqualified[0]?.[0];
+                if (!disqualifiedTeam) {
+                    return NextResponse.json(
+                        { status: 'error', message: 'Este time não está mais aprovado' },
+                        { status: 409 }
+                    );
+                }
 
                 try {
-                    await sendTeamDisqualifiedEmail(team.contact_email, team.name, disqualifyReason);
+                    await sendTeamDisqualifiedEmail(disqualifiedTeam.contact_email, disqualifiedTeam.name, disqualifyReason);
                 } catch (emailError) {
                     console.error(`[championship] Failed to send disqualification email for team ${teamId}:`, emailError);
+                }
+                break;
+            }
+
+            case 'reopen': {
+                if (team.status !== 'rejected') {
+                    return NextResponse.json(
+                        { status: 'error', message: 'Apenas times reprovados podem ser reabertos' },
+                        { status: 409 }
+                    );
+                }
+                if (team.payment_status !== 'paid') {
+                    return NextResponse.json(
+                        { status: 'error', message: 'O time precisa ter pagamento confirmado para ser reaberto' },
+                        { status: 400 }
+                    );
+                }
+
+                const db = getSql();
+                const reopened = await db.transaction([
+                    db`
+                        UPDATE teams
+                        SET status = 'pending_approval',
+                            rejected_reason = NULL,
+                            updated_at = NOW()
+                        WHERE id = ${teamId} AND status = 'rejected'
+                        RETURNING id, contact_email, name
+                    `,
+                ]);
+
+                const reopenedTeam = reopened[0]?.[0];
+                if (!reopenedTeam) {
+                    return NextResponse.json(
+                        { status: 'error', message: 'Este time não está mais reprovado' },
+                        { status: 409 }
+                    );
                 }
                 break;
             }

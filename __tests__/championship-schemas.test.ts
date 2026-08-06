@@ -10,10 +10,10 @@ import {
 function validPlayers(): Array<Record<string, unknown>> {
     return [
         { full_name: 'John Doe', valorant_nick: 'johndoe', riot_id: 'johndoe#BR1', rank: 'Diamond', role: 'captain', email: 'cap@test.com' },
-        { full_name: 'Player One', valorant_nick: 'p1', riot_id: 'p1#BR1', rank: 'Gold', role: 'starter' },
-        { full_name: 'Player Two', valorant_nick: 'p2', riot_id: 'p2#BR1', rank: 'Silver', role: 'starter' },
-        { full_name: 'Player Three', valorant_nick: 'p3', riot_id: 'p3#BR1', rank: 'Platinum', role: 'starter' },
-        { full_name: 'Player Four', valorant_nick: 'p4', riot_id: 'p4#BR1', rank: 'Ascendant', role: 'starter' },
+        { full_name: 'Player One', valorant_nick: 'p1', riot_id: 'p1#BR1', rank: 'Gold', role: 'starter', email: 'p1@test.com' },
+        { full_name: 'Player Two', valorant_nick: 'p2', riot_id: 'p2#BR1', rank: 'Silver', role: 'starter', email: 'p2@test.com' },
+        { full_name: 'Player Three', valorant_nick: 'p3', riot_id: 'p3#BR1', rank: 'Platinum', role: 'starter', email: 'p3@test.com' },
+        { full_name: 'Player Four', valorant_nick: 'p4', riot_id: 'p4#BR1', rank: 'Ascendant', role: 'starter', email: 'p4@test.com' },
     ];
 }
 
@@ -22,6 +22,7 @@ function validBody(overrides: Record<string, unknown> = {}): Record<string, unkn
         team_name: 'Test Team',
         team_tag: 'TST',
         contact_email: 'cap@test.com',
+        contact_whatsapp: '5511999999999',
         players: validPlayers(),
         ...overrides,
     };
@@ -124,9 +125,16 @@ describe('teamRegisterSchema', () => {
     it('rejects a roster with two reserves (also exceeds 6 players)', () => {
         const players = validPlayers();
         players.push(
-            { full_name: 'Reserve One', valorant_nick: 'r1', riot_id: 'r1#BR1', rank: 'Iron', role: 'reserve' },
-            { full_name: 'Reserve Two', valorant_nick: 'r2', riot_id: 'r2#BR1', rank: 'Iron', role: 'reserve' }
+            { full_name: 'Reserve One', valorant_nick: 'r1', riot_id: 'r1#BR1', rank: 'Iron', role: 'reserve', email: 'r1@test.com' },
+            { full_name: 'Reserve Two', valorant_nick: 'r2', riot_id: 'r2#BR1', rank: 'Iron', role: 'reserve', email: 'r2@test.com' }
         );
+        const result = teamRegisterSchema.safeParse(validBody({ players }));
+        expect(result.success).toBe(false);
+    });
+
+    it('rejects a roster where any player is missing an email', () => {
+        const players = validPlayers();
+        delete (players[3] as Record<string, unknown>).email;
         const result = teamRegisterSchema.safeParse(validBody({ players }));
         expect(result.success).toBe(false);
     });
@@ -189,6 +197,17 @@ describe('teamPlayerSchema', () => {
             rank: 'Diamond',
             role: 'starter',
             email: 'not-an-email',
+        });
+        expect(result.success).toBe(false);
+    });
+
+    it('rejects a missing email (email is mandatory for every player)', () => {
+        const result = teamPlayerSchema.safeParse({
+            full_name: 'John Doe',
+            valorant_nick: 'johndoe',
+            riot_id: 'johndoe#BR1',
+            rank: 'Diamond',
+            role: 'starter',
         });
         expect(result.success).toBe(false);
     });

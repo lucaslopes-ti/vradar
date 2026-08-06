@@ -582,7 +582,7 @@
       "ctaRegister": "Register my team",
       "ctaTeams": "View registered teams",
       "countdown": "Registration closes in {days, plural, one {# day} other {# days}}",
-      "tournamentDate": "Day 13 Group Stage • Day 14 Finals"
+      "tournamentDate": "Day 12 Group Stage • Day 13 Finals"
     },
     "bonus": {
       "title": "VRadar Bonus",
@@ -725,11 +725,11 @@
           "text": "Bracket published and final rules confirmed."
         },
         {
-          "title": "Day 13: Group Stage",
+          "title": "Day 12: Group Stage",
           "text": "First rounds with round-robin matches."
         },
         {
-          "title": "Day 14: Finals",
+          "title": "Day 13: Finals",
           "text": "Finals, deciding the champions and prizes."
         }
       ]
@@ -817,7 +817,7 @@
         "valorantNick": "Valorant nick",
         "riotId": "Riot ID (Name#TAG)",
         "rank": "Current rank",
-        "email": "Email (optional)"
+        "email": "Email"
       },
       "ranks": {
         "Iron": "Iron",
@@ -861,7 +861,43 @@
       "nextStep": "Next step: send Libras videos",
       "description": "Your registration is paid. Now, all players must submit their verification videos.",
       "button": "Access video portal",
-      "viewTeams": "View registered teams"
+      "viewTeams": "View registered teams",
+      "genericSubtitle": "We received your team's registration. Track the status below.",
+      "status": {
+        "pending_payment": {
+          "icon": "💳",
+          "title": "Awaiting payment",
+          "badge": "Awaiting payment",
+          "description": "Your registration was created, but the entry fee payment has not been confirmed yet. Complete the payment so the organization can review your team's registration."
+        },
+        "pending_approval": {
+          "icon": "⏳",
+          "title": "Payment received — registration under review",
+          "badge": "Payment received",
+          "description": "We received your payment and the organization is reviewing your team's registration. You will receive an email once the registration is approved."
+        },
+        "approved": {
+          "icon": "✅",
+          "title": "Participant confirmed",
+          "badge": "Registration approved",
+          "description": "Your team is confirmed for VRadar Cup 2026. Now every player must submit their Libras verification video."
+        },
+        "rejected": {
+          "icon": "🚫",
+          "title": "Registration rejected",
+          "badge": "Registration rejected",
+          "description": "Your team's registration was not approved by the organization. Contact us via Discord or the VRadar email for more information."
+        },
+        "disqualified": {
+          "icon": "⚠️",
+          "title": "Team disqualified",
+          "badge": "Disqualified",
+          "description": "Your team was disqualified by the organization. Contact us for more details."
+        }
+      },
+      "videoPortalTitle": "Libras video portal",
+      "videoPortalDescription": "Each player (leader + 4 starters) must submit a short video introducing themselves in Libras to confirm they are deaf.",
+      "videoPortalLocked": "The video portal becomes available once payment is confirmed and the registration is approved."
     },
     "teams": {
       "title": "Registered Teams",
@@ -871,7 +907,9 @@
       "roster": "Roster",
       "rank": "Rank",
       "register": "Register my team",
-      "slotsLeft": "{count} slots left"
+      "slotsLeft": "{count} slots left",
+      "videoBadge": "{approved}/{total} videos approved",
+      "noTeamsYet": "No confirmed teams yet. As teams are approved, they will appear here."
     },
     "videos": {
       "title": "Libras Videos",
@@ -881,6 +919,29 @@
       "counters": {
         "sent": "Sent",
         "approved": "Approved"
+      },
+      "registration": {
+        "pending_payment": {
+          "title": "Awaiting payment",
+          "text": "The registration payment has not been confirmed yet. You can prepare the videos, but the team's participation is only confirmed after payment and the organization's approval."
+        },
+        "pending_approval": {
+          "title": "Registration under review",
+          "text": "We received your payment and the organization is reviewing the registration. You can already submit the verification videos, but the team's participation is only confirmed after approval."
+        },
+        "approved": {
+          "title": "Registration approved",
+          "text": "Your team is confirmed. Submit the Libras verification videos for every player."
+        },
+        "rejected": {
+          "title": "Registration rejected",
+          "text": "Your team's registration was not approved. Contact the organization."
+        },
+        "disqualified": {
+          "title": "Team disqualified",
+          "text": "Your team was disqualified. Contact the organization."
+        },
+        "pendingHint": "You can already submit this video in advance — it will only be reviewed after the team's registration is approved."
       },
       "refresh": {
         "button": "↻ Refresh",
@@ -892,7 +953,8 @@
       },
       "allValidated": {
         "title": "All videos approved!",
-        "text": "Your team is confirmed for the cup."
+        "text": "Your team is confirmed for the cup.",
+        "pendingText": "All videos have been approved. Now the organization just needs to approve the team's registration to confirm participation."
       },
       "players": {
         "ariaLabel": "Players"
@@ -949,6 +1011,7 @@
       "captain": "Captain",
       "status": "Status",
       "payment": "Payment",
+      "roster": "Roster",
       "created": "Registered at",
       "actions": "Actions"
     },
@@ -966,6 +1029,54 @@
       "view": "View roster"
     },
     "rejectPrompt": "Reason for rejection (optional):",
-    "noTeams": "No teams registered yet."
+    "noTeams": "No teams registered yet.",
+    "search": {
+      "placeholder": "Search by team, tag, captain or email",
+      "noResults": "No teams found for the current filters.",
+      "clear": "Clear"
+    },
+    "filters": {
+      "statusLabel": "Status",
+      "paymentLabel": "Payment",
+      "rosterLabel": "Roster",
+      "payment": {
+        "all": "All payments",
+        "paid": "Paid",
+        "pending": "Pending"
+      },
+      "roster": {
+        "all": "All rosters",
+        "complete": "Complete",
+        "incomplete": "Incomplete"
+      },
+      "all": "All"
+    },
+    "roster": {
+      "players": "{count}/5 players",
+      "missingEmails": "{count} missing email",
+      "noMissingEmails": "Emails ok",
+      "approvedVideos": "{approved}/{total} videos approved",
+      "pendingVideos": "{count} in review",
+      "complete": "Roster complete",
+      "incomplete": "Roster incomplete"
+    },
+    "awaitingPayment": "Awaiting payment",
+    "awaitingPaymentHint": "Approval only becomes available after payment is confirmed.",
+    "summary": {
+      "total": "Total teams",
+      "approved": "Approved",
+      "pending": "Pending",
+      "rejectedDisqualified": "Rejected/Disqualified"
+    },
+    "videoQueue": {
+      "title": "Video review queue",
+      "empty": "No pending videos.",
+      "loading": "Loading...",
+      "watch": "▶ Watch",
+      "approve": "✓ Approve",
+      "reject": "✗ Reject",
+      "modalLabel": "Video under review",
+      "close": "Close"
+    }
   }
 }

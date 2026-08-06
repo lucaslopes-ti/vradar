@@ -18,11 +18,16 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     };
 }
 
+type TeamStatus = 'pending_payment' | 'pending_approval' | 'approved' | 'rejected' | 'disqualified';
+type PaymentStatus = 'pending' | 'paid';
+
 interface Team {
     id: number;
     name: string;
     tag: string;
     logo_url: string | null;
+    status: TeamStatus;
+    payment_status: PaymentStatus;
 }
 
 async function getTeamForUser(teamId: string | null, userId: number | null): Promise<Team | null> {
@@ -34,7 +39,7 @@ async function getTeamForUser(teamId: string | null, userId: number | null): Pro
         // This prevents team ID enumeration via the success URL
         if (!userId) return null;
         const result = await sql`
-            SELECT id, name, tag, logo_url
+            SELECT id, name, tag, logo_url, status, payment_status
             FROM teams
             WHERE id = ${id} AND captain_user_id = ${userId}
             LIMIT 1
@@ -46,6 +51,8 @@ async function getTeamForUser(teamId: string | null, userId: number | null): Pro
                 name: row.name as string,
                 tag: row.tag as string,
                 logo_url: (row.logo_url as string | null) || null,
+                status: row.status as TeamStatus,
+                payment_status: row.payment_status as PaymentStatus,
             };
         }
     } catch {
@@ -53,6 +60,14 @@ async function getTeamForUser(teamId: string | null, userId: number | null): Pro
     }
     return null;
 }
+
+const STATUS_BADGE_CLASS: Record<TeamStatus, string> = {
+    pending_payment: styles.badgePendingPayment,
+    pending_approval: styles.badgePendingApproval,
+    approved: styles.badgeApproved,
+    rejected: styles.badgeRejected,
+    disqualified: styles.badgeDisqualified,
+};
 
 export default async function SuccessPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ team_id?: string }> }) {
     const { locale } = await params;
@@ -67,6 +82,21 @@ export default async function SuccessPage({ params, searchParams }: { params: Pr
 
     const team = await getTeamForUser(team_id || null, userId);
 
+    // Determine the display state from the real team status/payment.
+    // A registration is only a confirmed participant when status === 'approved'
+    // AND payment_status === 'paid'. We never treat a just-created registration
+    // (pending_payment) as a participant.
+    const statusKey = team ? team.status : null;
+    const isConfirmed = team?.status === 'approved' && team?.payment_status === 'paid';
+
+    const statusIcon = statusKey ? t(`success.status.${statusKey}.icon`) : '✅';
+    const statusTitle = statusKey ? t(`success.status.${statusKey}.title`) : t('success.title');
+    const statusBadge = statusKey ? t(`success.status.${statusKey}.badge`) : t('success.subtitle');
+    const statusDescription = statusKey
+        ? t(`success.status.${statusKey}.description`)
+        : (team ? t('success.genericSubtitle') : t('success.next'));
+    const badgeClass = statusKey ? STATUS_BADGE_CLASS[statusKey] : styles.badge;
+
     return (
         <>
             <Header />
@@ -76,48 +106,58 @@ export default async function SuccessPage({ params, searchParams }: { params: Pr
 
                 <div className={styles.container}>
                     <div className={styles.card}>
-                        <div className={styles.icon}>✅</div>
-                        <h1 className={styles.title}>{t('success.title')}</h1>
+                        <div className={styles.icon} aria-hidden="true">{statusIcon}</div>
+                        <h1 className={styles.title}>{statusTitle}</h1>
                         {team ? (
-                            <>
-                                <div className={styles.team}>
-                                    {team.logo_url ? (
-                                        <Image
-                                            src={team.logo_url}
-                                            alt={team.name}
-                                            width={64}
-                                            height={64}
-                                            className={styles.logo}
-                                            unoptimized
-                                        />
-                                    ) : (
-                                        <div className={styles.logoFallback}>{team.tag.slice(0, 2).toUpperCase()}</div>
-                                    )}
-                                    <div className={styles.teamInfo}>
-                                        <span className={styles.teamName}>{team.name}</span>
-                                        <span className={styles.teamTag}>{team.tag}</span>
-                                    </div>
+                            <div className={styles.team}>
+                                {team.logo_url ? (
+                                    <Image
+                                        src={team.logo_url}
+                                        alt={team.name}
+                                        width={64}
+                                        height={64}
+                                        className={styles.logo}
+                                        unoptimized
+                                    />
+                                ) : (
+                                    <div className={styles.logoFallback}>{team.tag.slice(0, 2).toUpperCase()}</div>
+                                )}
+                                <div className={styles.teamInfo}>
+                                    <span className={styles.teamName}>{team.name}</span>
+                                    <span className={styles.teamTag}>{team.tag}</span>
                                 </div>
-                            </>
+                            </div>
                         ) : (
-                            <p className={styles.subtitle}>{t('success.subtitle')}</p>
+                            <p className={styles.subtitle}>{t('success.genericSubtitle')}</p>
                         )}
 
-                        <span className={styles.badge}>{t('success.subtitle')}</span>
-                        <p className={styles.description}>{t('success.next')}</p>
+                        <span className={`${styles.badge} ${badgeClass}`}>{statusBadge}</span>
+                        <p className={styles.description}>{statusDescription}</p>
 
-                        <div className={styles.videoCta}>
-                            <div className={styles.videoCtaIcon} aria-hidden="true">🎥</div>
-                            <h2 className={styles.videoCtaTitle}>
-                                {t('success.nextStep')}
-                            </h2>
-                            <p className={styles.videoCtaDescription}>
-                                {t('success.description')}
-                            </p>
-                            <Link href={`/${locale}/campeonato/videos`} className={styles.videoCtaButton}>
-                                {t('success.button')} →
-                            </Link>
-                        </div>
+                        {isConfirmed ? (
+                            <div className={styles.videoCta}>
+                                <div className={styles.videoCtaIcon} aria-hidden="true">🎥</div>
+                                <h2 className={styles.videoCtaTitle}>
+                                    {t('success.videoPortalTitle')}
+                                </h2>
+                                <p className={styles.videoCtaDescription}>
+                                    {t('success.videoPortalDescription')}
+                                </p>
+                                <Link href={`/${locale}/campeonato/videos`} className={styles.videoCtaButton}>
+                                    {t('success.button')} →
+                                </Link>
+                            </div>
+                        ) : (
+                            <div className={styles.videoCtaLocked}>
+                                <div className={styles.videoCtaIcon} aria-hidden="true">🎥</div>
+                                <h2 className={styles.videoCtaTitle}>
+                                    {t('success.videoPortalTitle')}
+                                </h2>
+                                <p className={styles.videoCtaDescription}>
+                                    {t('success.videoPortalLocked')}
+                                </p>
+                            </div>
+                        )}
 
                         <Link href={getChampionshipTeamsUrl(locale)} className={styles.secondaryCta}>
                             {t('success.viewTeams')}

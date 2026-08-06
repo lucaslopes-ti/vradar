@@ -74,7 +74,10 @@ async function getChampionshipInfo(): Promise<ChampionshipInfo> {
     try {
         const result = await sql`
             SELECT max_teams,
-                   (SELECT COUNT(*) FROM teams WHERE championship_id = championships.id) as registered_count
+                   (SELECT COUNT(*) FROM teams
+                    WHERE championship_id = championships.id
+                      AND status = 'approved'
+                      AND payment_status = 'paid') as registered_count
             FROM championships
             WHERE is_active = true
             ORDER BY created_at DESC
@@ -168,7 +171,7 @@ export default async function TeamsPage({ params }: { params: Promise<{ locale: 
                         {teams.length === 0 ? (
                             <div className={styles.emptyState}>
                                 <div className={styles.emptyIcon}>🏁</div>
-                                <h2 className={styles.emptyTitle}>{t('teams.empty')}</h2>
+                                <h2 className={styles.emptyTitle}>{t('teams.noTeamsYet')}</h2>
                             <Link href={getChampionshipRegisterUrl(locale)} className={styles.emptyCta}>
                                 {t('teams.register')}
                             </Link>
@@ -225,7 +228,7 @@ export default async function TeamsPage({ params }: { params: Promise<{ locale: 
                                                     <div className={styles.videoBadge}>
                                                         <span className={styles.videoBadgeIcon} aria-hidden="true">🎥</span>
                                                         <span className={styles.videoBadgeText}>
-                                                            {vc.approved}/{vc.total} vídeos aprovados
+                                                            {t('teams.videoBadge', { approved: vc.approved, total: vc.total })}
                                                         </span>
                                                     </div>
                                                 );

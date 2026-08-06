@@ -24,13 +24,18 @@ jest.mock('@/lib/db', () => {
 });
 
 jest.mock('@/lib/mercadopago', () => {
+    // Keep the real helpers (getCheckoutUrl / getMercadoPagoMode) so the
+    // sandbox/production selection is actually exercised; only the SDK call
+    // (getMercadoPago) is replaced.
+    const actual = jest.requireActual('@/lib/mercadopago');
     const mockCreatePreference = jest.fn();
     return {
+        __esModule: true,
+        ...actual,
         getMercadoPago: jest.fn(() => ({
             config: {},
             preference: { create: mockCreatePreference },
         })),
-        __esModule: true,
     };
 });
 
@@ -97,13 +102,24 @@ function playerRows(): Array<Record<string, unknown>> {
     ];
 }
 
+/** Full valid roster: 1 captain + 4 starters (all with emails). */
+function completeRoster(): Array<Record<string, unknown>> {
+    return [
+        { id: 1, team_id: 1, role: 'captain', full_name: 'John Doe', valorant_nick: 'johndoe', riot_id: 'johndoe#BR1', rank: 'Diamond', email: 'cap@test.com' },
+        { id: 2, team_id: 1, role: 'starter', full_name: 'Player One', valorant_nick: 'p1', riot_id: 'p1#BR1', rank: 'Gold', email: 'p1@test.com' },
+        { id: 3, team_id: 1, role: 'starter', full_name: 'Player Two', valorant_nick: 'p2', riot_id: 'p2#BR1', rank: 'Silver', email: 'p2@test.com' },
+        { id: 4, team_id: 1, role: 'starter', full_name: 'Player Three', valorant_nick: 'p3', riot_id: 'p3#BR1', rank: 'Platinum', email: 'p3@test.com' },
+        { id: 5, team_id: 1, role: 'starter', full_name: 'Player Four', valorant_nick: 'p4', riot_id: 'p4#BR1', rank: 'Ascendant', email: 'p4@test.com' },
+    ];
+}
+
 function validPlayers(): Array<Record<string, unknown>> {
     return [
         { full_name: 'John Doe', valorant_nick: 'johndoe', riot_id: 'johndoe#BR1', rank: 'Diamond', role: 'captain', email: 'cap@test.com' },
-        { full_name: 'Player One', valorant_nick: 'p1', riot_id: 'p1#BR1', rank: 'Gold', role: 'starter' },
-        { full_name: 'Player Two', valorant_nick: 'p2', riot_id: 'p2#BR1', rank: 'Silver', role: 'starter' },
-        { full_name: 'Player Three', valorant_nick: 'p3', riot_id: 'p3#BR1', rank: 'Platinum', role: 'starter' },
-        { full_name: 'Player Four', valorant_nick: 'p4', riot_id: 'p4#BR1', rank: 'Ascendant', role: 'starter' },
+        { full_name: 'Player One', valorant_nick: 'p1', riot_id: 'p1#BR1', rank: 'Gold', role: 'starter', email: 'p1@test.com' },
+        { full_name: 'Player Two', valorant_nick: 'p2', riot_id: 'p2#BR1', rank: 'Silver', role: 'starter', email: 'p2@test.com' },
+        { full_name: 'Player Three', valorant_nick: 'p3', riot_id: 'p3#BR1', rank: 'Platinum', role: 'starter', email: 'p3@test.com' },
+        { full_name: 'Player Four', valorant_nick: 'p4', riot_id: 'p4#BR1', rank: 'Ascendant', role: 'starter', email: 'p4@test.com' },
     ];
 }
 
@@ -112,6 +128,7 @@ function validRegisterBody(overrides: Record<string, unknown> = {}): Record<stri
         team_name: 'Test Team',
         team_tag: 'TST',
         contact_email: 'cap@test.com',
+        contact_whatsapp: '5511999999999',
         players: validPlayers(),
         ...overrides,
     };
@@ -147,14 +164,13 @@ function adminRequest(cookieName: string, token: string, body: Record<string, un
 /** Sets up the full DB/Mercado Pago chain for a successful team registration. */
 function setupRegisterFlow() {
     mockSql.mockResolvedValueOnce([activeChampionship]);
-    mockDb.mockResolvedValueOnce([]); // user already has a confirmed team?
-    mockDb.mockResolvedValueOnce([]); // DELETE pending_payment retry row
-    mockDb.mockResolvedValueOnce([]); // name conflict pre-check
     mockDb.mockResolvedValueOnce([{ max_teams: 32 }]); // FOR UPDATE (transaction item 1)
-    mockDb.mockResolvedValueOnce([{ id: 1 }]); // conditional INSERT (transaction item 2)
+    mockDb.mockResolvedValueOnce([]); // DELETE stale pending_payment (transaction item 2)
+    mockDb.mockResolvedValueOnce([{ id: 1 }]); // conditional INSERT (transaction item 3)
     mockPreferenceCreate.mockResolvedValueOnce({
         id: 'pref_test_123',
         init_point: 'https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123',
+        sandbox_init_point: 'https://sandbox.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123',
     });
 }
 
@@ -162,6 +178,7 @@ beforeEach(() => {
     jest.clearAllMocks();
     jest.spyOn(console, 'error').mockImplementation(() => {});
     jest.spyOn(console, 'log').mockImplementation(() => {});
+    process.env.MERCADOPAGO_MODE = 'sandbox'; // safe default used by the route
     mockSql.mockResolvedValue([]);
     mockDb.mockResolvedValue([]);
 });
@@ -377,9 +394,13 @@ describe('POST /api/championship/teams — per-user team limit', () => {
         const first = await registerTeam(registerRequest(captainToken, validRegisterBody()));
         expect(first.status).toBe(200);
 
-        // Second registration: pre-check finds an existing confirmed team
+        // Second registration: the atomic INSERT is rejected because the user
+        // already has a confirmed team; the diagnostic lookup picks the message.
         mockSql.mockResolvedValueOnce([activeChampionship]);
-        mockDb.mockResolvedValueOnce([{ id: 1 }]); // status IN (pending_approval, approved)
+        mockDb.mockResolvedValueOnce([{ max_teams: 32 }]); // FOR UPDATE (transaction item 1)
+        mockDb.mockResolvedValueOnce([]); // DELETE stale pending_payment (transaction item 2)
+        mockDb.mockResolvedValueOnce([]); // conditional INSERT → no row (rejected)
+        mockDb.mockResolvedValueOnce([{ id: 1 }]); // diagnostic: status IN (pending_approval, approved)
 
         const second = await registerTeam(registerRequest(captainToken, validRegisterBody({ team_name: 'Second Team' })));
         const data = await second.json();
@@ -409,7 +430,7 @@ describe('POST /api/championship/teams — missing Origin header (CSRF posture)'
         const data = await res.json();
 
         expect(res.status).toBe(200);
-        expect(data.checkoutUrl).toBe('https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123');
+        expect(data.checkoutUrl).toBe('https://sandbox.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123');
         // The MP preference URLs fall back to the default origin
         expect(mockPreferenceCreate.mock.calls[0][0].body.back_urls.success).toContain('https://vradar.com.br');
         expect(mockPreferenceCreate.mock.calls[0][0].body.notification_url).toBe('https://vradar.com.br/api/webhook/mercadopago');
@@ -431,7 +452,7 @@ describe('POST /api/championship/teams — missing Origin header (CSRF posture)'
         const data = await res.json();
 
         expect(res.status).toBe(200);
-        expect(data.checkoutUrl).toBe('https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123');
+        expect(data.checkoutUrl).toBe('https://sandbox.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123');
         const body = mockPreferenceCreate.mock.calls[0][0].body;
         // back_urls and notification_url must be built from the trusted origin only
         expect(body.back_urls.success).toContain('https://vradar.com.br');
@@ -452,7 +473,7 @@ describe('POST /api/championship/teams — Mercado Pago preference invariants', 
 
         expect(res.status).toBe(200);
         expect(data.teamId).toBe(1);
-        expect(data.checkoutUrl).toBe('https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123');
+        expect(data.checkoutUrl).toBe('https://sandbox.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123');
 
         // The team is paid via Mercado Pago Checkout Pro, never via Stripe
         expect(mockPreferenceCreate).toHaveBeenCalledTimes(1);
@@ -481,6 +502,128 @@ describe('POST /api/championship/teams — Mercado Pago preference invariants', 
         // back_urls are built from the trusted origin, not the request Origin header
         expect(body.back_urls.success).toBe('https://vradar.com.br/pt/torneio-valorant/sucesso?team_id=1');
         expect(body.back_urls.failure).toBe('https://vradar.com.br/pt/torneio-valorant/inscrever');
+    });
+});
+
+// ────────────────────────────────────────────
+// POST /api/championship/teams — Mercado Pago sandbox/production selection
+// ────────────────────────────────────────────
+
+describe('POST /api/championship/teams — Mercado Pago sandbox/production selection', () => {
+    it('defaults to sandbox (sandbox_init_point) when MERCADOPAGO_MODE is unset', async () => {
+        delete process.env.MERCADOPAGO_MODE;
+        setupRegisterFlow();
+
+        const res = await registerTeam(registerRequest(captainToken, validRegisterBody()));
+        const data = await res.json();
+
+        expect(res.status).toBe(200);
+        // Sandbox is the safe default — the checkout URL must be the sandbox one.
+        expect(data.checkoutUrl).toBe('https://sandbox.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123');
+    });
+
+    it('uses sandbox_init_point (never init_point) when MERCADOPAGO_MODE=sandbox', async () => {
+        process.env.MERCADOPAGO_MODE = 'sandbox';
+        setupRegisterFlow();
+
+        const res = await registerTeam(registerRequest(captainToken, validRegisterBody()));
+        const data = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(data.checkoutUrl).toBe('https://sandbox.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123');
+        expect(data.checkoutUrl).not.toContain('www.mercadopago.com.br');
+    });
+
+    it('uses init_point when MERCADOPAGO_MODE=production', async () => {
+        process.env.MERCADOPAGO_MODE = 'production';
+        setupRegisterFlow();
+
+        const res = await registerTeam(registerRequest(captainToken, validRegisterBody()));
+        const data = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(data.checkoutUrl).toBe('https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123');
+    });
+
+    it('treats any non-"production" value as sandbox (safe default)', async () => {
+        process.env.MERCADOPAGO_MODE = 'TEST';
+        setupRegisterFlow();
+
+        const res = await registerTeam(registerRequest(captainToken, validRegisterBody()));
+        const data = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(data.checkoutUrl).toBe('https://sandbox.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123');
+    });
+
+    it('fails with a generic 502 (no internal JSON) when sandbox is configured but sandbox_init_point is missing', async () => {
+        process.env.MERCADOPAGO_MODE = 'sandbox';
+        // Preference without the sandbox URL: must NOT fall back to init_point.
+        mockSql.mockResolvedValueOnce([activeChampionship]);
+        mockDb.mockResolvedValueOnce([{ max_teams: 32 }]); // FOR UPDATE (transaction item 1)
+        mockDb.mockResolvedValueOnce([]); // DELETE stale pending_payment (transaction item 2)
+        mockDb.mockResolvedValueOnce([{ id: 1 }]); // conditional INSERT (transaction item 3)
+        mockPreferenceCreate.mockResolvedValueOnce({
+            id: 'pref_test_123',
+            init_point: 'https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123',
+        });
+
+        const res = await registerTeam(registerRequest(captainToken, validRegisterBody()));
+        const data = await res.json();
+
+        expect(res.status).toBe(502);
+        expect(data.status).toBe('error');
+        // Generic user-facing message; no SDK internals are leaked to the client.
+        expect(data.message).toBe('Não foi possível gerar o link de pagamento. Tente novamente.');
+        expect(JSON.stringify(data)).not.toContain('sandbox_init_point');
+        expect(JSON.stringify(data)).not.toContain('mercadopago.com.br');
+    });
+
+    it('fails with a generic 502 (no internal JSON) when the MP preference call itself fails', async () => {
+        process.env.MERCADOPAGO_MODE = 'sandbox';
+        mockSql.mockResolvedValueOnce([activeChampionship]);
+        mockDb.mockResolvedValueOnce([{ max_teams: 32 }]); // FOR UPDATE (transaction item 1)
+        mockDb.mockResolvedValueOnce([]); // DELETE stale pending_payment (transaction item 2)
+        mockDb.mockResolvedValueOnce([{ id: 1 }]); // conditional INSERT (transaction item 3)
+        // The create call rejects with a rich SDK error payload.
+        mockPreferenceCreate.mockRejectedValueOnce(
+            Object.assign(new Error('Mercado Pago API error'), {
+                response: { status: 400, data: { message: 'invalid preference', accessToken: 'SECRET-LEAK' } },
+            })
+        );
+
+        const res = await registerTeam(registerRequest(captainToken, validRegisterBody()));
+        const data = await res.json();
+
+        expect(res.status).toBe(502);
+        expect(data.status).toBe('error');
+        expect(data.message).toBe('Não foi possível gerar o link de pagamento. Tente novamente.');
+        // The rich error body (and any token it might contain) must never reach the client.
+        expect(JSON.stringify(data)).not.toContain('invalid preference');
+        expect(JSON.stringify(data)).not.toContain('SECRET-LEAK');
+    });
+});
+
+// ────────────────────────────────────────────
+// POST /api/championship/teams — email is mandatory per player
+// ────────────────────────────────────────────
+
+describe('POST /api/championship/teams — email is mandatory per player', () => {
+    it('rejects a registration where any player is missing an email', async () => {
+        const players = validPlayers();
+        delete (players[2] as Record<string, unknown>).email;
+        const res = await registerTeam(registerRequest(captainToken, validRegisterBody({ players })));
+        expect(res.status).toBe(400);
+        expect(mockSql).not.toHaveBeenCalled();
+        expect(mockDb).not.toHaveBeenCalled();
+    });
+
+    it('rejects a registration where a player email is an empty string', async () => {
+        const players = validPlayers();
+        (players[3] as Record<string, unknown>).email = '';
+        const res = await registerTeam(registerRequest(captainToken, validRegisterBody({ players })));
+        expect(res.status).toBe(400);
+        expect(mockSql).not.toHaveBeenCalled();
     });
 });
 
@@ -520,16 +663,20 @@ describe('POST /api/admin/championship/teams/[id]/decision — authorization', (
 // ────────────────────────────────────────────
 
 describe('POST /api/admin/championship/teams/[id]/decision — state transitions', () => {
-    it('approves a pending_approval team with payment confirmed', async () => {
+    it('approves a pending_approval team with payment confirmed and a complete registration (pending_approval → approved)', async () => {
+        // Query 1: the team (plain sql). Inside the transaction (getSql()):
+        // item 1 = the roster (completeness gate), item 2 = the UPDATE ... RETURNING.
         mockSql.mockResolvedValueOnce([teamRow({ status: 'pending_approval', payment_status: 'paid' })]);
+        mockDb.mockResolvedValueOnce(completeRoster());
+        mockDb.mockResolvedValueOnce([{ id: 1, contact_email: 'cap@test.com', name: 'Test Team' }]);
         const res = await adminDecision(
             adminRequest(ADMIN_COOKIE_NAME, adminToken, { action: 'approve' }),
             { params: Promise.resolve({ id: '1' }) }
         );
 
         expect(res.status).toBe(200);
-        // UPDATE issued with status approved
-        const updateCall = mockSql.mock.calls[1];
+        // UPDATE is now issued inside the transaction (mockDb call #2)
+        const updateCall = mockDb.mock.calls[1];
         expect(sqlText(updateCall)).toContain("SET status = 'approved'");
         // Approval email sent to the captain
         expect(mockSendEmail).toHaveBeenCalledTimes(1);
@@ -537,17 +684,59 @@ describe('POST /api/admin/championship/teams/[id]/decision — state transitions
         expect(mockSendEmail.mock.calls[0][0].subject).toContain('Time aprovado');
     });
 
+    it('returns 400 when approving a team with an incomplete registration (missing player email) even when paid', async () => {
+        const roster = completeRoster();
+        (roster[3] as Record<string, unknown>).email = null; // legacy-style missing email
+        // 1: initial team lookup (plain sql). Transaction: roster + UPDATE RETURNING both succeed,
+        // then the rollback UPDATE runs via plain sql.
+        mockSql.mockResolvedValueOnce([teamRow({ status: 'pending_approval', payment_status: 'paid' })]);
+        mockDb.mockResolvedValueOnce(roster);
+        mockDb.mockResolvedValueOnce([{ id: 1, contact_email: 'cap@test.com', name: 'Test Team' }]);
+        mockSql.mockResolvedValueOnce([]); // rollback UPDATE (plain sql)
+
+        const res = await adminDecision(
+            adminRequest(ADMIN_COOKIE_NAME, adminToken, { action: 'approve' }),
+            { params: Promise.resolve({ id: '1' }) }
+        );
+
+        expect(res.status).toBe(400);
+        // 2 plain sql calls: initial lookup + rollback UPDATE (the status UPDATE itself ran in the transaction)
+        expect(mockSql).toHaveBeenCalledTimes(2);
+        expect(mockSendEmail).not.toHaveBeenCalled();
+    });
+
+    it('returns 400 when approving a team with an incomplete registration (too few players) even when paid', async () => {
+        // 1: initial team lookup (plain sql). Transaction: roster + UPDATE RETURNING both succeed,
+        // then the rollback UPDATE runs via plain sql.
+        mockSql.mockResolvedValueOnce([teamRow({ status: 'pending_approval', payment_status: 'paid' })]);
+        mockDb.mockResolvedValueOnce(playerRows()); // only 1 captain + 1 starter
+        mockDb.mockResolvedValueOnce([{ id: 1, contact_email: 'cap@test.com', name: 'Test Team' }]);
+        mockSql.mockResolvedValueOnce([]); // rollback UPDATE (plain sql)
+
+        const res = await adminDecision(
+            adminRequest(ADMIN_COOKIE_NAME, adminToken, { action: 'approve' }),
+            { params: Promise.resolve({ id: '1' }) }
+        );
+
+        expect(res.status).toBe(400);
+        expect(mockSql).toHaveBeenCalledTimes(2);
+        expect(mockSendEmail).not.toHaveBeenCalled();
+    });
+
     it('returns 409 when approving an already-approved team', async () => {
+        // Only the initial team lookup happens — the pre-check short-circuits before any transaction.
         mockSql.mockResolvedValueOnce([teamRow({ status: 'approved', payment_status: 'paid' })]);
         const res = await adminDecision(
             adminRequest(ADMIN_COOKIE_NAME, adminToken, { action: 'approve' }),
             { params: Promise.resolve({ id: '1' }) }
         );
         expect(res.status).toBe(409);
-        expect(mockSql).toHaveBeenCalledTimes(1); // no UPDATE attempted
+        expect(mockSql).toHaveBeenCalledTimes(1); // no transaction attempted
+        expect(mockDb).not.toHaveBeenCalled();
     });
 
     it('returns 400 when approving a team whose payment is not confirmed', async () => {
+        // Only the initial team lookup happens — the pre-check short-circuits before any transaction.
         mockSql.mockResolvedValueOnce([teamRow({ status: 'pending_approval', payment_status: 'pending' })]);
         const res = await adminDecision(
             adminRequest(ADMIN_COOKIE_NAME, adminToken, { action: 'approve' }),
@@ -555,6 +744,7 @@ describe('POST /api/admin/championship/teams/[id]/decision — state transitions
         );
         expect(res.status).toBe(400);
         expect(mockSql).toHaveBeenCalledTimes(1);
+        expect(mockDb).not.toHaveBeenCalled();
     });
 
     it('returns 409 when rejecting an already-rejected team', async () => {
@@ -564,28 +754,34 @@ describe('POST /api/admin/championship/teams/[id]/decision — state transitions
             { params: Promise.resolve({ id: '1' }) }
         );
         expect(res.status).toBe(409);
-        expect(mockSql).toHaveBeenCalledTimes(1);
+        expect(mockSql).toHaveBeenCalledTimes(1); // no transaction attempted
+        expect(mockDb).not.toHaveBeenCalled();
     });
 
     it('returns 409 when disqualifying a team that is not approved', async () => {
+        // Only the initial team lookup happens — the pre-check short-circuits before any transaction.
         mockSql.mockResolvedValueOnce([teamRow({ status: 'pending_approval', payment_status: 'paid' })]);
         const res = await adminDecision(
             adminRequest(ADMIN_COOKIE_NAME, adminToken, { action: 'disqualify', reason: 'cheating' }),
             { params: Promise.resolve({ id: '1' }) }
         );
         expect(res.status).toBe(409);
-        expect(mockSql).toHaveBeenCalledTimes(1);
+        expect(mockSql).toHaveBeenCalledTimes(1); // no transaction attempted
+        expect(mockDb).not.toHaveBeenCalled();
     });
 
     it('disqualifies an approved team and sends the disqualification email', async () => {
+        // 1: initial team lookup (plain sql); the UPDATE ... RETURNING runs inside the transaction.
         mockSql.mockResolvedValueOnce([teamRow({ status: 'approved', payment_status: 'paid' })]);
+        mockDb.mockResolvedValueOnce([{ id: 1, contact_email: 'cap@test.com', name: 'Test Team' }]);
         const res = await adminDecision(
             adminRequest(ADMIN_COOKIE_NAME, adminToken, { action: 'disqualify', reason: 'Cheating detectado' }),
             { params: Promise.resolve({ id: '1' }) }
         );
 
         expect(res.status).toBe(200);
-        const updateCall = mockSql.mock.calls[1];
+        // UPDATE is now issued inside the transaction (mockDb call #1)
+        const updateCall = mockDb.mock.calls[0];
         expect(sqlText(updateCall)).toContain("SET status = 'disqualified'");
         expect(mockSendEmail).toHaveBeenCalledTimes(1);
         expect(mockSendEmail.mock.calls[0][0].subject).toContain('Time desclassificado');

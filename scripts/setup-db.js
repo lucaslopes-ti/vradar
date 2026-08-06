@@ -120,6 +120,44 @@ async function main() {
             ALTER TABLE team_players ADD COLUMN IF NOT EXISTS age_years SMALLINT;
         `;
 
+        // ── team_players.email: mandatory per player, with a SAFE legacy backfill ──
+        // New registrations always provide an email (teamPlayerSchema requires a
+        // non-empty valid email and the insert never falls back to NULL). Legacy
+        // rows created before email was mandatory may still be NULL/empty. We
+        // never add a NOT NULL constraint here (it would fail on legacy data);
+        // instead we (1) ensure the column exists, (2) best-effort backfill the
+        // captain's email from teams.contact_email (its most reliable source),
+        // and (3) report how many rows still lack an email so ops can decide.
+        // No data is deleted or overwritten: rows that already have a non-empty
+        // email are untouched.
+        await sql`
+            ALTER TABLE team_players ADD COLUMN IF NOT EXISTS email VARCHAR(255);
+        `;
+
+        console.log('Backfilling team_players.email from teams.contact_email (captain rows only)...');
+        const emailBackfill = await sql`
+            UPDATE team_players tp
+            SET email = t.contact_email
+            FROM teams t
+            WHERE tp.team_id = t.id
+              AND tp.role = 'captain'
+              AND (tp.email IS NULL OR BTRIM(tp.email) = '')
+            RETURNING tp.id
+        `;
+        console.log(`Backfilled ${emailBackfill.length} legacy captain email(s).`);
+
+        const stillMissing = await sql`
+            SELECT COUNT(*)::int AS missing_count
+            FROM team_players
+            WHERE email IS NULL OR BTRIM(email) = ''
+        `;
+        const missingCount = stillMissing[0]?.missing_count ?? 0;
+        console.log(
+            missingCount > 0
+                ? `Warning: ${missingCount} player row(s) still have no email (they will be handled gracefully at video/admin approval, without a 500).`
+                : 'All team_players have a non-empty email.'
+        );
+
         // ── teams (extensions) ──
         console.log('Extending teams table (payment tracking)...');
         // Mercado Pago columns (championship payments). Legacy Stripe columns

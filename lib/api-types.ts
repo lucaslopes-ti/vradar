@@ -146,7 +146,7 @@ export const championshipTeamStatusSchema = z.enum([
 ]);
 
 export const adminChampionshipTeamDecisionSchema = z.object({
-    action: z.enum(['approve', 'reject', 'disqualify']),
+    action: z.enum(['approve', 'reject', 'disqualify', 'reopen']),
     reason: z.string().max(500).optional(),
 });
 

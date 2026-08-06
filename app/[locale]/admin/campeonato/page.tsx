@@ -22,6 +22,7 @@ interface Team {
     name: string;
     tag: string;
     logo_url: string | null;
+    contact_email: string | null;
     status: 'pending_payment' | 'pending_approval' | 'approved' | 'rejected' | 'disqualified';
     payment_status: 'pending' | 'paid';
     created_at: string;
@@ -29,7 +30,8 @@ interface Team {
         name: string;
         riot_id: string;
         rank: string;
-    };
+        email: string | null;
+    } | null;
     players: Player[];
 }
 
@@ -41,6 +43,7 @@ interface ApiResponse {
 
 interface VideoQueueItem {
     id: number;
+    team_id: number;
     team_name: string;
     team_tag: string;
     player_name: string;
@@ -70,6 +73,11 @@ interface AdminVideosResponse {
 }
 
 type StatusFilter = 'all' | Team['status'];
+type PaymentFilter = 'all' | 'paid' | 'pending';
+type RosterFilter = 'all' | 'complete' | 'incomplete';
+
+const ROSTER_REQUIRED_STARTERS = 4;
+const ROSTER_REQUIRED_CAPTAINS = 1;
 
 export default function AdminChampionshipPage() {
     const t = useTranslations('adminChampionship');
@@ -80,6 +88,9 @@ export default function AdminChampionshipPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [filter, setFilter] = useState<StatusFilter>('all');
+    const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>('all');
+    const [rosterFilter, setRosterFilter] = useState<RosterFilter>('all');
+    const [search, setSearch] = useState('');
     const [actionLoading, setActionLoading] = useState<number | null>(null);
     const [expandedTeam, setExpandedTeam] = useState<number | null>(null);
 
@@ -89,20 +100,33 @@ export default function AdminChampionshipPage() {
     const [pendingVideoCount, setPendingVideoCount] = useState(0);
     const [selectedVideo, setSelectedVideo] = useState<VideoQueueItem | null>(null);
 
+    // Approved video counts per team (team_id -> approved count), built from the
+    // admin videos API since the teams API does not expose per-player video_status.
+    const [approvedVideoCounts, setApprovedVideoCounts] = useState<Record<number, number>>({});
+    // Pending video counts per team (team_id -> pending count).
+    const [pendingVideoCounts, setPendingVideoCounts] = useState<Record<number, number>>({});
+
+    const fetchVideosByStatus = useCallback(async (status: 'pending' | 'approved') => {
+        const res = await fetch(`/api/admin/championship/videos?status=${status}&limit=100&offset=0`);
+        if (res.status === 401 || res.status === 403) {
+            router.push(`/${locale}/admin/login`);
+            return null;
+        }
+        const data = (await res.json()) as AdminVideosResponse;
+        if (!res.ok || data.status === 'error') {
+            return null;
+        }
+        return data.videos || [];
+    }, [locale, router]);
+
     const fetchVideos = useCallback(async () => {
         setVideosLoading(true);
         try {
-            const res = await fetch('/api/admin/championship/videos?status=pending&limit=50&offset=0');
-            if (res.status === 401 || res.status === 403) {
-                router.push(`/${locale}/admin/login`);
-                return;
-            }
-            const data = (await res.json()) as AdminVideosResponse;
-            if (!res.ok || data.status === 'error') {
-                return;
-            }
-            const items = (data.videos || []).map(v => ({
+            const pending = await fetchVideosByStatus('pending');
+            if (pending === null) return;
+            const items: VideoQueueItem[] = pending.map(v => ({
                 id: v.video_id,
+                team_id: v.team.id,
                 team_name: v.team.name,
                 team_tag: v.team.tag,
                 player_name: v.player.full_name,
@@ -115,21 +139,40 @@ export default function AdminChampionshipPage() {
             }));
             setVideos(items);
             setPendingVideoCount(items.length);
+            const pendingMap: Record<number, number> = {};
+            for (const v of pending) {
+                pendingMap[v.team.id] = (pendingMap[v.team.id] || 0) + 1;
+            }
+            setPendingVideoCounts(pendingMap);
         } catch {
             // Keep existing state on transient failures
         } finally {
             setVideosLoading(false);
         }
-    }, [locale, router]);
+    }, [fetchVideosByStatus]);
+
+    const fetchApprovedVideoCounts = useCallback(async () => {
+        try {
+            const approved = await fetchVideosByStatus('approved');
+            if (approved === null) return;
+            const map: Record<number, number> = {};
+            for (const v of approved) {
+                map[v.team.id] = (map[v.team.id] || 0) + 1;
+            }
+            setApprovedVideoCounts(map);
+        } catch {
+            // Keep existing state on transient failures
+        }
+    }, [fetchVideosByStatus]);
 
     const handleVideoDecision = async (videoId: number, action: 'approve' | 'reject') => {
         let reason: string | undefined;
         if (action === 'reject') {
-            const input = window.prompt('Motivo da rejeição');
+            const input = window.prompt(t('rejectPrompt'));
             if (input === null) return;
             reason = input.trim();
             if (!reason) {
-                setError('Motivo da rejeição é obrigatório');
+                setError(t('rejectPrompt'));
                 return;
             }
         }
@@ -141,13 +184,13 @@ export default function AdminChampionshipPage() {
             });
             const data = (await res.json()) as ApiResponse;
             if (!res.ok || data.status === 'error') {
-                setError(data.message || 'Erro ao processar decisão do vídeo');
+                setError(data.message || t('rejectPrompt'));
                 return;
             }
             setSelectedVideo(null);
-            await Promise.all([fetchVideos(), fetchTeams()]);
+            await Promise.all([fetchVideos(), fetchTeams(), fetchApprovedVideoCounts()]);
         } catch (err) {
-            setError((err as Error).message || 'Erro ao processar decisão do vídeo');
+            setError((err as Error).message || t('rejectPrompt'));
         }
     };
 
@@ -162,21 +205,22 @@ export default function AdminChampionshipPage() {
             }
             const data = (await res.json()) as ApiResponse;
             if (!res.ok || data.status === 'error') {
-                setError(data.message || 'Erro ao carregar times');
+                setError(data.message || t('noTeams'));
                 return;
             }
             setTeams(data.teams || []);
         } catch (err) {
-            setError((err as Error).message || 'Erro ao carregar times');
+            setError((err as Error).message || t('noTeams'));
         } finally {
             setLoading(false);
         }
-    }, [locale, router]);
+    }, [locale, router, t]);
 
     useEffect(() => {
         fetchTeams();
         fetchVideos();
-    }, [fetchTeams, fetchVideos]);
+        fetchApprovedVideoCounts();
+    }, [fetchTeams, fetchVideos, fetchApprovedVideoCounts]);
 
     const handleDecision = async (teamId: number, action: 'approve' | 'reject' | 'disqualify') => {
         let reason: string | undefined;
@@ -194,12 +238,12 @@ export default function AdminChampionshipPage() {
             });
             const data = (await res.json()) as ApiResponse;
             if (!res.ok || data.status === 'error') {
-                setError(data.message || 'Erro ao processar ação');
+                setError(data.message || t('noTeams'));
                 return;
             }
             await fetchTeams();
         } catch (err) {
-            setError((err as Error).message || 'Erro ao processar ação');
+            setError((err as Error).message || t('noTeams'));
         } finally {
             setActionLoading(null);
         }
@@ -213,11 +257,84 @@ export default function AdminChampionshipPage() {
         setSelectedVideo(null);
     };
 
-    const filteredTeams = filter === 'all'
-        ? teams
-        : teams.filter(team => team.status === filter);
+    // ── Roster helpers ──
+    const getRosterStats = (team: Team) => {
+        const players = team.players || [];
+        const captainCount = players.filter(p => p.role === 'captain').length;
+        const starterCount = players.filter(p => p.role === 'starter').length;
+        const missingEmails = players.filter(p => !p.email).length;
+        const approvedVideos = approvedVideoCounts[team.id] || 0;
+        const pendingVideos = pendingVideoCounts[team.id] || 0;
+        const isComplete =
+            captainCount === ROSTER_REQUIRED_CAPTAINS &&
+            starterCount >= ROSTER_REQUIRED_STARTERS &&
+            players.length >= 5 &&
+            missingEmails === 0;
+        return {
+            playerCount: players.length,
+            captainCount,
+            starterCount,
+            missingEmails,
+            approvedVideos,
+            pendingVideos,
+            isComplete,
+        };
+    };
+
+    const matchesSearch = (team: Team, query: string) => {
+        if (!query) return true;
+        const q = query.toLowerCase().trim();
+        if (!q) return true;
+        if (team.name.toLowerCase().includes(q)) return true;
+        if (team.tag.toLowerCase().includes(q)) return true;
+        if (team.contact_email && team.contact_email.toLowerCase().includes(q)) return true;
+        if (team.captain?.name && team.captain.name.toLowerCase().includes(q)) return true;
+        if (team.captain?.email && team.captain.email.toLowerCase().includes(q)) return true;
+        if (team.players.some(p =>
+            p.full_name.toLowerCase().includes(q) ||
+            (p.email && p.email.toLowerCase().includes(q)) ||
+            p.riot_id.toLowerCase().includes(q) ||
+            p.valorant_nick.toLowerCase().includes(q)
+        )) return true;
+        return false;
+    };
+
+    // Apply all filters client-side. The admin teams API does not expose query
+    // params for search/payment/roster, so we keep the full dataset loaded and
+    // keep these filters synchronized with the criteria below.
+    const filteredTeams = teams.filter(team => {
+        if (filter !== 'all' && team.status !== filter) return false;
+        if (paymentFilter !== 'all' && team.payment_status !== paymentFilter) return false;
+        if (rosterFilter !== 'all') {
+            const stats = getRosterStats(team);
+            if (rosterFilter === 'complete' && !stats.isComplete) return false;
+            if (rosterFilter === 'incomplete' && stats.isComplete) return false;
+        }
+        if (!matchesSearch(team, search)) return false;
+        return true;
+    });
 
     const statusFilters: StatusFilter[] = ['all', 'pending_payment', 'pending_approval', 'approved', 'rejected', 'disqualified'];
+    const paymentFilters: PaymentFilter[] = ['all', 'paid', 'pending'];
+    const rosterFilters: RosterFilter[] = ['all', 'complete', 'incomplete'];
+
+    const hasActiveFilters =
+        filter !== 'all' || paymentFilter !== 'all' || rosterFilter !== 'all' || search.trim() !== '';
+
+    const clearFilters = () => {
+        setFilter('all');
+        setPaymentFilter('all');
+        setRosterFilter('all');
+        setSearch('');
+    };
+
+    // Summary counters (computed over the full dataset, not the filtered view).
+    const summary = {
+        total: teams.length,
+        approved: teams.filter(t => t.status === 'approved').length,
+        pending: teams.filter(t => t.status === 'pending_payment' || t.status === 'pending_approval').length,
+        rejectedDisqualified: teams.filter(t => t.status === 'rejected' || t.status === 'disqualified').length,
+    };
 
     const statusClass = (status: Team['status']) => {
         switch (status) {
@@ -264,25 +381,126 @@ export default function AdminChampionshipPage() {
             <div className={styles.content}>
                 <p className={styles.subtitle}>{t('subtitle')}</p>
 
-                <div className={styles.filters}>
-                    {statusFilters.map(status => (
-                        <button
-                            key={status}
-                            type="button"
-                            onClick={() => setFilter(status)}
-                            className={`${styles.filterChip} ${filter === status ? styles.filterChipActive : ''}`}
-                            aria-pressed={filter === status}
-                        >
-                            {status === 'all'
-                                ? (locale === 'pt' ? 'Todos' : 'All')
-                                : t(`statuses.${status}`)}
-                            {status !== 'all' && (
-                                <span className={styles.filterCount}>
-                                    {teams.filter(t => t.status === status).length}
-                                </span>
-                            )}
+                {/* Summary counters */}
+                <div className={styles.summary}>
+                    <div className={`${styles.summaryCard} ${styles.summaryTotal}`}>
+                        <span className={styles.summaryValue}>{summary.total}</span>
+                        <span className={styles.summaryLabel}>{t('summary.total')}</span>
+                    </div>
+                    <div className={`${styles.summaryCard} ${styles.summaryApproved}`}>
+                        <span className={styles.summaryValue}>{summary.approved}</span>
+                        <span className={styles.summaryLabel}>{t('summary.approved')}</span>
+                    </div>
+                    <div className={`${styles.summaryCard} ${styles.summaryPending}`}>
+                        <span className={styles.summaryValue}>{summary.pending}</span>
+                        <span className={styles.summaryLabel}>{t('summary.pending')}</span>
+                    </div>
+                    <div className={`${styles.summaryCard} ${styles.summaryRejected}`}>
+                        <span className={styles.summaryValue}>{summary.rejectedDisqualified}</span>
+                        <span className={styles.summaryLabel}>{t('summary.rejectedDisqualified')}</span>
+                    </div>
+                </div>
+
+                {/* Search + filters */}
+                <div className={styles.toolbar}>
+                    <div className={styles.searchWrap}>
+                        <span className={styles.searchIcon} aria-hidden="true">🔍</span>
+                        <input
+                            type="search"
+                            className={styles.searchInput}
+                            placeholder={t('search.placeholder')}
+                            value={search}
+                            onChange={e => setSearch(e.target.value)}
+                            aria-label={t('search.placeholder')}
+                        />
+                        {search && (
+                            <button
+                                type="button"
+                                className={styles.searchClear}
+                                onClick={() => setSearch('')}
+                                aria-label={t('search.clear')}
+                            >
+                                ✕
+                            </button>
+                        )}
+                    </div>
+                    {hasActiveFilters && (
+                        <button type="button" className={styles.clearButton} onClick={clearFilters}>
+                            {t('search.clear')}
                         </button>
-                    ))}
+                    )}
+                </div>
+
+                <div className={styles.filterGroup}>
+                    <span className={styles.filterLabel}>{t('filters.statusLabel')}</span>
+                    <div className={styles.filters}>
+                        {statusFilters.map(status => (
+                            <button
+                                key={status}
+                                type="button"
+                                onClick={() => setFilter(status)}
+                                className={`${styles.filterChip} ${filter === status ? styles.filterChipActive : ''}`}
+                                aria-pressed={filter === status}
+                            >
+                                {status === 'all'
+                                    ? t('filters.all')
+                                    : t(`statuses.${status}`)}
+                                <span className={styles.filterCount}>
+                                    {status === 'all'
+                                        ? teams.length
+                                        : teams.filter(tm => tm.status === status).length}
+                                </span>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                <div className={styles.filterGroup}>
+                    <span className={styles.filterLabel}>{t('filters.paymentLabel')}</span>
+                    <div className={styles.filters}>
+                        {paymentFilters.map(p => (
+                            <button
+                                key={p}
+                                type="button"
+                                onClick={() => setPaymentFilter(p)}
+                                className={`${styles.filterChip} ${paymentFilter === p ? styles.filterChipActive : ''}`}
+                                aria-pressed={paymentFilter === p}
+                            >
+                                {p === 'all' ? t('filters.payment.all') : t(`filters.payment.${p}`)}
+                                <span className={styles.filterCount}>
+                                    {p === 'all'
+                                        ? teams.length
+                                        : teams.filter(tm => tm.payment_status === p).length}
+                                </span>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                <div className={styles.filterGroup}>
+                    <span className={styles.filterLabel}>{t('filters.rosterLabel')}</span>
+                    <div className={styles.filters}>
+                        {rosterFilters.map(r => (
+                            <button
+                                key={r}
+                                type="button"
+                                onClick={() => setRosterFilter(r)}
+                                className={`${styles.filterChip} ${rosterFilter === r ? styles.filterChipActive : ''}`}
+                                aria-pressed={rosterFilter === r}
+                            >
+                                {t(`filters.roster.${r}`)}
+                                <span className={styles.filterCount}>
+                                    {r === 'all'
+                                        ? teams.length
+                                        : teams.filter(tm => {
+                                            const stats = getRosterStats(tm);
+                                            if (r === 'complete') return stats.isComplete;
+                                            return !stats.isComplete;
+                                        }).length}
+                                </span>
+                            </button>
+                        ))}
+                    </div>
                 </div>
 
                 {error && (
@@ -300,15 +518,15 @@ export default function AdminChampionshipPage() {
                         aria-expanded={showVideoQueue}
                         aria-controls="video-queue-panel"
                     >
-                        🎥 Fila de revisão de vídeos
+                        🎥 {t('videoQueue.title')}
                         <span className={styles.videoQueueBadge}>{pendingVideoCount}</span>
                     </button>
                     {showVideoQueue && (
                         <div className={styles.videoQueuePanel} id="video-queue-panel">
                             {videosLoading ? (
-                                <p className={styles.videoQueueEmpty}>Carregando...</p>
+                                <p className={styles.videoQueueEmpty}>{t('videoQueue.loading')}</p>
                             ) : videos.length === 0 ? (
-                                <p className={styles.videoQueueEmpty}>Nenhum vídeo pendente.</p>
+                                <p className={styles.videoQueueEmpty}>{t('videoQueue.empty')}</p>
                             ) : (
                                 videos.map(v => (
                                     <div key={v.id} className={styles.videoQueueItem}>
@@ -318,17 +536,17 @@ export default function AdminChampionshipPage() {
                                             <span>{v.player_name}</span>
                                             {v.player_email && <span className={styles.videoQueueEmail}>{v.player_email}</span>}
                                             <br />
-                                            <small>Enviado em {v.uploaded_at ? formatDate(v.uploaded_at) : '—'} · expira em {v.expires_at ? formatDate(v.expires_at) : '—'}</small>
+                                            <small>{v.uploaded_at ? formatDate(v.uploaded_at) : '—'} · {v.expires_at ? formatDate(v.expires_at) : '—'}</small>
                                         </div>
                                         <div className={styles.videoQueueActions}>
                                             <button onClick={() => openVideoModal(v)} className={styles.videoQueueWatch}>
-                                                ▶ Assistir
+                                                {t('videoQueue.watch')}
                                             </button>
                                             <button onClick={() => handleVideoDecision(v.id, 'approve')} className={styles.videoQueueApprove}>
-                                                ✓ Aprovar
+                                                {t('videoQueue.approve')}
                                             </button>
                                             <button onClick={() => handleVideoDecision(v.id, 'reject')} className={styles.videoQueueReject}>
-                                                ✗ Rejeitar
+                                                {t('videoQueue.reject')}
                                             </button>
                                         </div>
                                     </div>
@@ -346,7 +564,7 @@ export default function AdminChampionshipPage() {
                         </div>
                     ) : filteredTeams.length === 0 ? (
                         <div className={styles.emptyState}>
-                            <p>{t('noTeams')}</p>
+                            <p>{hasActiveFilters ? t('search.noResults') : t('noTeams')}</p>
                         </div>
                     ) : (
                         <table className={styles.table}>
@@ -356,12 +574,16 @@ export default function AdminChampionshipPage() {
                                     <th>{t('columns.captain')}</th>
                                     <th>{t('columns.status')}</th>
                                     <th>{t('columns.payment')}</th>
+                                    <th>{t('columns.roster')}</th>
                                     <th>{t('columns.created')}</th>
                                     <th>{t('columns.actions')}</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {filteredTeams.map(team => (
+                                {filteredTeams.map(team => {
+                                    const stats = getRosterStats(team);
+                                    const awaitingPayment = team.status === 'pending_payment';
+                                    return (
                                     <Fragment key={team.id}>
                                         <tr className={styles.tableRow}>
                                             <td>
@@ -388,8 +610,8 @@ export default function AdminChampionshipPage() {
                                             </td>
                                             <td>
                                                 <div className={styles.captainCell}>
-                                                    <span className={styles.captainName}>{team.captain.name}</span>
-                                                    <span className={styles.captainId}>{team.captain.riot_id}</span>
+                                                    <span className={styles.captainName}>{team.captain?.name || '—'}</span>
+                                                    <span className={styles.captainId}>{team.captain?.riot_id || '—'}</span>
                                                 </div>
                                             </td>
                                             <td>
@@ -400,61 +622,94 @@ export default function AdminChampionshipPage() {
                                             <td>
                                                 <span className={`${styles.paymentBadge} ${team.payment_status === 'paid' ? styles.paymentPaid : styles.paymentPending}`}>
                                                     {team.payment_status === 'paid'
-                                                        ? (locale === 'pt' ? 'Pago' : 'Paid')
-                                                        : (locale === 'pt' ? 'Pendente' : 'Pending')}
+                                                        ? t('filters.payment.paid')
+                                                        : t('filters.payment.pending')}
                                                 </span>
+                                            </td>
+                                            <td>
+                                                <div className={styles.rosterCell}>
+                                                    <span className={styles.rosterPlayers} title={t('roster.players', { count: stats.playerCount })}>
+                                                        {t('roster.players', { count: stats.playerCount })}
+                                                    </span>
+                                                    {stats.missingEmails > 0 && (
+                                                        <span className={styles.rosterMissing} title={t('roster.missingEmails', { count: stats.missingEmails })}>
+                                                            {t('roster.missingEmails', { count: stats.missingEmails })}
+                                                        </span>
+                                                    )}
+                                                    {stats.missingEmails === 0 && stats.playerCount > 0 && (
+                                                        <span className={styles.rosterOk}>{t('roster.noMissingEmails')}</span>
+                                                    )}
+                                                    <span className={styles.rosterVideos} title={t('roster.approvedVideos', { approved: stats.approvedVideos, total: stats.playerCount })}>
+                                                        {t('roster.approvedVideos', { approved: stats.approvedVideos, total: stats.playerCount })}
+                                                    </span>
+                                                    {stats.pendingVideos > 0 && (
+                                                        <span className={styles.rosterPending}>{t('roster.pendingVideos', { count: stats.pendingVideos })}</span>
+                                                    )}
+                                                    <span className={`${styles.rosterBadge} ${stats.isComplete ? styles.rosterBadgeOk : styles.rosterBadgeWarn}`}>
+                                                        {stats.isComplete ? t('roster.complete') : t('roster.incomplete')}
+                                                    </span>
+                                                </div>
                                             </td>
                                             <td>
                                                 <span className={styles.date}>{formatDate(team.created_at)}</span>
                                             </td>
                                             <td>
                                                 <div className={styles.actions}>
-                                                    {(team.status === 'pending_approval' || team.status === 'pending_payment') && (
-                                                        <button
-                                                            type="button"
-                                                            className={`${styles.actionButton} ${styles.approveButton}`}
-                                                            onClick={() => handleDecision(team.id, 'approve')}
-                                                            disabled={actionLoading === team.id}
-                                                        >
-                                                            {t('actions.approve')}
-                                                        </button>
+                                                    {awaitingPayment ? (
+                                                        <span className={styles.awaitingPaymentBox} title={t('awaitingPaymentHint')}>
+                                                            <span className={styles.awaitingPaymentText}>{t('awaitingPayment')}</span>
+                                                            <span className={styles.awaitingPaymentHint}>{t('awaitingPaymentHint')}</span>
+                                                        </span>
+                                                    ) : (
+                                                        <>
+                                                            {team.status === 'pending_approval' && (
+                                                                <button
+                                                                    type="button"
+                                                                    className={`${styles.actionButton} ${styles.approveButton}`}
+                                                                    onClick={() => handleDecision(team.id, 'approve')}
+                                                                    disabled={actionLoading === team.id}
+                                                                >
+                                                                    {t('actions.approve')}
+                                                                </button>
+                                                            )}
+                                                            {(team.status === 'pending_approval' || team.status === 'approved') && (
+                                                                <button
+                                                                    type="button"
+                                                                    className={`${styles.actionButton} ${styles.rejectButton}`}
+                                                                    onClick={() => handleDecision(team.id, 'reject')}
+                                                                    disabled={actionLoading === team.id}
+                                                                >
+                                                                    {t('actions.reject')}
+                                                                </button>
+                                                            )}
+                                                            {team.status === 'approved' && (
+                                                                <button
+                                                                    type="button"
+                                                                    className={`${styles.actionButton} ${styles.disqualifyButton}`}
+                                                                    onClick={() => handleDecision(team.id, 'disqualify')}
+                                                                    disabled={actionLoading === team.id}
+                                                                >
+                                                                    {t('actions.disqualify')}
+                                                                </button>
+                                                            )}
+                                                            <button
+                                                                type="button"
+                                                                className={`${styles.actionButton} ${styles.viewButton}`}
+                                                                onClick={() => setExpandedTeam(expandedTeam === team.id ? null : team.id)}
+                                                                aria-expanded={expandedTeam === team.id}
+                                                            >
+                                                                {t('actions.view')}
+                                                            </button>
+                                                        </>
                                                     )}
-                                                    {(team.status === 'pending_approval' || team.status === 'approved') && (
-                                                        <button
-                                                            type="button"
-                                                            className={`${styles.actionButton} ${styles.rejectButton}`}
-                                                            onClick={() => handleDecision(team.id, 'reject')}
-                                                            disabled={actionLoading === team.id}
-                                                        >
-                                                            {t('actions.reject')}
-                                                        </button>
-                                                    )}
-                                                    {team.status === 'approved' && (
-                                                        <button
-                                                            type="button"
-                                                            className={`${styles.actionButton} ${styles.disqualifyButton}`}
-                                                            onClick={() => handleDecision(team.id, 'disqualify')}
-                                                            disabled={actionLoading === team.id}
-                                                        >
-                                                            {t('actions.disqualify')}
-                                                        </button>
-                                                    )}
-                                                    <button
-                                                        type="button"
-                                                        className={`${styles.actionButton} ${styles.viewButton}`}
-                                                        onClick={() => setExpandedTeam(expandedTeam === team.id ? null : team.id)}
-                                                        aria-expanded={expandedTeam === team.id}
-                                                    >
-                                                        {t('actions.view')}
-                                                    </button>
                                                 </div>
                                             </td>
                                         </tr>
                                         {expandedTeam === team.id && (
                                             <tr className={styles.rosterRow}>
-                                                <td colSpan={6}>
+                                                <td colSpan={7}>
                                                     <div className={styles.rosterPanel}>
-                                                        <h3 className={styles.rosterTitle}>{t('columns.team')}</h3>
+                                                        <h3 className={styles.rosterTitle}>{t('columns.roster')}</h3>
                                                         <div className={styles.playersList}>
                                                             {team.players.map(player => (
                                                                 <div key={player.id} className={styles.playerItem}>
@@ -462,6 +717,7 @@ export default function AdminChampionshipPage() {
                                                                     <span className={styles.playerName}>{player.full_name}</span>
                                                                     <span className={styles.playerNick}>{player.valorant_nick}</span>
                                                                     <span className={styles.playerRiot}>{player.riot_id}</span>
+                                                                    <span className={styles.playerEmail}>{player.email || '—'}</span>
                                                                     <span className={styles.playerRank}>{player.rank}</span>
                                                                 </div>
                                                             ))}
@@ -471,7 +727,8 @@ export default function AdminChampionshipPage() {
                                             </tr>
                                         )}
                                     </Fragment>
-                                ))}
+                                    );
+                                })}
                             </tbody>
                         </table>
                     )}
@@ -479,13 +736,13 @@ export default function AdminChampionshipPage() {
             </div>
 
             {selectedVideo && (
-                <div className={styles.videoModal} role="dialog" aria-modal="true" aria-label="Vídeo em revisão" onClick={closeVideoModal}>
+                <div className={styles.videoModal} role="dialog" aria-modal="true" aria-label={t('videoQueue.modalLabel')} onClick={closeVideoModal}>
                     <div className={styles.videoModalContent} onClick={e => e.stopPropagation()}>
                         <button
                             type="button"
                             className={styles.videoModalClose}
                             onClick={closeVideoModal}
-                            aria-label="Fechar"
+                            aria-label={t('videoQueue.close')}
                         >
                             ✕
                         </button>
@@ -500,10 +757,10 @@ export default function AdminChampionshipPage() {
                         />
                         <div className={styles.videoModalActions}>
                             <button onClick={() => handleVideoDecision(selectedVideo.id, 'approve')} className={styles.videoQueueApprove}>
-                                ✓ Aprovar
+                                {t('videoQueue.approve')}
                             </button>
                             <button onClick={() => handleVideoDecision(selectedVideo.id, 'reject')} className={styles.videoQueueReject}>
-                                ✗ Rejeitar
+                                {t('videoQueue.reject')}
                             </button>
                         </div>
                     </div>

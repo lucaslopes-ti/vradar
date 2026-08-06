@@ -307,6 +307,8 @@ export default function RegisterPage() {
                                         onChange={e => updatePlayer(index, 'full_name', e.target.value)}
                                         className={`${styles.input} ${validationErrors[`player-${index}-full_name`] ? styles.inputError : ''}`}
                                         placeholder={t('register.fields.fullName')}
+                                        required
+                                        autoComplete="name"
                                         aria-invalid={!!validationErrors[`player-${index}-full_name`]}
                                         aria-describedby={validationErrors[`player-${index}-full_name`] ? `error-full_name-${index}` : undefined}
                                     />
@@ -322,6 +324,7 @@ export default function RegisterPage() {
                                         onChange={e => updatePlayer(index, 'valorant_nick', e.target.value)}
                                         className={`${styles.input} ${validationErrors[`player-${index}-valorant_nick`] ? styles.inputError : ''}`}
                                         placeholder={t('register.fields.valorantNick')}
+                                        required
                                         aria-invalid={!!validationErrors[`player-${index}-valorant_nick`]}
                                     />
                                 </div>
@@ -336,6 +339,7 @@ export default function RegisterPage() {
                                         onChange={e => updatePlayer(index, 'riot_id', e.target.value)}
                                         className={`${styles.input} ${validationErrors[`player-${index}-riot_id`] ? styles.inputError : ''}`}
                                          placeholder={t('register.fields.riotId')}
+                                        required
                                         aria-invalid={!!validationErrors[`player-${index}-riot_id`]}
                                     />
                                 </div>
@@ -348,6 +352,7 @@ export default function RegisterPage() {
                                         value={player.rank}
                                         onChange={e => updatePlayer(index, 'rank', e.target.value)}
                                         className={`${styles.select} ${validationErrors[`player-${index}-rank`] ? styles.inputError : ''}`}
+                                        required
                                         aria-invalid={!!validationErrors[`player-${index}-rank`]}
                                     >
                                         <option value="">—</option>
@@ -367,6 +372,8 @@ export default function RegisterPage() {
                                         onChange={e => updatePlayer(index, 'email', e.target.value)}
                                         className={`${styles.input} ${validationErrors[`player-${index}-email`] ? styles.inputError : ''}`}
                                         placeholder={t('register.fields.email')}
+                                        required
+                                        autoComplete="email"
                                         aria-invalid={!!validationErrors[`player-${index}-email`]}
                                         aria-describedby={validationErrors[`player-${index}-email`] ? `error-email-${index}` : `help-email-${index}`}
                                     />
@@ -419,6 +426,7 @@ export default function RegisterPage() {
                                         onChange={e => updateTeam('team_name', e.target.value)}
                                         className={`${styles.input} ${validationErrors.team_name ? styles.inputError : ''}`}
                                         placeholder={t('register.fields.teamName')}
+                                        required
                                         aria-invalid={!!validationErrors.team_name}
                                     />
                                 </div>
@@ -432,6 +440,7 @@ export default function RegisterPage() {
                                         className={`${styles.input} ${validationErrors.team_tag ? styles.inputError : ''}`}
                                         placeholder={t('register.fields.teamTag')}
                                         maxLength={8}
+                                        required
                                         aria-invalid={!!validationErrors.team_tag}
                                     />
                                 </div>
@@ -444,9 +453,13 @@ export default function RegisterPage() {
                                         onChange={e => updateTeam('contact_whatsapp', e.target.value)}
                                         className={`${styles.input} ${validationErrors.contact_whatsapp ? styles.inputError : ''}`}
                                         placeholder={t('register.fields.contactWhatsapp')}
+                                        required
+                                        autoComplete="tel"
                                         aria-invalid={!!validationErrors.contact_whatsapp}
                                     />
-                                    <label htmlFor="contact_email" className={styles.label}>{t('register.fields.contactEmail')}</label>
+                                    <label htmlFor="contact_email" className={styles.label}>
+                                        {t('register.fields.contactEmail')} <span className={styles.required} aria-hidden="true">*</span>
+                                    </label>
                                     <input
                                         id="contact_email"
                                         type="email"
@@ -454,6 +467,8 @@ export default function RegisterPage() {
                                         onChange={e => updateTeam('contact_email', e.target.value)}
                                         className={`${styles.input} ${validationErrors.contact_email ? styles.inputError : ''}`}
                                         placeholder={t('register.fields.contactEmail')}
+                                        required
+                                        autoComplete="email"
                                         aria-invalid={!!validationErrors.contact_email}
                                     />
                                 </div>

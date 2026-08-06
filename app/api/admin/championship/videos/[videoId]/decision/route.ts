@@ -59,90 +59,99 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
 
         const { action, reason } = result.data;
 
-        // Video + relations
-        const rows = await sql`
-            SELECT
-                tv.id AS video_id,
-                tv.status AS video_status,
-                tv.player_id,
-                tv.team_id,
-                tv.championship_id,
-                tp.full_name AS player_name,
-                tp.email AS player_email,
-                t.name AS team_name,
-                c.name AS championship_name
-            FROM team_videos tv
-            JOIN team_players tp ON tp.id = tv.player_id
-            JOIN teams t ON t.id = tv.team_id
-            JOIN championships c ON c.id = tv.championship_id
-            WHERE tv.id = ${videoId}
-        `;
-        const video = rows[0];
-        if (!video) {
-            return NextResponse.json(
-                { status: 'error', message: 'Vídeo não encontrado' },
-                { status: 404 }
-            );
-        }
-
-        // Captain info (for the notification email)
-        const captains = await sql`
-            SELECT full_name, email FROM team_players
-            WHERE team_id = ${video.team_id} AND role = 'captain'
-            LIMIT 1
-        `;
-        const captain = captains[0];
-
-        const playerEmail = video.player_email as string | null;
-        const playerName = video.player_name as string;
-        const championshipName = video.championship_name as string;
-        const teamName = video.team_name as string;
-
         if (action === 'approve') {
-            // ── Shadow account (if the player has no VRadar account yet) ──
-            const existingUsers = await sql`
-                SELECT id FROM users WHERE LOWER(email) = LOWER(${playerEmail}) LIMIT 1
+            const db = getSql();
+
+            // Atomic: lock video row + fetch relations in the same transaction.
+            const txResult = await db.transaction([
+                db`
+                    SELECT
+                        tv.id AS video_id,
+                        tv.status AS video_status,
+                        tv.player_id,
+                        tv.team_id,
+                        tv.championship_id,
+                        tp.full_name AS player_name,
+                        tp.email AS player_email,
+                        t.name AS team_name,
+                        c.name AS championship_name
+                    FROM team_videos tv
+                    JOIN team_players tp ON tp.id = tv.player_id
+                    JOIN teams t ON t.id = tv.team_id
+                    JOIN championships c ON c.id = tv.championship_id
+                    WHERE tv.id = ${videoId} AND tv.status = 'pending'
+                    FOR UPDATE OF tv
+                `,
+            ]);
+
+            const video = txResult[0]?.[0];
+            if (!video) {
+                return NextResponse.json(
+                    { status: 'error', message: 'Este vídeo não está mais pendente' },
+                    { status: 409 }
+                );
+            }
+
+            const playerEmail = video.player_email as string | null;
+            const playerName = video.player_name as string;
+            const championshipName = video.championship_name as string;
+            const teamName = video.team_name as string;
+
+            // Captain info (for the notification email)
+            const captains = await sql`
+                SELECT full_name, email FROM team_players
+                WHERE team_id = ${video.team_id} AND role = 'captain'
+                LIMIT 1
             `;
-            let userId: number;
+            const captain = captains[0];
+
+            const hasPlayerEmail = typeof playerEmail === 'string' && playerEmail.trim() !== '';
+
+            let userId: number | null = null;
             let shadowAccountCreated = false;
             let resetToken: string | null = null;
 
-            if (existingUsers.length > 0) {
-                userId = existingUsers[0].id;
-            } else {
-                // Unusable random password hash — the player must set a password
-                // through the reset link in the bonus email.
-                const passwordHash = await hashPassword(crypto.randomBytes(64).toString('hex'));
-                const newUsers = await sql`
-                    INSERT INTO users (email, name, password_hash, paid, email_verified)
-                    VALUES (${playerEmail}, ${playerName}, ${passwordHash}, FALSE, FALSE)
-                    ON CONFLICT (email) DO NOTHING
-                    RETURNING id
+            if (hasPlayerEmail) {
+                // Shadow account (if the player has no VRadar account yet)
+                const existingUsers = await sql`
+                    SELECT id FROM users WHERE LOWER(email) = LOWER(${playerEmail}) LIMIT 1
                 `;
-                if (newUsers.length > 0) {
-                    userId = newUsers[0].id;
-                    resetToken = crypto.randomUUID();
-                    await sql`
-                        UPDATE users
-                        SET reset_token = ${resetToken}, reset_token_expires = NOW() + INTERVAL '7 days'
-                        WHERE id = ${userId}
-                    `;
-                    shadowAccountCreated = true;
+                if (existingUsers.length > 0) {
+                    userId = existingUsers[0].id;
                 } else {
-                    // Concurrent creation — reuse the existing row
-                    const reUsers = await sql`
-                        SELECT id FROM users WHERE LOWER(email) = LOWER(${playerEmail}) LIMIT 1
+                    const passwordHash = await hashPassword(crypto.randomBytes(64).toString('hex'));
+                    const newUsers = await sql`
+                        INSERT INTO users (email, name, password_hash, paid, email_verified)
+                        VALUES (${playerEmail}, ${playerName}, ${passwordHash}, FALSE, FALSE)
+                        ON CONFLICT (email) DO NOTHING
+                        RETURNING id
                     `;
-                    userId = reUsers[0].id;
+                    if (newUsers.length > 0) {
+                        userId = newUsers[0].id;
+                        resetToken = crypto.randomUUID();
+                        await sql`
+                            UPDATE users
+                            SET reset_token = ${resetToken}, reset_token_expires = NOW() + INTERVAL '7 days'
+                            WHERE id = ${userId}
+                        `;
+                        shadowAccountCreated = true;
+                    } else {
+                        const reUsers = await sql`
+                            SELECT id FROM users WHERE LOWER(email) = LOWER(${playerEmail}) LIMIT 1
+                        `;
+                        userId = reUsers[0].id;
+                    }
                 }
+            } else {
+                console.warn(
+                    `[admin] Video ${videoId} approved for a player without email ` +
+                    `(player_id=${video.player_id}, team_id=${video.team_id}); ` +
+                    'skipping shadow account and VRadar bonus'
+                );
             }
 
-            // ── Transaction: approve + validate + grant bonus ──
-            // The player update and the bonus insert are guarded by the video
-            // having actually been set to 'approved', so a non-pending video
-            // can never trigger a partial approve.
-            const db = getSql();
-            const txResult = await db.transaction([
+            // Transaction: approve + validate (+ bonus only when a user exists)
+            const approveTxQueries = [
                 db`
                     UPDATE team_videos
                     SET status = 'approved', reviewed_by = NULL, reviewed_at = NOW()
@@ -155,7 +164,9 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
                     FROM team_videos tv
                     WHERE tv.id = ${videoId} AND tv.status = 'approved' AND tp.id = ${video.player_id}
                 `,
-                db`
+            ];
+            if (userId !== null) {
+                approveTxQueries.push(db`
                     INSERT INTO vradar_bonuses (user_id, championship_id, team_player_id, source, expires_at)
                     SELECT ${userId}, ${video.championship_id}, ${video.player_id}, 'championship',
                            (SELECT COALESCE(ends_at, created_at + INTERVAL '90 days')
@@ -163,10 +174,11 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
                     WHERE EXISTS (SELECT 1 FROM team_videos WHERE id = ${videoId} AND status = 'approved')
                     ON CONFLICT (user_id, championship_id, team_player_id)
                     DO UPDATE SET expires_at = EXCLUDED.expires_at, revoked_at = NULL
-                `,
-            ]);
+                `);
+            }
+            const approveResult = await db.transaction(approveTxQueries);
 
-            if (txResult[0].length === 0) {
+            if (approveResult[0].length === 0) {
                 return NextResponse.json(
                     { status: 'error', message: 'Este vídeo não está mais pendente' },
                     { status: 409 }
@@ -201,7 +213,7 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
                 },
             });
 
-            // ── Emails (outside the transaction) ──
+            // Emails (outside the transaction)
             if (playerEmail) {
                 await sendVideoApprovedEmail(playerEmail, playerName, championshipName, bonusExpiresAt);
                 if (shadowAccountCreated && resetToken) {
@@ -232,7 +244,26 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
         // ── Reject ──
         const rejectReason = (reason || '').trim() || 'Não informado pela organização';
         const db = getSql();
+        // Video data is fetched inside the same transaction (guarded by status = 'pending').
         const txResult = await db.transaction([
+            db`
+                SELECT
+                    tv.id AS video_id,
+                    tv.status AS video_status,
+                    tv.player_id,
+                    tv.team_id,
+                    tv.championship_id,
+                    tp.full_name AS player_name,
+                    tp.email AS player_email,
+                    t.name AS team_name,
+                    c.name AS championship_name
+                FROM team_videos tv
+                JOIN team_players tp ON tp.id = tv.player_id
+                JOIN teams t ON t.id = tv.team_id
+                JOIN championships c ON c.id = tv.championship_id
+                WHERE tv.id = ${videoId} AND tv.status = 'pending'
+                FOR UPDATE OF tv
+            `,
             db`
                 UPDATE team_videos
                 SET status = 'rejected', reviewed_by = NULL, reviewed_at = NOW(),
@@ -244,21 +275,36 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
                 UPDATE team_players tp
                 SET video_status = 'rejected', validated_at = NULL
                 FROM team_videos tv
-                WHERE tv.id = ${videoId} AND tv.status = 'rejected' AND tp.id = ${video.player_id}
+                WHERE tv.id = ${videoId} AND tv.status = 'rejected'
+                  AND tp.id = (SELECT player_id FROM team_videos WHERE id = ${videoId})
             `,
             db`
                 UPDATE vradar_bonuses
                 SET revoked_at = NOW(), revoke_reason = 'video_rejected'
-                WHERE team_player_id = ${video.player_id} AND revoked_at IS NULL
+                WHERE team_player_id = (SELECT player_id FROM team_videos WHERE id = ${videoId})
+                  AND revoked_at IS NULL
             `,
         ]);
 
-        if (txResult[0].length === 0) {
+        const video = txResult[0]?.[0];
+        if (!video || txResult[1].length === 0) {
             return NextResponse.json(
                 { status: 'error', message: 'Este vídeo não está mais pendente' },
                 { status: 409 }
             );
         }
+
+        const playerEmail = video.player_email as string | null;
+        const playerName = video.player_name as string;
+        const teamName = video.team_name as string;
+
+        // Captain info (for the notification email) — best-effort
+        const captains = await sql`
+            SELECT full_name, email FROM team_players
+            WHERE team_id = ${video.team_id} AND role = 'captain'
+            LIMIT 1
+        `;
+        const captain = captains[0];
 
         await audit({
             actorType: 'admin',

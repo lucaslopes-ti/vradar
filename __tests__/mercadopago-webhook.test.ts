@@ -13,9 +13,13 @@ jest.mock('@/lib/db', () => {
 });
 
 jest.mock('@/lib/mercadopago', () => {
+    // Keep the real helpers (getPaymentPaidAmountCents, getMercadoPagoMode)
+    // so the paid-amount logic is exercised; only the SDK config is stubbed.
+    const actual = jest.requireActual('@/lib/mercadopago');
     return {
-        getMercadoPago: jest.fn(() => ({ config: { accessToken: 'TEST_TOKEN' } })),
         __esModule: true,
+        ...actual,
+        getMercadoPago: jest.fn(() => ({ config: { accessToken: 'TEST_TOKEN' } })),
     };
 });
 
@@ -108,14 +112,16 @@ afterEach(() => {
 // ────────────────────────────────────────────
 
 describe('POST /api/webhook/mercadopago', () => {
-    it('returns 500 when MERCADOPAGO_WEBHOOK_SECRET is not configured', async () => {
+    it('acknowledges the webhook without retry when MERCADOPAGO_WEBHOOK_SECRET is not configured', async () => {
         delete process.env.MERCADOPAGO_WEBHOOK_SECRET;
 
         const res = await mpWebhookPost(mpRequest('123456'));
         const data = await res.json();
 
-        expect(res.status).toBe(500);
-        expect(data.error).toBe('Webhook not configured');
+        // Webhook is intentionally disabled; a non-retryable 200 prevents
+        // Mercado Pago from retrying indefinitely.
+        expect(res.status).toBe(200);
+        expect(data.received).toBe(true);
         expect(mockValidate).not.toHaveBeenCalled();
         expect(mockPaymentGet).not.toHaveBeenCalled();
         expect(mockSql).not.toHaveBeenCalled();
@@ -247,6 +253,50 @@ describe('POST /api/webhook/mercadopago', () => {
 
         expect(res.status).toBe(200);
         expect(mockSql).toHaveBeenCalledTimes(1);
+        expect(mockSendTeamEmail).not.toHaveBeenCalled();
+    });
+
+    it('uses transaction_details.total_paid_amount as the paid amount source of truth', async () => {
+        // The requested amount says R$ 50 but the buyer actually paid R$ 49 —
+        // the actual paid amount must be what is compared against the fee.
+        mockPaymentGet.mockResolvedValueOnce(approvedPayment({
+            transaction_amount: 50,
+            transaction_details: { total_paid_amount: 49 },
+        }));
+        mockSql.mockResolvedValueOnce([mpTeamRow()]);
+
+        const res = await mpWebhookPost(mpRequest('123456'));
+
+        expect(res.status).toBe(200);
+        // Only the SELECT ran; the mismatch (4900 != 5000) blocked the UPDATE.
+        expect(mockSql).toHaveBeenCalledTimes(1);
+        expect(mockSendTeamEmail).not.toHaveBeenCalled();
+    });
+
+    it('marks the team as paid with the actual total_paid_amount when it matches the fee', async () => {
+        mockPaymentGet.mockResolvedValueOnce(approvedPayment({
+            transaction_amount: 50,
+            transaction_details: { total_paid_amount: 50 },
+        }));
+        mockSql.mockResolvedValueOnce([mpTeamRow()]);
+        mockSql.mockResolvedValueOnce([{ id: 5, name: 'Test Team', contact_email: 'cap@test.com' }]);
+
+        const res = await mpWebhookPost(mpRequest('123456'));
+
+        expect(res.status).toBe(200);
+        const updateCall = mockSql.mock.calls[1];
+        expect(updateCall[2]).toBe(5000); // amount_paid_cents from the actual paid amount
+        expect(mockSendTeamEmail).toHaveBeenCalledTimes(1);
+    });
+
+    it('returns 200 without writing when the payment has no valid paid amount (missing/zero)', async () => {
+        mockPaymentGet.mockResolvedValueOnce(approvedPayment({ transaction_amount: 0 }));
+        mockSql.mockResolvedValueOnce([mpTeamRow()]);
+
+        const res = await mpWebhookPost(mpRequest('123456'));
+
+        expect(res.status).toBe(200);
+        expect(mockSql).toHaveBeenCalledTimes(1); // only the SELECT
         expect(mockSendTeamEmail).not.toHaveBeenCalled();
     });
 });

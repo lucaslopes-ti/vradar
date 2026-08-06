@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
-import { getMercadoPago } from '@/lib/mercadopago';
-import { sendTeamPaymentReceivedEmail } from '@/app/api/championship/team-emails';
+import { getMercadoPago, getPaymentPaidAmountCents } from '@/lib/mercadopago';
+import { sendTeamPaymentReceivedEmail, sendTeamRejectedEmail } from '@/app/api/championship/team-emails';
 import { Payment, WebhookSignatureValidator } from 'mercadopago';
 
 export const runtime = 'nodejs';
@@ -29,11 +29,8 @@ export async function POST(request: NextRequest) {
     try {
         const secret = process.env.MERCADOPAGO_WEBHOOK_SECRET;
         if (!secret) {
-            console.error('[championship] MERCADOPAGO_WEBHOOK_SECRET is not configured');
-            return NextResponse.json(
-                { error: 'Webhook not configured' },
-                { status: 500 }
-            );
+            console.error('[championship] MERCADOPAGO_WEBHOOK_SECRET is not configured; webhook is disabled');
+            return NextResponse.json({ received: true });
         }
 
         const url = new URL(request.url);
@@ -90,7 +87,52 @@ export async function POST(request: NextRequest) {
         const paymentClient = new Payment(config);
         const payment = await paymentClient.get({ id: paymentId });
 
-        // Only approved payments mark a team as paid.
+        // Handle revocable payment statuses (refund, chargeback, cancellation).
+        const REVOKABLE_STATUSES = new Set(['refunded', 'charged_back', 'cancelled']);
+        if (REVOKABLE_STATUSES.has(payment.status || '')) {
+            console.log(`[championship] MP payment ${paymentId} has revocable status: ${payment.status}; processing reversal.`);
+
+            // Ensure the payment id is defined before looking up the team.
+            if (typeof payment.id !== 'number') {
+                console.error(`[championship] Missing payment ID in MP payment response for ${paymentId}; cannot process reversal.`);
+                return NextResponse.json({ received: true });
+            }
+
+            // Find the team by mp_payment_id (the payment was previously confirmed).
+            const paymentTeamRows = await sql`
+                SELECT id, name, contact_email, status, payment_status
+                FROM teams
+                WHERE mp_payment_id = ${payment.id.toString()}
+            `;
+            const paymentTeam = paymentTeamRows[0];
+
+            if (paymentTeam && paymentTeam.payment_status === 'paid') {
+                await sql`
+                    UPDATE teams
+                    SET payment_status = 'refunded',
+                        status = 'rejected',
+                        updated_at = NOW()
+                    WHERE id = ${paymentTeam.id}
+                      AND payment_status = 'paid'
+                `;
+                console.log(`[championship] Team ${paymentTeam.id} payment reversed (${payment.status})`);
+
+                // Notify the captain.
+                try {
+                    await sendTeamRejectedEmail(paymentTeam.contact_email, paymentTeam.name, `Pagamento ${payment.status || 'estornado'} pelo Mercado Pago`);
+                } catch (emailError) {
+                    console.error(`[championship] Failed to send refund notification email for team ${paymentTeam.id}:`, emailError);
+                }
+            } else if (paymentTeam) {
+                console.log(`[championship] Team ${paymentTeam.id} already in payment_status=${paymentTeam.payment_status}; ignoring ${payment.status} notification.`);
+            } else {
+                console.log(`[championship] No team found with mp_payment_id=${payment.id} for revocable payment; ignoring.`);
+            }
+
+            return NextResponse.json({ received: true });
+        }
+
+        // Only approved payments mark a team as paid from here on.
         if (payment.status !== 'approved') {
             console.log(`[championship] MP payment ${paymentId} not approved (status=${payment.status || 'unknown'}); ignoring.`);
             return NextResponse.json({ received: true });
@@ -128,32 +170,64 @@ export async function POST(request: NextRequest) {
         // A preference id must have been persisted before payment confirmation.
         // Otherwise a successful payment cannot be tied safely to this team.
         if (!team.mp_preference_id) {
-            console.error(`[championship] Missing MP preference for team ${team.id}; refusing payment ${paymentId}`);
-            return NextResponse.json({ received: true });
+            // Fallback: backfill mp_preference_id from payment metadata if possible.
+            const metaPrefId = getPreferenceId(payment);
+            if (metaPrefId) {
+                console.log(`[championship] Backfilling mp_preference_id for team ${team.id} from payment metadata: ${metaPrefId}`);
+                await sql`UPDATE teams SET mp_preference_id = ${metaPrefId}, updated_at = NOW() WHERE id = ${team.id} AND mp_preference_id IS NULL`;
+                team.mp_preference_id = metaPrefId;
+            } else {
+                console.error(`[championship] Missing MP preference for team ${team.id} and no preference_id in payment metadata; refusing payment ${paymentId}`);
+                return NextResponse.json({ received: true });
+            }
         }
 
         // The payment must belong to the team's own preference when the payment
         // response exposes a preference id.
         const paymentPreferenceId = getPreferenceId(payment);
-        if (paymentPreferenceId && paymentPreferenceId !== team.mp_preference_id) {
+        if (paymentPreferenceId) {
+            if (paymentPreferenceId !== team.mp_preference_id) {
+                console.error(
+                    `[championship] MP preference mismatch for payment ${paymentId}: payment=${paymentPreferenceId}, team=${team.mp_preference_id}`
+                );
+                return NextResponse.json({ received: true });
+            }
+        } else {
+            // If the team has a stored preference but the payment doesn't carry one,
+            // we cannot verify the payment belongs to this team. Reject it to prevent
+            // cross-team payment association.
             console.error(
-                `[championship] MP preference mismatch for payment ${paymentId}: payment=${paymentPreferenceId}, team=${team.mp_preference_id}`
+                `[championship] MP payment ${paymentId} has no preference_id; cannot verify against team ${team.id} preference ${team.mp_preference_id}`
             );
             return NextResponse.json({ received: true });
         }
 
         // Validate currency (championship flow is BRL-only) and that the exact
-        // amount in cents matches championship.inscription_fee_cents.
+        // amount in cents matches championship.inscription_fee_cents. The paid
+        // amount comes from transaction_details.total_paid_amount (what the
+        // buyer actually paid) when present, otherwise from transaction_amount;
+        // a missing/zero amount is rejected instead of being accepted as valid.
         const currency = (payment.currency_id || '').toUpperCase();
         if (currency !== 'BRL') {
             console.error(`[championship] MP payment ${paymentId} currency mismatch: ${currency || 'unknown'}`);
             return NextResponse.json({ received: true });
         }
 
-        const amountPaidCents = Math.round((payment.transaction_amount || 0) * 100);
-        const expectedFeeCents = Number(team.inscription_fee_cents) > 0
-            ? Number(team.inscription_fee_cents)
-            : 5000;
+        const amountPaidCents = getPaymentPaidAmountCents(payment);
+        const feeRaw = team.inscription_fee_cents;
+        const expectedFeeCents = typeof feeRaw === 'number' && Number.isFinite(feeRaw) && feeRaw >= 0
+            ? feeRaw
+            : null;
+
+        if (expectedFeeCents === null) {
+            console.error(`[championship] Invalid or missing inscription_fee_cents for team ${team.id} championship; refusing payment ${paymentId}`);
+            return NextResponse.json({ received: true });
+        }
+
+        if (amountPaidCents === null) {
+            console.error(`[championship] MP payment ${paymentId} has no valid paid amount; refusing to mark team ${team.id} as paid`);
+            return NextResponse.json({ received: true });
+        }
 
         if (amountPaidCents !== expectedFeeCents) {
             console.error(

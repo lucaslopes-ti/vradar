@@ -37,6 +37,8 @@ interface TeamState {
     all_validated: boolean;
 }
 
+type RegistrationStatus = 'pending_payment' | 'pending_approval' | 'approved' | 'rejected' | 'disqualified';
+
 interface ApiResponse {
     status?: 'success' | 'error';
     message?: string;
@@ -98,6 +100,26 @@ export default function VideosClient({ locale }: { locale: 'pt' | 'en' }) {
     const sentCount = data?.players.filter(p => p.video_status !== 'missing').length ?? 0;
     const approvedCount = data?.players.filter(p => p.video_status === 'approved').length ?? 0;
     const totalCount = data?.players.length ?? 0;
+
+    // Derive the real registration state from the API. A team is only a confirmed
+    // participant when status === 'approved' AND payment_status === 'paid'. We never
+    // claim a team is "confirmed" just because all videos happen to be approved.
+    const registrationStatus = (data?.team?.status as RegistrationStatus | undefined) ?? null;
+    const isConfirmedParticipant =
+        registrationStatus === 'approved' && data?.team?.payment_status === 'paid';
+    const isPendingRegistration =
+        registrationStatus === 'pending_payment' || registrationStatus === 'pending_approval';
+
+    const registrationBannerClass = (() => {
+        switch (registrationStatus) {
+            case 'approved': return `${styles.registrationBanner} ${styles.registrationApproved}`;
+            case 'pending_approval': return `${styles.registrationBanner} ${styles.registrationPendingApproval}`;
+            case 'pending_payment': return `${styles.registrationBanner} ${styles.registrationPendingPayment}`;
+            case 'rejected': return `${styles.registrationBanner} ${styles.registrationRejected}`;
+            case 'disqualified': return `${styles.registrationBanner} ${styles.registrationDisqualified}`;
+            default: return styles.registrationBanner;
+        }
+    })();
 
     const formatDate = (dateStr: string | null) => {
         if (!dateStr) return '—';
@@ -188,6 +210,21 @@ export default function VideosClient({ locale }: { locale: 'pt' | 'en' }) {
                     </div>
                 ) : data ? (
                     <>
+                        {registrationStatus && (
+                            <section
+                                className={registrationBannerClass}
+                                role="status"
+                                aria-live="polite"
+                            >
+                                <h2 className={styles.registrationTitle}>
+                                    {t(`registration.${registrationStatus}.title`)}
+                                </h2>
+                                <p className={styles.registrationText}>
+                                    {t(`registration.${registrationStatus}.text`)}
+                                </p>
+                            </section>
+                        )}
+
                         {data.all_validated ? (
                             <section className={styles.allValidated} role="status">
                                 <div className={styles.allValidatedIcon} aria-hidden="true">🎉</div>
@@ -195,7 +232,9 @@ export default function VideosClient({ locale }: { locale: 'pt' | 'en' }) {
                                     {t('allValidated.title')}
                                 </h2>
                                 <p className={styles.allValidatedText}>
-                                    {t('allValidated.text')}
+                                    {isConfirmedParticipant
+                                        ? t('allValidated.text')
+                                        : t('allValidated.pendingText')}
                                 </p>
                             </section>
                         ) : null}
@@ -248,6 +287,12 @@ export default function VideosClient({ locale }: { locale: 'pt' | 'en' }) {
                                                             {t('pending.text')}
                                                         </p>
                                                     </div>
+                                                )}
+
+                                                {isPendingRegistration && player.video_status === 'missing' && (
+                                                    <p className={styles.uploadHint}>
+                                                        {t('registration.pendingHint')}
+                                                    </p>
                                                 )}
 
                                                 {isUploading && (

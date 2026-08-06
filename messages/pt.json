@@ -583,7 +583,7 @@
       "ctaRegister": "Inscrever meu time",
       "ctaTeams": "Ver times inscritos",
       "countdown": "Inscrições encerram em {days, plural, one {# dia} other {# dias}}",
-      "tournamentDate": "Dia 13 Fase de Grupos • Dia 14 Finais",
+      "tournamentDate": "Dia 12 Fase de Grupos • Dia 13 Finais",
       "slots": "{count} vagas restantes"
     },
     "bonus": {
@@ -727,11 +727,11 @@
           "text": "Tabela publicada e regras finais confirmadas."
         },
         {
-          "title": "Dia 13: Fase de Grupo",
+          "title": "Dia 12: Fase de Grupo",
           "text": "Primeiras rodadas com os confrontos de todos contra todos."
         },
         {
-          "title": "Dia 14: Finalistas",
+          "title": "Dia 13: Finalistas",
           "text": "Finais, definição dos campeões e premiação."
         }
       ]
@@ -819,7 +819,7 @@
         "valorantNick": "Nick no Valorant",
         "riotId": "Riot ID (Nome#TAG)",
         "rank": "Rank atual",
-        "email": "Email (opcional)"
+        "email": "Email"
       },
       "ranks": {
         "Iron": "Ferro",
@@ -863,7 +863,43 @@
       "nextStep": "Próximo passo: enviar vídeos em Libras",
       "description": "Sua inscrição foi paga. Agora, todos os jogadores precisam enviar seus vídeos de verificação.",
       "button": "Acessar portal de vídeos",
-      "viewTeams": "Ver times inscritos"
+      "viewTeams": "Ver times inscritos",
+      "genericSubtitle": "Recebemos a inscrição do seu time. Acompanhe o status abaixo.",
+      "status": {
+        "pending_payment": {
+          "icon": "💳",
+          "title": "Aguardando pagamento",
+          "badge": "Aguardando pagamento",
+          "description": "Sua inscrição foi criada, mas o pagamento da taxa de inscrição ainda não foi confirmado. Finalize o pagamento para que a organização possa avaliar a inscrição do seu time."
+        },
+        "pending_approval": {
+          "icon": "⏳",
+          "title": "Pagamento recebido — inscrição em análise",
+          "badge": "Pagamento recebido",
+          "description": "Recebemos seu pagamento e a organização está analisando a inscrição do seu time. Você receberá um email assim que a inscrição for aprovada."
+        },
+        "approved": {
+          "icon": "✅",
+          "title": "Participante confirmado",
+          "badge": "Inscrição aprovada",
+          "description": "Seu time está confirmado na VRadar Cup 2026. Agora todos os jogadores precisam enviar os vídeos de verificação em Libras."
+        },
+        "rejected": {
+          "icon": "🚫",
+          "title": "Inscrição rejeitada",
+          "badge": "Inscrição rejeitada",
+          "description": "A inscrição do seu time não foi aprovada pela organização. Entre em contato pelo Discord ou email da VRadar para mais informações."
+        },
+        "disqualified": {
+          "icon": "⚠️",
+          "title": "Time desclassificado",
+          "badge": "Desclassificado",
+          "description": "Seu time foi desclassificado pela organização. Entre em contato para mais detalhes."
+        }
+      },
+      "videoPortalTitle": "Portal de vídeos em Libras",
+      "videoPortalDescription": "Cada jogador (líder + 4 titulares) precisa enviar um vídeo curto se apresentando em Libras para confirmar a identidade surda.",
+      "videoPortalLocked": "O portal de vídeos fica disponível assim que o pagamento for confirmado e a inscrição for aprovada."
     },
     "teams": {
       "title": "Times Inscritos",
@@ -873,7 +909,9 @@
       "roster": "Elenco",
       "rank": "Rank",
       "register": "Inscrever meu time",
-      "slotsLeft": "{count} vagas restantes"
+      "slotsLeft": "{count} vagas restantes",
+      "videoBadge": "{approved}/{total} vídeos aprovados",
+      "noTeamsYet": "Nenhum time confirmado ainda. Assim que os times forem aprovados, eles aparecem aqui."
     },
     "videos": {
       "title": "Vídeos em Libras",
@@ -883,6 +921,29 @@
       "counters": {
         "sent": "Enviados",
         "approved": "Aprovados"
+      },
+      "registration": {
+        "pending_payment": {
+          "title": "Aguardando pagamento",
+          "text": "O pagamento da inscrição ainda não foi confirmado. Você já pode preparar os vídeos, mas a participação do time só é confirmada após o pagamento e a aprovação da organização."
+        },
+        "pending_approval": {
+          "title": "Inscrição em análise",
+          "text": "Recebemos seu pagamento e a organização está analisando a inscrição. Você já pode enviar os vídeos de verificação, mas a participação do time só é confirmada após a aprovação."
+        },
+        "approved": {
+          "title": "Inscrição aprovada",
+          "text": "Seu time está confirmado. Envie os vídeos de verificação em Libras de todos os jogadores."
+        },
+        "rejected": {
+          "title": "Inscrição rejeitada",
+          "text": "A inscrição do seu time não foi aprovada. Entre em contato com a organização."
+        },
+        "disqualified": {
+          "title": "Time desclassificado",
+          "text": "Seu time foi desclassificado. Entre em contato com a organização."
+        },
+        "pendingHint": "Você já pode enviar este vídeo adiantado — ele só será avaliado depois que a inscrição do time for aprovada."
       },
       "refresh": {
         "button": "↻ Atualizar",
@@ -894,7 +955,8 @@
       },
       "allValidated": {
         "title": "Todos os vídeos aprovados!",
-        "text": "Seu time está confirmado para a copa."
+        "text": "Seu time está confirmado para a copa.",
+        "pendingText": "Todos os vídeos foram aprovados. Agora basta a organização aprovar a inscrição do time para confirmar a participação."
       },
       "players": {
         "ariaLabel": "Jogadores"
@@ -951,6 +1013,7 @@
       "captain": "Capitão",
       "status": "Status",
       "payment": "Pagamento",
+      "roster": "Elenco",
       "created": "Inscrito em",
       "actions": "Ações"
     },
@@ -968,6 +1031,54 @@
       "view": "Ver elenco"
     },
     "rejectPrompt": "Motivo da reprovação (opcional):",
-    "noTeams": "Nenhum time inscrito ainda."
+    "noTeams": "Nenhum time inscrito ainda.",
+    "search": {
+      "placeholder": "Buscar por time, tag, capitão ou email",
+      "noResults": "Nenhum time encontrado para os filtros atuais.",
+      "clear": "Limpar"
+    },
+    "filters": {
+      "statusLabel": "Status",
+      "paymentLabel": "Pagamento",
+      "rosterLabel": "Elenco",
+      "payment": {
+        "all": "Todos os pagamentos",
+        "paid": "Pago",
+        "pending": "Pendente"
+      },
+      "roster": {
+        "all": "Todos os elencos",
+        "complete": "Completo",
+        "incomplete": "Incompleto"
+      },
+      "all": "Todos"
+    },
+    "roster": {
+      "players": "{count}/5 jogadores",
+      "missingEmails": "{count} sem email",
+      "noMissingEmails": "Emails ok",
+      "approvedVideos": "{approved}/{total} vídeos aprovados",
+      "pendingVideos": "{count} em análise",
+      "complete": "Elenco completo",
+      "incomplete": "Elenco incompleto"
+    },
+    "awaitingPayment": "Aguardando pagamento",
+    "awaitingPaymentHint": "A aprovação só fica disponível após a confirmação do pagamento.",
+    "summary": {
+      "total": "Total de times",
+      "approved": "Aprovados",
+      "pending": "Pendentes",
+      "rejectedDisqualified": "Reprovados/Desclassificados"
+    },
+    "videoQueue": {
+      "title": "Fila de revisão de vídeos",
+      "empty": "Nenhum vídeo pendente.",
+      "loading": "Carregando...",
+      "watch": "▶ Assistir",
+      "approve": "✓ Aprovar",
+      "reject": "✗ Rejeitar",
+      "modalLabel": "Vídeo em revisão",
+      "close": "Fechar"
+    }
   }
 }

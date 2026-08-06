@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "jest"
+    "test": "jest",
+    "test:e2e": "jest --config e2e/jest.config.ts --runInBand",
+    "test:e2e:headed": "node e2e/headed.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
@@ -31,10 +33,12 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/selenium-webdriver": "^4.35.6",
     "dotenv": "^17.2.4",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
     "jest": "^30.3.0",
+    "selenium-webdriver": "^4.46.0",
     "ts-jest": "^29.4.6",
     "typescript": "^5",
     "vercel": "^50.44.0"
