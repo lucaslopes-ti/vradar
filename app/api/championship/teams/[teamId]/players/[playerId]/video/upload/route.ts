@@ -6,6 +6,7 @@ import { verifyToken, AUTH_COOKIE_NAME } from '@/lib/auth';
 import { videoUploadConsentSchema } from '@/lib/api-types';
 import { audit } from '@/lib/audit';
 import { detectLocale } from '@/lib/utils';
+import { sendVideoPendingReviewEmail } from '@/lib/admin-emails';
 
 interface RouteContext {
     params: Promise<{ teamId: string; playerId: string }>;
@@ -333,6 +334,26 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
                         status: 'pending',
                     },
                 });
+
+                // Notify admin(s) that a new video is pending review.
+                try {
+                    // Fetch team name and player name for the email
+                    const notifyRows = await sql`
+                        SELECT t.name AS team_name, tp.full_name AS player_name
+                        FROM teams t
+                        JOIN team_players tp ON tp.id = ${tp.playerId}
+                        WHERE t.id = ${tp.teamId}
+                    `;
+                    if (notifyRows.length > 0) {
+                        await sendVideoPendingReviewEmail(
+                            notifyRows[0].team_name,
+                            notifyRows[0].player_name,
+                            videoId
+                        );
+                    }
+                } catch (adminEmailError) {
+                    console.error(`[video-upload] Failed to send admin video-pending notification for video ${videoId}:`, adminEmailError);
+                }
             },
         });
 

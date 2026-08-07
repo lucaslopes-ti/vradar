@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
 import { getMercadoPago, getPaymentPaidAmountCents } from '@/lib/mercadopago';
 import { sendTeamPaymentReceivedEmail, sendTeamRejectedEmail } from '@/app/api/championship/team-emails';
+import { sendTeamPendingApprovalEmail } from '@/lib/admin-emails';
 import { Payment, WebhookSignatureValidator } from 'mercadopago';
 
 export const runtime = 'nodejs';
@@ -262,6 +263,17 @@ export async function POST(request: NextRequest) {
                 console.log(`[championship] Payment confirmation email sent to ${updated[0].contact_email}`);
             } catch (emailError) {
                 console.error(`[championship] Failed to send MP payment confirmation email for team ${team.id}:`, emailError);
+            }
+
+            // Notify admin(s) that a new team is pending approval.
+            try {
+                await sendTeamPendingApprovalEmail(
+                    updated[0].name,
+                    team.id,
+                    updated[0].contact_email
+                );
+            } catch (adminEmailError) {
+                console.error(`[championship] Failed to send admin pending-approval notification for team ${team.id}:`, adminEmailError);
             }
         } else {
             console.log(`[championship] MP payment ${paymentId} already processed for team ${team.id}; no email sent.`);
