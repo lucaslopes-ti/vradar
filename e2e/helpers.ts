@@ -80,6 +80,10 @@ export async function fill(driver: WebDriver, locator: Locator, value: string): 
 
 export async function click(driver: WebDriver, locator: Locator): Promise<void> {
   const el = await findVisible(driver, locator);
+  // Chrome refuses to click elements whose center is outside the viewport
+  // ("element click intercepted"), and its built-in auto-scroll can stop far
+  // short on long forms. Bring the element to the middle of the screen first.
+  await driver.executeScript('arguments[0].scrollIntoView({ block: "center", behavior: "instant" });', el);
   await el.click();
 }
 
