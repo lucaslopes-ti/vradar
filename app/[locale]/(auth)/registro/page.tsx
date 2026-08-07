@@ -78,7 +78,15 @@ export default function RegisterPage() {
             const data = await response.json();
 
             if (data.status === 'success') {
-                router.push(`/${locale}/member`);
+                // Full page load (not router.push): the redirect target is often a
+                // rewritten championship URL that client-side navigation cannot resolve.
+                const searchParams = new URLSearchParams(globalThis.location.search);
+                const redirectTo = searchParams.get('redirect');
+                if (redirectTo && redirectTo.startsWith('/') && !redirectTo.startsWith('//')) {
+                    window.location.href = redirectTo;
+                } else {
+                    router.push(`/${locale}/member`);
+                }
             } else {
                 setError(data.message || t('errors.invalidCode'));
             }

@@ -32,10 +32,18 @@ export default function LoginPage() {
             const data = await response.json();
 
             if (data.status === 'aprovado') {
-                // Cookie is set by the API, so just redirect
+                // Cookie is set by the API, so just redirect.
+                // Use a full page load instead of router.push: the redirect target is
+                // often a rewritten URL (e.g. /pt/torneio-valorant/inscrever) that the
+                // client-side router cannot resolve through middleware + rewrites.
+                // A hard navigation re-runs middleware and rewrites server-side.
                 const searchParams = new URLSearchParams(globalThis.location.search);
-                const redirectTo = searchParams.get('redirect') || `/${locale}/member`;
-                router.push(redirectTo);
+                const redirectTo = searchParams.get('redirect');
+                if (redirectTo && redirectTo.startsWith('/') && !redirectTo.startsWith('//')) {
+                    window.location.href = redirectTo;
+                } else {
+                    router.push(`/${locale}/member`);
+                }
             } else {
                 setError(data.mensagem || data.message || t('errors.invalidCredentials'));
             }
