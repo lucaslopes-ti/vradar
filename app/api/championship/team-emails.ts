@@ -80,6 +80,9 @@ export async function sendTeamPaymentReceivedEmail(contactEmail: string, teamNam
  * Sent when the admin approves the team.
  */
 export async function sendTeamApprovedEmail(contactEmail: string, teamName: string) {
+    const origin = (process.env.NEXT_PUBLIC_APP_URL || 'https://vradar.com.br').replace(/\/+$/, '');
+    const videosUrl = `${origin}/pt/torneio-valorant/videos`;
+
     const resend = getResend();
     await resend.emails.send({
         from: EMAIL_FROM,
@@ -90,6 +93,18 @@ export async function sendTeamApprovedEmail(contactEmail: string, teamName: stri
             `
                 <p>Parabéns! O time <strong style="color: #6366f1;">${escapeHtml(teamName)}</strong> foi aprovado na ${CHAMPIONSHIP_NAME}.</p>
                 <p>Preparem o elenco, os horários e os mapas — a competição vai começar!</p>
+
+                <div style="background-color: #2d2d4a; border-radius: 8px; padding: 16px; margin: 20px 0;">
+                    <p style="margin: 0 0 8px 0; color: #ffffff; font-weight: bold;">🎥 Próximo passo: Envio de vídeos</p>
+                    <p style="margin: 0 0 8px 0;">Envie um vídeo de <strong>30 a 60 segundos</strong> de cada jogador do elenco. O vídeo deve mostrar habilidades no jogo (clutches, flicks, game sense).</p>
+                    <p style="margin: 0;">Formato aceito: <strong>MP4</strong> • Tamanho máximo: <strong>50MB</strong></p>
+                </div>
+
+                <p style="text-align: center; margin: 24px 0;">
+                    <a href="${videosUrl}" style="display: inline-block; background: #6366f1; color: #ffffff; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: bold;">Enviar vídeos agora</a>
+                </p>
+
+                <p style="color: #8a8a9c; font-size: 13px;">Envie os vídeos o quanto antes para que a organização possa revisar e validar os jogadores.</p>
                 <p style="margin-bottom: 0; color: #8a8a9c;">Acompanhe a tabela e a programação dos jogos no site do campeonato.</p>
             `
         ),
