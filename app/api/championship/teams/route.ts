@@ -171,15 +171,18 @@ export async function POST(request: NextRequest) {
             const txResult = await db.transaction([
                 // Lock the championship row (serializes concurrent registrations)
                 db`SELECT max_teams FROM championships WHERE id = ${championship.id} FOR UPDATE`,
-                // Retry case — delete the user's stale pending_payment team (no MP
-                // link) so re-registration is possible. Rolls back with the insert
-                // if the registration does not go through.
+                // Retry case — delete the user's stale pending_payment team (no
+                // confirmed payment) so re-registration is possible. Covers both
+                // teams without a created preference and teams whose preference
+                // was created but never paid (e.g. checkout was abandoned or the
+                // redirect failed). Rolls back with the insert if the
+                // registration does not go through.
                 db`
                     DELETE FROM teams
                     WHERE championship_id = ${championship.id}
                       AND captain_user_id = ${payload.userId}
                       AND status = 'pending_payment'
-                      AND mp_preference_id IS NULL
+                      AND mp_payment_id IS NULL
                 `,
                 // Conditional INSERT: only inserts if the user has no confirmed
                 // team, the name is free, and count < max_teams — all atomic with
