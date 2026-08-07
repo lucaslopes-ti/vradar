@@ -605,6 +605,49 @@ describe('POST /api/championship/teams — Mercado Pago sandbox/production selec
 });
 
 // ────────────────────────────────────────────
+// POST /api/championship/teams — payLater mode
+// ────────────────────────────────────────────
+
+describe('POST /api/championship/teams — payLater mode', () => {
+    it('sends the pay-later confirmation email when payLater=true and returns payLater: true', async () => {
+        setupRegisterFlow();
+
+        const res = await registerTeam(registerRequest(captainToken, validRegisterBody({ payLater: true })));
+        const data = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(data).toEqual({
+            status: 'success',
+            checkoutUrl: 'https://sandbox.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123',
+            teamId: 1,
+            payLater: true,
+        });
+
+        // The payment-link email goes to the captain with the checkout URL
+        expect(mockSendEmail).toHaveBeenCalledTimes(1);
+        expect(mockSendEmail.mock.calls[0][0].to).toEqual(['cap@test.com']);
+        expect(mockSendEmail.mock.calls[0][0].subject).toContain('Inscrição confirmada');
+        expect(mockSendEmail.mock.calls[0][0].html).toContain('https://sandbox.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123');
+    });
+
+    it('does not send any registration email when payLater is absent (default flow unchanged)', async () => {
+        setupRegisterFlow();
+
+        const res = await registerTeam(registerRequest(captainToken, validRegisterBody()));
+        const data = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(data).toEqual({
+            status: 'success',
+            checkoutUrl: 'https://sandbox.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123',
+            teamId: 1,
+        });
+        expect(data.payLater).toBeUndefined();
+        expect(mockSendEmail).not.toHaveBeenCalled();
+    });
+});
+
+// ────────────────────────────────────────────
 // POST /api/championship/teams — email is mandatory per player
 // ────────────────────────────────────────────
 

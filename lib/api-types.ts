@@ -125,6 +125,7 @@ export const teamRegisterSchema = z.object({
     contact_discord: z.string().max(64).optional().or(z.literal('')),
     logo_url: httpsUrlSchema.optional().or(z.literal('')),
     locale: z.enum(['pt', 'en']).default('pt'),
+    payLater: z.boolean().optional().default(false),
     players: z.array(teamPlayerSchema).min(5, 'Time precisa de no mínimo 5 jogadores').max(6, 'Time pode ter no máximo 6 jogadores'),
 }).refine(
     (data) => data.players.filter(p => p.role === 'captain').length === 1,

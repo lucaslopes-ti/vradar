@@ -4,6 +4,7 @@ import { verifyToken, AUTH_COOKIE_NAME } from '@/lib/auth';
 import { getMercadoPago, getCheckoutUrl } from '@/lib/mercadopago';
 import { teamRegisterSchema } from '@/lib/api-types';
 import { getChampionshipRegisterUrl, getChampionshipSuccessUrl } from '@/lib/championship-urls';
+import { sendTeamPaymentLinkEmail } from '@/app/api/championship/team-emails';
 
 // Trusted, configured origin used for redirect/notification URLs. The
 // client-controlled Origin header must never be used for building these URLs.
@@ -122,7 +123,7 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const { team_name, team_tag, contact_whatsapp, contact_email, contact_discord, logo_url, players, locale } = result.data;
+        const { team_name, team_tag, contact_whatsapp, contact_email, contact_discord, logo_url, players, locale, payLater } = result.data;
 
         // Find the active championship
         const champs = await sql`
@@ -348,6 +349,25 @@ export async function POST(request: NextRequest) {
                 { status: 'error', message: 'Não foi possível gerar o link de pagamento. Tente novamente.' },
                 { status: 502 }
             );
+        }
+
+        if (payLater) {
+            // Pay-later mode: the captain gets the payment link by email so they
+            // can complete payment from their inbox. An email failure must not
+            // fail the registration — the frontend already shows the link on its
+            // success screen, so just log it server-side.
+            try {
+                await sendTeamPaymentLinkEmail(contact_email, team_name, checkoutUrl);
+            } catch (emailError) {
+                console.error(`[championship] Team ${teamId} payLater confirmation email failed:`, emailError);
+            }
+
+            return NextResponse.json({
+                status: 'success',
+                checkoutUrl,
+                teamId,
+                payLater: true,
+            });
         }
 
         return NextResponse.json({

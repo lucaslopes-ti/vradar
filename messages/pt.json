@@ -839,7 +839,14 @@
       },
       "fee": "Taxa de inscrição",
       "submit": "Inscrever e pagar",
+      "payLater": "Pagar depois",
+      "payLaterHint": "Você receberá o link de pagamento por e-mail",
       "submitting": "Processando...",
+      "successTitle": "Inscrição enviada!",
+      "successSubtitle": "Seu time foi inscrito. Enviamos o link de pagamento para o e-mail de contato.",
+      "successText": "Você também pode pagar agora pelo botão abaixo ou usar o link enviado por e-mail.",
+      "successPayNow": "Pagar agora",
+      "successTeamsLink": "Ver times inscritos",
       "errors": {
         "teamExists": "Já existe um time com esse nome neste campeonato",
         "generic": "Erro ao inscrever time. Tente novamente."

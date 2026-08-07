@@ -77,6 +77,34 @@ export async function sendTeamPaymentReceivedEmail(contactEmail: string, teamNam
 }
 
 /**
+ * Sent when the captain registers with payLater and prefers to pay from their
+ * inbox. Confirms the registration and includes the Mercado Pago payment link.
+ */
+export async function sendTeamPaymentLinkEmail(contactEmail: string, teamName: string, paymentUrl: string) {
+    const resend = getResend();
+    await resend.emails.send({
+        from: EMAIL_FROM,
+        to: [contactEmail],
+        subject: `Inscrição confirmada - ${CHAMPIONSHIP_NAME}`,
+        html: championshipEmailHtml(
+            'Inscrição confirmada',
+            `
+                <p>Olá, capitão do time <strong style="color: #6366f1;">${escapeHtml(teamName)}</strong>!</p>
+                <p>O time ${escapeHtml(teamName)} foi inscrito e sua vaga está reservada na ${CHAMPIONSHIP_NAME}.</p>
+                <p>Para finalizar a inscrição, basta realizar o pagamento da taxa pelo link abaixo. Você pode fazer isso agora ou mais tarde, direto deste e-mail.</p>
+
+                <p style="text-align: center; margin: 24px 0;">
+                    <a href="${escapeHtml(paymentUrl)}" style="display: inline-block; background: #6366f1; color: #ffffff; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: bold;">Pagar inscrição agora</a>
+                </p>
+
+                <p>A vaga só é garantida após a confirmação do pagamento. Assim que o pagamento for aprovado, você receberá um e-mail de confirmação.</p>
+                <p style="margin-bottom: 0; color: #8a8a9c;">Em caso de dúvidas, entre em contato com a organização.</p>
+            `
+        ),
+    });
+}
+
+/**
  * Sent when the admin approves the team.
  */
 export async function sendTeamApprovedEmail(contactEmail: string, teamName: string) {

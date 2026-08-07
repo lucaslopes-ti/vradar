@@ -7,7 +7,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { VALORANT_RANKS } from '@/lib/api-types';
 import { getChampionshipPricing } from '@/lib/pricing';
-import { getChampionshipRegisterUrl } from '@/lib/championship-urls';
+import { getChampionshipRegisterUrl, getChampionshipTeamsUrl } from '@/lib/championship-urls';
 import styles from './inscrever.module.css';
 
 interface PlayerFormData {
@@ -34,7 +34,10 @@ interface ApiErrorResponse {
 }
 
 interface ApiSuccessResponse {
+    status: 'success';
     checkoutUrl: string;
+    teamId: number;
+    payLater?: boolean;
 }
 
 const EMPTY_PLAYER: PlayerFormData = {
@@ -83,6 +86,7 @@ export default function RegisterPage() {
     const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
     const [consentAccepted, setConsentAccepted] = useState(false);
     const [consentOpen, setConsentOpen] = useState(false);
+    const [registered, setRegistered] = useState<{ checkoutUrl: string; teamId: number } | null>(null);
 
     useEffect(() => {
         fetch('/api/me')
@@ -178,6 +182,9 @@ export default function RegisterPage() {
             return;
         }
 
+        const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+        const isPayLater = submitter?.name === 'payLater';
+
         setSubmitting(true);
         try {
             const payload = {
@@ -194,6 +201,7 @@ export default function RegisterPage() {
                     riot_id: p.riot_id.trim(),
                     email: p.email.trim(),
                 })),
+                ...(isPayLater ? { payLater: true } : {}),
             };
 
             const res = await fetch('/api/championship/teams', {
@@ -212,6 +220,11 @@ export default function RegisterPage() {
             if (!res.ok || ('status' in data && data.status === 'error')) {
                 const message = 'message' in data ? data.message : t('register.errors.generic');
                 setError(message || t('register.errors.generic'));
+                return;
+            }
+
+            if (data.payLater === true) {
+                setRegistered({ checkoutUrl: data.checkoutUrl, teamId: data.teamId });
                 return;
             }
 
@@ -261,6 +274,44 @@ export default function RegisterPage() {
                                     {t('register.registerLink')}
                                 </Link>
                             </p>
+                        </div>
+                    </div>
+                </main>
+                <Footer />
+            </>
+        );
+    }
+
+    if (registered) {
+        return (
+            <>
+                <Header />
+                <main id="main-content" className={styles.page}>
+                    <div className={styles.background} aria-hidden="true" />
+                    <div className={styles.grid} aria-hidden="true" />
+
+                    <div className={styles.container}>
+                        <div className={styles.header}>
+                            <h1 className={styles.title}>{t('register.successTitle')}</h1>
+                            <p className={styles.subtitle}>{t('register.successSubtitle')}</p>
+                        </div>
+
+                        <div className={styles.successCard}>
+                            <p className={styles.successText}>
+                                {t('register.successText')}
+                            </p>
+                            <div className={styles.successActions}>
+                                <button
+                                    type="button"
+                                    className={styles.submitButton}
+                                    onClick={() => { window.location.href = registered.checkoutUrl; }}
+                                >
+                                    {t('register.successPayNow')}
+                                </button>
+                                <Link href={getChampionshipTeamsUrl(locale)} className={styles.successLink}>
+                                    {t('register.successTeamsLink')}
+                                </Link>
+                            </div>
                         </div>
                     </div>
                 </main>
@@ -571,14 +622,27 @@ export default function RegisterPage() {
                         </section>
 
                         <div className={styles.submitArea}>
-                            <button
-                                type="submit"
-                                className={styles.submitButton}
-                                disabled={submitting || !consentAccepted}
-                                aria-busy={submitting}
-                            >
-                                {submitting ? t('register.submitting') : t('register.submit')}
-                            </button>
+                            <div className={styles.submitStack}>
+                                <button
+                                    type="submit"
+                                    className={styles.submitButton}
+                                    disabled={submitting || !consentAccepted}
+                                    aria-busy={submitting}
+                                >
+                                    {submitting ? t('register.submitting') : t('register.submit')}
+                                </button>
+                                <button
+                                    type="submit"
+                                    name="payLater"
+                                    value="true"
+                                    className={styles.submitButtonSecondary}
+                                    disabled={submitting || !consentAccepted}
+                                    aria-busy={submitting}
+                                >
+                                    {submitting ? t('register.submitting') : t('register.payLater')}
+                                </button>
+                                <p className={styles.submitHint}>{t('register.payLaterHint')}</p>
+                            </div>
                         </div>
                     </form>
                 </div>

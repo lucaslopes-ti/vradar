@@ -837,7 +837,14 @@
       },
       "fee": "Entry fee",
       "submit": "Register and pay",
+      "payLater": "Pay later",
+      "payLaterHint": "You will receive the payment link by email",
       "submitting": "Processing...",
+      "successTitle": "Registration sent!",
+      "successSubtitle": "Your team has been registered. We sent the payment link to the contact email.",
+      "successText": "You can also pay now with the button below or use the link sent by email.",
+      "successPayNow": "Pay now",
+      "successTeamsLink": "View registered teams",
       "errors": {
         "teamExists": "A team with that name is already registered in this championship",
         "generic": "Failed to register team. Please try again."
