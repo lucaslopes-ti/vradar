@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
 import { getMercadoPago, getPaymentPaidAmountCents } from '@/lib/mercadopago';
 import { sendTeamPaymentReceivedEmail, sendTeamRejectedEmail } from '@/app/api/championship/team-emails';
-import { sendTeamPendingApprovalEmail } from '@/lib/admin-emails';
+import { sendTeamPaidNotificationEmail } from '@/lib/admin-emails';
 import { Payment, WebhookSignatureValidator } from 'mercadopago';
 
 export const runtime = 'nodejs';
@@ -247,7 +247,7 @@ export async function POST(request: NextRequest) {
                 mp_payment_id = ${payment.id.toString()},
                 amount_paid_cents = ${amountPaidCents},
                 amount_paid_currency = 'brl',
-                status = 'pending_approval',
+                status = 'approved',
                 updated_at = NOW()
             WHERE id = ${team.id}
               AND payment_status = 'pending'
@@ -265,15 +265,15 @@ export async function POST(request: NextRequest) {
                 console.error(`[championship] Failed to send MP payment confirmation email for team ${team.id}:`, emailError);
             }
 
-            // Notify admin(s) that a new team is pending approval.
+            // Notify admin(s) that a new team paid and was automatically confirmed.
             try {
-                await sendTeamPendingApprovalEmail(
+                await sendTeamPaidNotificationEmail(
                     updated[0].name,
                     team.id,
                     updated[0].contact_email
                 );
             } catch (adminEmailError) {
-                console.error(`[championship] Failed to send admin pending-approval notification for team ${team.id}:`, adminEmailError);
+                console.error(`[championship] Failed to send admin paid-team notification for team ${team.id}:`, adminEmailError);
             }
         } else {
             console.log(`[championship] MP payment ${paymentId} already processed for team ${team.id}; no email sent.`);

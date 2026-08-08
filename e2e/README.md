@@ -1,7 +1,7 @@
 # VRadar E2E (Selenium/WebDriver)
 
 Selenium/WebDriver end-to-end suites for the team-registration → payment →
-admin-approval → participant flows. They are **opt-in and safety-first**: every
+auto-approval → participant flows. They are **opt-in and safety-first**: every
 suite skips with a clear message until the required environment is configured,
 and the suite is designed to **never touch production by default**.
 
@@ -17,7 +17,7 @@ npm run test:e2e:headed  # visible browser, for debugging
 | Team registration | `01-team-registration.e2e.ts` | Fills every field (captain, 4 starters, reserve, **all player emails**, Discord, logo URL), asserts no "(opcional)" field is left empty, submits and asserts the checkout redirects to a `sandbox.mercadopago` URL **before any payment**. |
 | Client-side validation | `02-validation.e2e.ts` | A missing or malformed player email is rejected in the browser (`aria-invalid`, `role=alert`) without leaving the registration page. |
 | Admin – unpaid team + filters | `03-admin.e2e.ts` | An unpaid team stays `pending_payment` with **no approve action**; the admin API rejects approving it; `status`/`payment_status`/`registration` filters work both via API query params and via the admin UI filter chips. |
-| Payment → approval → participant | `04-payment-approval.e2e.ts` | Test payment → team reaches `pending_approval` → admin logs in and approves → final participant state: success page shows "Participante confirmado" with the video portal unlocked, the team appears on the public teams page, and (when a DB URL is set) the DB shows `approved` + `paid`. |
+| Payment → participant (auto-approved) | `04-payment-approval.e2e.ts` | Test payment → team is auto-approved (`approved` + `paid`, no admin step) → final participant state: success page shows "Participante confirmado" with the video portal unlocked, the team appears on the public teams page, and (when a DB URL is set) the DB shows `approved` + `paid`. |
 
 Selectors prefer stable anchors (element ids, aria attributes, form structure,
 labelled filter groups) over fragile text/layout where possible.
@@ -114,7 +114,7 @@ E2E_ALLOW_REMOTE=1
 
 The webhook validates `x-signature` using `MERCADOPAGO_WEBHOOK_SECRET`, confirms
 the payment via the MP API, checks currency/amount/preference and only then flips
-the team to `paid` + `pending_approval`.
+the team to `paid` + `approved` (auto-approval — no admin step).
 
 > The **deterministic** payment path (`E2E_SIMULATE_PAYMENT=true`) does **not**
 > require a tunnel or webhook at all — see §7.
@@ -134,7 +134,7 @@ Copy-Item e2e/.env.example .env.local   # app convention; add the E2E_* vars to 
 | `E2E_ADMIN_PASSWORD` | admin/payment suites | Must match the server's `ADMIN_PASSWORD`. |
 | `MERCADOPAGO_MODE` | registration/payment suites | Must be `sandbox`. |
 | `E2E_DATABASE_URL` | DB simulation / final-state checks | **Isolated** DB connection string (explicit; no fallback). |
-| `E2E_SIMULATE_PAYMENT` | DB simulation path | `true` to flip `pending_payment → pending_approval` on the isolated DB (stand-in for the webhook). |
+| `E2E_SIMULATE_PAYMENT` | DB simulation path | `true` to flip `pending_payment → approved + paid` on the isolated DB (stand-in for the webhook's auto-approval). |
 | `E2E_MP_TEST_BUYER_EMAIL` / `E2E_MP_TEST_BUYER_PASSWORD` | real sandbox path | MP sandbox test buyer account used on the checkout UI. |
 | `E2E_BROWSER` | no | `chrome` (default), `firefox` or `edge`. |
 | `E2E_ALLOW_REMOTE` | tunnels | `1` to allow a non-private `E2E_BASE_URL` (never production). |
@@ -156,9 +156,9 @@ npx jest --config e2e/jest.config.ts --runInBand e2e/04-payment-approval.e2e.ts
 1. **Deterministic (recommended for CI/dev):** set
    `E2E_SIMULATE_PAYMENT=true` + `E2E_DATABASE_URL`. After the registration
    redirects to the sandbox checkout, the suite applies the webhook's effect
-   (`pending_payment → paid + pending_approval`) directly on the isolated DB —
-   no cards, no tunnel, no MP UI. The rest of the flow (admin login, approval,
-   final participant state) is exercised end-to-end through the UI.
+   (`pending_payment → paid + approved`, auto-approval) directly on the isolated
+   DB — no cards, no tunnel, no MP UI. The rest of the flow (final participant
+   state) is exercised end-to-end through the UI.
 2. **Real sandbox (true E2E):** set `E2E_MP_TEST_BUYER_EMAIL/PASSWORD` and a
    tunnel (§4). The suite drives the Mercado Pago sandbox Checkout Pro page
    with the test buyer account; the MP webhook confirms the payment. This is

@@ -61,12 +61,12 @@ function adminPageUrl(): string {
 }
 
 /**
- * Sent when a team pays the registration fee and is waiting for admin approval.
+ * Sent when a team pays the registration fee and is automatically confirmed.
  */
-export async function sendTeamPendingApprovalEmail(teamName: string, teamId: number, captainEmail: string) {
+export async function sendTeamPaidNotificationEmail(teamName: string, teamId: number, captainEmail: string) {
     const adminEmails = getAdminEmails();
     if (adminEmails.length === 0) {
-        console.warn('[email] sendTeamPendingApprovalEmail: ADMIN_EMAILS not configured, skipping notification.');
+        console.warn('[email] sendTeamPaidNotificationEmail: ADMIN_EMAILS not configured, skipping notification.');
         return;
     }
     try {
@@ -74,19 +74,19 @@ export async function sendTeamPendingApprovalEmail(teamName: string, teamId: num
         await resend.emails.send({
             from: EMAIL_FROM,
             to: adminEmails,
-            subject: 'VRadar Cup — Novo time pendente de aprovação',
+            subject: 'VRadar Cup — Novo time confirmado',
             html: simpleEmailHtml(
-                'Novo time aguardando aprovação',
+                'Novo time confirmado',
                 `
-                    <p>O time <strong style="color:#6366f1;">${escapeHtml(teamName)}</strong> pagou a inscrição e está aguardando aprovação.</p>
+                    <p>O time <strong style="color:#6366f1;">${escapeHtml(teamName)}</strong> pagou a inscrição e está confirmado na VRadar Cup 2026.</p>
                     <p>Time #${escapeHtml(teamId)} &bull; Capitão: <strong>${escapeHtml(captainEmail)}</strong></p>
-                    <p>${linkButton(adminPageUrl(), 'Revisar no painel admin')}</p>
-                    <p style="margin-bottom:0;">Acesse o painel para aprovar ou recusar a inscrição.</p>
+                    <p>${linkButton(adminPageUrl(), 'Ver no painel admin')}</p>
+                    <p style="margin-bottom:0;">Acesse o painel para gerenciar a inscrição.</p>
                 `
             ),
         });
     } catch (error) {
-        console.error(`[email] sendTeamPendingApprovalEmail failed for team ${teamName}:`, error);
+        console.error(`[email] sendTeamPaidNotificationEmail failed for team ${teamName}:`, error);
     }
 }
 

@@ -194,12 +194,12 @@ describe('POST /api/webhook/mercadopago', () => {
         expect(sqlText(selectCall)).toContain('JOIN championships c');
         expect(selectCall[1]).toBe(5);
 
-        // Guarded UPDATE flips pending → paid/pending_approval with RETURNING
+        // Guarded UPDATE flips pending → paid/approved (auto-approval) with RETURNING
         const updateCall = mockSql.mock.calls[1];
         const updateSql = sqlText(updateCall);
         expect(updateSql).toContain('UPDATE teams');
         expect(updateSql).toContain("payment_status = 'paid'");
-        expect(updateSql).toContain("status = 'pending_approval'");
+        expect(updateSql).toContain("status = 'approved'");
         expect(updateSql).toContain("AND payment_status = 'pending'");
         expect(updateSql).toContain('RETURNING id, name, contact_email');
         // Params: [mp_payment_id, amount_paid_cents, team_id]

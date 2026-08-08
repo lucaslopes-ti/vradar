@@ -1,6 +1,6 @@
 /**
- * Full happy path: test payment → team becomes pending_approval → admin login
- * → approval → final participant state (success page + public teams page + DB).
+ * Full happy path: test payment → team is auto-approved (approved + paid, no
+ * admin step) → final participant state (success page + public teams page + DB).
  *
  * Payment can be provided two ways (see README):
  *  1. Deterministic: E2E_SIMULATE_PAYMENT=true + E2E_DATABASE_URL — the suite
@@ -21,26 +21,17 @@ import {
   describeIf,
   fillTeamForm,
   findVisible,
-  loginAdmin,
   loginCaptain,
   makeTeamFixture,
   openRegistrationForm,
-  rowForTeam,
   submitRegistration,
-  waitForRowText,
   waitForUrlContains,
 } from './helpers';
 
 const skip = reasonPaymentPath() || reasonSandbox();
-if (skip) warnSkip('payment → admin approval', skip);
+if (skip) warnSkip('payment → participant (auto-approved)', skip);
 
-interface AdminTeamShape {
-  id: number;
-  name: string;
-  status: string;
-}
-
-describeIf(!!skip, 'Full flow: test payment → admin approval → participant', () => {
+describeIf(!!skip, 'Full flow: test payment → participant (auto-approved)', () => {
   let driver: WebDriver;
   const fixture = makeTeamFixture();
   const viaMpUi = Boolean(config.mpBuyerEmail && config.mpBuyerPassword);
@@ -68,37 +59,34 @@ describeIf(!!skip, 'Full flow: test payment → admin approval → participant',
     if (driver) await driver.quit();
   });
 
-  it('team becomes pending_approval after the (simulated or real) payment', async () => {
-    await loginAdmin(driver);
-    await driver.get(appUrl('/pt/admin/campeonato'));
+  it('team is auto-approved (approved + paid) after the payment', async () => {
+    // Back on the app origin so the same-origin API call below is valid (the
+    // browser may still be on the sandbox checkout after the payment step).
+    await driver.get(appUrl('/pt/torneio-valorant/times'));
 
+    // The captain's own-team endpoint exposes the status; the webhook (or its
+    // deterministic stand-in) must flip the team straight to approved + paid.
     await driver.wait(
       async () => {
-        const res = await adminGet<{ teams: AdminTeamShape[] }>(
+        const res = await adminGet<{ status?: string; team?: { id: number; status: string; payment_status: string } }>(
           driver,
-          '/api/admin/championship/teams'
+          '/api/championship/team'
         );
-        const team = res.body.teams.find((t) => t.name === fixture.teamName);
-        if (team && team.status === 'pending_approval') {
+        const team = res.body.team;
+        if (team && team.status === 'approved' && team.payment_status === 'paid') {
           teamId = team.id;
           return true;
         }
         return false;
       },
       TIMEOUT.paymentPolling,
-      'team reached pending_approval (check the MP webhook/tunnel and MERCADOPAGO_MODE=sandbox)'
+      'team reached approved + paid after payment (check the MP webhook/tunnel and MERCADOPAGO_MODE=sandbox)'
     );
     expect(teamId).toBeGreaterThan(0);
   });
 
-  it('admin approves the paid team from the UI', async () => {
-    const row = await findVisible(driver, rowForTeam(fixture.teamName), TIMEOUT.navigation);
-    await row.findElement(By.xpath('.//button[contains(normalize-space(.), "Aprovar")]')).click();
-    await waitForRowText(driver, fixture.teamName, 'Aprovado', TIMEOUT.paymentPolling);
-  });
-
   it('captain sees the final participant state (success page + public teams page)', async () => {
-    // Back to the captain session (keeps the admin cookie, adds the user cookie).
+    // Back to the captain session for the participant-state checks.
     await loginCaptain(driver);
 
     await driver.get(appUrl(`/pt/torneio-valorant/sucesso?team_id=${teamId}`));

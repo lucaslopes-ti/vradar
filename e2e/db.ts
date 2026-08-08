@@ -33,7 +33,8 @@ function assertSafeTeamName(teamName: string): void {
 
 /**
  * Stand-in for the Mercado Pago webhook effect on the isolated DB: flips the
- * freshly-created team to payment_status='paid' + status='pending_approval'.
+ * freshly-created team to payment_status='paid' + status='approved' (the webhook
+ * auto-approves the team on payment confirmation).
  * Returns the team id, or null when no matching pending team was found.
  */
 export async function markTeamPaid(teamName: string): Promise<number | null> {
@@ -41,7 +42,7 @@ export async function markTeamPaid(teamName: string): Promise<number | null> {
   const rows = await getClient()`
     UPDATE teams
     SET payment_status = 'paid',
-        status = 'pending_approval',
+        status = 'approved',
         paid_at = NOW(),
         updated_at = NOW()
     WHERE name = ${teamName}

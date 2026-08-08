@@ -56,21 +56,35 @@ function championshipEmailHtml(title: string, contentHtml: string): string {
 
 /**
  * Sent right after the Mercado Pago payment is confirmed (webhook mercadopago).
- * Tells the captain the registration was received and is awaiting approval.
+ * Confirms the payment AND the team's participation, with the video next step.
  */
 export async function sendTeamPaymentReceivedEmail(contactEmail: string, teamName: string) {
+    const origin = (process.env.NEXT_PUBLIC_APP_URL || 'https://vradar.com.br').replace(/\/+$/, '');
+    const videosUrl = `${origin}/pt/torneio-valorant/videos`;
+
     const resend = getResend();
     await resend.emails.send({
         from: EMAIL_FROM,
         to: [contactEmail],
-        subject: `Inscrição recebida - ${CHAMPIONSHIP_NAME}`,
+        subject: `Pagamento confirmado - ${CHAMPIONSHIP_NAME}`,
         html: championshipEmailHtml(
-            'Inscrição recebida',
+            'Pagamento confirmado!',
             `
                 <p>Olá, capitão do time <strong style="color: #6366f1;">${escapeHtml(teamName)}</strong>!</p>
-                <p>Recebemos o pagamento da inscrição do time ${escapeHtml(teamName)} na ${CHAMPIONSHIP_NAME}.</p>
-                <p>Sua inscrição está aguardando aprovação da organização.</p>
-                <p style="margin-bottom: 0; color: #8a8a9c;">Você receberá um novo e-mail assim que a organização confirmar sua participação.</p>
+                <p>Recebemos o pagamento da inscrição do time ${escapeHtml(teamName)} na ${CHAMPIONSHIP_NAME}. Seu time está <strong style="color: #6366f1;">confirmado</strong> e já aparece na lista de participantes do campeonato!</p>
+
+                <div style="background-color: #2d2d4a; border-radius: 8px; padding: 16px; margin: 20px 0;">
+                    <p style="margin: 0 0 8px 0; color: #ffffff; font-weight: bold;">🎥 Próximo passo: Envio de vídeos</p>
+                    <p style="margin: 0 0 8px 0;">Envie um vídeo de <strong>30 a 60 segundos</strong> de cada jogador do elenco. O vídeo deve mostrar habilidades no jogo (clutches, flicks, game sense).</p>
+                    <p style="margin: 0;">Formato aceito: <strong>MP4</strong> • Tamanho máximo: <strong>50MB</strong></p>
+                </div>
+
+                <p style="text-align: center; margin: 24px 0;">
+                    <a href="${videosUrl}" style="display: inline-block; background: #6366f1; color: #ffffff; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: bold;">Enviar vídeos agora</a>
+                </p>
+
+                <p>Envie os vídeos o quanto antes para que a organização possa revisar e validar os jogadores.</p>
+                <p style="margin-bottom: 0; color: #8a8a9c;">Boa sorte na competição!</p>
             `
         ),
     });

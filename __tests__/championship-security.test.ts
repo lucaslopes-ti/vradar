@@ -630,7 +630,7 @@ describe('POST /api/championship/teams — payLater mode', () => {
         expect(mockSendEmail.mock.calls[0][0].html).toContain('https://sandbox.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_test_123');
     });
 
-    it('does not send any registration email when payLater is absent (default flow unchanged)', async () => {
+    it('sends the payment-link email even when payLater is absent (default flow)', async () => {
         setupRegisterFlow();
 
         const res = await registerTeam(registerRequest(captainToken, validRegisterBody()));
@@ -643,7 +643,12 @@ describe('POST /api/championship/teams — payLater mode', () => {
             teamId: 1,
         });
         expect(data.payLater).toBeUndefined();
-        expect(mockSendEmail).not.toHaveBeenCalled();
+
+        // The payment-link email is always sent (pay now or pay later) so the
+        // captain always has the link in their inbox.
+        expect(mockSendEmail).toHaveBeenCalledTimes(1);
+        expect(mockSendEmail.mock.calls[0][0].to).toEqual(['cap@test.com']);
+        expect(mockSendEmail.mock.calls[0][0].subject).toContain('Inscrição confirmada');
     });
 });
 

@@ -351,23 +351,18 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        if (payLater) {
-            // Pay-later mode: the captain gets the payment link by email so they
-            // can complete payment from their inbox. An email failure must not
-            // fail the registration — the frontend already shows the link on its
-            // success screen, so just log it server-side.
-            try {
-                await sendTeamPaymentLinkEmail(contact_email, team_name, checkoutUrl);
-            } catch (emailError) {
-                console.error(`[championship] Team ${teamId} payLater confirmation email failed:`, emailError);
-            }
+        // Payment link email is always sent (pay now or pay later) so the captain
+        // always has the link in their inbox. An email failure must not fail the
+        // registration — the frontend shows the link on its success screen, so just
+        // log it server-side.
+        try {
+            await sendTeamPaymentLinkEmail(contact_email, team_name, checkoutUrl);
+        } catch (emailError) {
+            console.error(`[championship] Team ${teamId} payment link email failed:`, emailError);
+        }
 
-            return NextResponse.json({
-                status: 'success',
-                checkoutUrl,
-                teamId,
-                payLater: true,
-            });
+        if (payLater) {
+            return NextResponse.json({ status: 'success', checkoutUrl, teamId, payLater: true });
         }
 
         return NextResponse.json({
