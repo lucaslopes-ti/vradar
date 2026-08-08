@@ -115,9 +115,14 @@ export default function AdminPage() {
                     </Link>
                     <h1 className={styles.title}>Painel Admin</h1>
                 </div>
-                <button onClick={handleLogout} className={styles.backButton}>
-                    Sair do Admin
-                </button>
+                <div className={styles.headerActions}>
+                    <Link href={`/${locale}/admin/campeonato`} className={styles.backButton}>
+                        Painel do Campeonato
+                    </Link>
+                    <button onClick={handleLogout} className={styles.backButton}>
+                        Sair do Admin
+                    </button>
+                </div>
             </header>
 
             {/* Stats */}
