@@ -1,7 +1,22 @@
 const { neon } = require('@neondatabase/serverless');
+const postgres = require('postgres');
 const bcrypt = require('bcryptjs');
 require('dotenv').config({ path: '.env.local' });
 require('dotenv').config({ path: '.env' });
+
+/** Neon's HTTP driver only works against neon.tech hosts; anything else
+ *  (local Postgres, standalone servers) falls back to postgres.js. */
+function createClient(url) {
+    try {
+        const host = new URL(url).hostname.toLowerCase();
+        if (host.endsWith('neon.tech')) {
+            return neon(url);
+        }
+    } catch {
+        // malformed URL: let neon surface the error
+    }
+    return postgres(url);
+}
 
 async function main() {
     if (!process.env.DATABASE_URL) {
@@ -21,8 +36,8 @@ async function main() {
     }
 
     try {
-        console.log('Connecting to Neon Postgres...');
-        const sql = neon(process.env.DATABASE_URL);
+        console.log('Connecting to Postgres...');
+        const sql = createClient(process.env.DATABASE_URL);
 
         console.log('Creating users table...');
         await sql`
@@ -38,6 +53,7 @@ async function main() {
                 reset_token VARCHAR(255),
                 reset_token_expires TIMESTAMPTZ,
                 stripe_customer_id VARCHAR(255),
+                mp_customer_id VARCHAR(255),
                 stripe_session_id VARCHAR(255),
                 created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
             );
@@ -74,6 +90,7 @@ async function main() {
                 tag VARCHAR(8) NOT NULL,
                 logo_url TEXT,
                 contact_email VARCHAR(255) NOT NULL,
+                contact_whatsapp VARCHAR(255),
                 contact_discord VARCHAR(64),
                 status VARCHAR(32) NOT NULL DEFAULT 'pending_payment',
                 payment_status VARCHAR(32) NOT NULL DEFAULT 'pending',
@@ -372,4 +389,6 @@ async function main() {
     }
 }
 
-main();
+// Explicit exit: the postgres.js driver keeps idle connections alive and would
+// otherwise hold the process open after the seed completes.
+main().then(() => process.exit(0));

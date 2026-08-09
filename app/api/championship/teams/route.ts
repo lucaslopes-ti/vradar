@@ -312,6 +312,9 @@ export async function POST(request: NextRequest) {
                         pending: `${origin}${getChampionshipRegisterUrl(locale)}`,
                     },
                     auto_return: 'approved',
+                    // Mercado Pago rejects auto_return='approved' without
+                    // binary_mode (error invalid_auto_return).
+                    binary_mode: true,
                     external_reference: teamId.toString(),
                     metadata: {
                         type: 'championship_team',

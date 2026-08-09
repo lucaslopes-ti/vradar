@@ -7,6 +7,7 @@
 import { WebDriver } from 'selenium-webdriver';
 import { createDriver } from './driver';
 import { reasonRegistration, warnSkip } from './env';
+import { deleteTeam } from './db';
 import {
   TIMEOUT,
   assertNoOptionalFieldLeft,
@@ -24,6 +25,7 @@ if (skip) warnSkip('team-registration', skip);
 
 describeIf(!!skip, 'Team registration → sandbox checkout', () => {
   let driver: WebDriver;
+  const fixture = makeTeamFixture();
 
   beforeAll(async () => {
     driver = createDriver();
@@ -31,12 +33,11 @@ describeIf(!!skip, 'Team registration → sandbox checkout', () => {
   });
 
   afterAll(async () => {
+    if (fixture) await deleteTeam(fixture.teamName).catch(() => {});
     if (driver) await driver.quit();
   });
 
   it('fills every registration field (captain, 4 starters, reserve, emails, optional fields) and lands on the sandbox checkout', async () => {
-    const fixture = makeTeamFixture();
-
     await openRegistrationForm(driver);
     await fillTeamForm(driver, fixture);
 

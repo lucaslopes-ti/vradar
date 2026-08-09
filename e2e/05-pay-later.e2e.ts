@@ -7,6 +7,7 @@
 import { By, WebDriver } from 'selenium-webdriver';
 import { createDriver } from './driver';
 import { reasonRegistration, warnSkip } from './env';
+import { deleteTeam } from './db';
 import {
   click,
   describeIf,
@@ -22,6 +23,7 @@ if (skip) warnSkip('pay-later', skip);
 
 describeIf(!!skip, 'Team registration → pay later (no checkout redirect)', () => {
   let driver: WebDriver;
+  const fixture = makeTeamFixture();
 
   beforeAll(async () => {
     driver = createDriver();
@@ -29,12 +31,13 @@ describeIf(!!skip, 'Team registration → pay later (no checkout redirect)', () 
   });
 
   afterAll(async () => {
+    if (fixture) await deleteTeam(fixture.teamName).catch(() => {});
     if (driver) await driver.quit();
   });
 
   it('registers with "Pagar depois" and stays on the in-app success screen (no Mercado Pago redirect)', async () => {
     await openRegistrationForm(driver);
-    await fillTeamForm(driver, makeTeamFixture());
+    await fillTeamForm(driver, fixture);
 
     // Secondary submit button: register now, pay later from the inbox.
     await click(driver, By.css('button[name="payLater"]'));

@@ -12,7 +12,7 @@
 import { By, WebDriver } from 'selenium-webdriver';
 import { createDriver } from './driver';
 import { config, reasonPaymentPath, reasonSandbox, warnSkip } from './env';
-import { getTeamDbState, markTeamPaid } from './db';
+import { getTeamDbState, markTeamPaid, deleteTeam } from './db';
 import {
   TIMEOUT,
   adminGet,
@@ -56,6 +56,7 @@ describeIf(!!skip, 'Full flow: test payment → participant (auto-approved)', ()
   });
 
   afterAll(async () => {
+    if (fixture) await deleteTeam(fixture.teamName).catch(() => {});
     if (driver) await driver.quit();
   });
 

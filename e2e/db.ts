@@ -10,17 +10,31 @@
  *  - The write path is only reached when E2E_SIMULATE_PAYMENT=true (see env.ts).
  */
 
-import { neon, NeonQueryFunction } from '@neondatabase/serverless';
+import { neon } from '@neondatabase/serverless';
+import postgres from 'postgres';
 import { config } from './env';
 
-let client: NeonQueryFunction<false, false> | null = null;
+type SqlLike = <T = Record<string, any>>(
+  strings: TemplateStringsArray,
+  ...values: unknown[]
+) => Promise<T[]>;
 
-function getClient(): NeonQueryFunction<false, false> {
+let client: SqlLike | null = null;
+
+function getClient(): SqlLike {
   if (!client) {
     if (!config.databaseUrl) {
       throw new Error('E2E_DATABASE_URL is not set; cannot access the isolated database.');
     }
-    client = neon(config.databaseUrl);
+    const url = config.databaseUrl;
+    try {
+      const host = new URL(url).hostname.toLowerCase();
+      client = host.endsWith('neon.tech')
+        ? (neon(url) as unknown as SqlLike)
+        : (postgres(url, { max: 10 }) as unknown as SqlLike);
+    } catch {
+      client = neon(url) as unknown as SqlLike;
+    }
   }
   return client;
 }
@@ -57,6 +71,30 @@ export async function markTeamPaid(teamName: string): Promise<number | null> {
     RETURNING id
   `;
   return rows.length > 0 ? Number(rows[0].id) : null;
+}
+
+/**
+ * Deletes the team created by this test run (any status) from the isolated DB.
+ *
+ * Every suite registers a team for the SAME captain, and the registration
+ * guard rejects a captain who already holds a pending_approval/approved team —
+ * so each suite must clean up its own team after running, or the next suite
+ * would be rejected with 409.
+ */
+export async function deleteTeam(teamName: string): Promise<boolean> {
+  assertSafeTeamName(teamName);
+  const rows = await getClient()`
+    DELETE FROM teams
+    WHERE name = ${teamName}
+      AND championship_id = (
+        SELECT id FROM championships
+        WHERE is_active = TRUE
+        ORDER BY created_at DESC
+        LIMIT 1
+      )
+    RETURNING id
+  `;
+  return rows.length > 0;
 }
 
 export interface TeamDbState {

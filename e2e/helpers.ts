@@ -119,15 +119,35 @@ export interface ApiResult<T> {
   body: T;
 }
 
+/**
+ * Same-origin API call performed from NODE with the driver's cookies attached.
+ *
+ * Do NOT run these fetches inside the browser context: the beforeAll flows
+ * leave the active page on sandbox.mercadopago.com.br, so an in-page
+ * `fetch('/api/...')` would resolve against the MP origin — and
+ * `executeScript` does not await promises anyway. Attaching the driver's
+ * cookies to a Node fetch keeps the request same-origin and deterministic.
+ */
+async function apiFetch<T>(driver: WebDriver, path: string, init: { method?: string; body?: string } = {}): Promise<ApiResult<T>> {
+  const cookies = await driver.manage().getCookies();
+  const cookieHeader = cookies.map((c) => `${c.name}=${c.value}`).join('; ');
+  const res = await fetch(appUrl(path), {
+    method: init.method ?? 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(cookieHeader ? { Cookie: cookieHeader } : {}),
+    },
+    body: init.body,
+  });
+  const body = (await res.json().catch(() => null)) as T | null;
+  return { status: res.status, body: body as T };
+}
+
 export async function adminGet<T = { status?: string; teams?: unknown[]; message?: string }>(
   driver: WebDriver,
   path: string
 ): Promise<ApiResult<T>> {
-  return evalJs<ApiResult<T>>(
-    driver,
-    `fetch(${JSON.stringify(path)}, { headers: { 'Content-Type': 'application/json' } })` +
-      `.then(async r => ({ status: r.status, body: await r.json() }))`
-  );
+  return apiFetch<T>(driver, path);
 }
 
 export async function adminPost<T = { status?: string; message?: string }>(
@@ -135,12 +155,7 @@ export async function adminPost<T = { status?: string; message?: string }>(
   path: string,
   payload: Record<string, unknown>
 ): Promise<ApiResult<T>> {
-  return evalJs<ApiResult<T>>(
-    driver,
-    `fetch(${JSON.stringify(path)}, { method: 'POST', headers: { 'Content-Type': 'application/json' }, ` +
-      `body: JSON.stringify(${JSON.stringify(payload)}) })` +
-      `.then(async r => ({ status: r.status, body: await r.json() }))`
-  );
+  return apiFetch<T>(driver, path, { method: 'POST', body: JSON.stringify(payload) });
 }
 
 // ── Team registration fixture & form ─────────────────────────────────────────

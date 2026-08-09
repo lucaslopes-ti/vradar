@@ -13,6 +13,9 @@ import { Builder, WebDriver } from 'selenium-webdriver';
 import { Options as ChromeOptions } from 'selenium-webdriver/chrome';
 import { Options as EdgeOptions } from 'selenium-webdriver/edge';
 import { Options as FirefoxOptions } from 'selenium-webdriver/firefox';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { config } from './env';
 
 const COMMON_ARGS = ['--window-size=1440,1100', '--disable-gpu'];
@@ -29,7 +32,14 @@ export function createDriver(): WebDriver {
   if (config.browser === 'edge') {
     const options = new EdgeOptions();
     if (!headed) options.addArguments('--headless=new');
-    options.addArguments(...COMMON_ARGS);
+    options.addArguments(
+      ...COMMON_ARGS,
+      '--no-sandbox',
+      '--disable-dev-shm-usage',
+      // Isolated profile: prevents conflicts with a running Edge instance
+      // (single-instance per profile) and avoids polluting the real profile.
+      `--user-data-dir=${mkdtempSync(join(tmpdir(), 'vradar-edge-'))}`,
+    );
     return new Builder().forBrowser('MicrosoftEdge').setEdgeOptions(options).build();
   }
 

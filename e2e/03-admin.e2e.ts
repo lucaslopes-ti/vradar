@@ -8,6 +8,7 @@
 import { By, WebDriver } from 'selenium-webdriver';
 import { createDriver } from './driver';
 import { reasonAdmin, reasonSandbox, warnSkip } from './env';
+import { deleteTeam } from './db';
 import {
   TIMEOUT,
   adminGet,
@@ -53,6 +54,7 @@ describeIf(!!skip, 'Admin: unpaid teams cannot be approved; filters/status', () 
   });
 
   afterAll(async () => {
+    if (fixture) await deleteTeam(fixture.teamName).catch(() => {});
     if (driver) await driver.quit();
   });
 
