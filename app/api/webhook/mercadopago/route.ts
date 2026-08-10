@@ -195,21 +195,16 @@ export async function POST(request: NextRequest) {
         }
 
         // The payment must belong to the team's own preference when the payment
-        // response exposes a preference id.
+        // response exposes a preference id. Mercado Pago Checkout Pro payments
+        // frequently do NOT carry preference_id (it is absent from the payment
+        // response and from metadata in practice), so this is defense-in-depth
+        // only: when present it must match; when absent the authoritative link
+        // is external_reference (the teamId), which is set at preference
+        // creation and immutable on the payment.
         const paymentPreferenceId = getPreferenceId(payment);
-        if (paymentPreferenceId) {
-            if (paymentPreferenceId !== team.mp_preference_id) {
-                console.error(
-                    `[championship] MP preference mismatch for payment ${paymentId}: payment=${paymentPreferenceId}, team=${team.mp_preference_id}`
-                );
-                return NextResponse.json({ received: true });
-            }
-        } else {
-            // If the team has a stored preference but the payment doesn't carry one,
-            // we cannot verify the payment belongs to this team. Reject it to prevent
-            // cross-team payment association.
+        if (paymentPreferenceId && paymentPreferenceId !== team.mp_preference_id) {
             console.error(
-                `[championship] MP payment ${paymentId} has no preference_id; cannot verify against team ${team.id} preference ${team.mp_preference_id}`
+                `[championship] MP preference mismatch for payment ${paymentId}: payment=${paymentPreferenceId}, team=${team.mp_preference_id}`
             );
             return NextResponse.json({ received: true });
         }
