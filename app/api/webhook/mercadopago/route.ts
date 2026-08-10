@@ -27,6 +27,8 @@ function getPreferenceId(payment: unknown): string | undefined {
 }
 
 export async function POST(request: NextRequest) {
+    // Hoisted so the outer catch can include it in error logs for correlation.
+    let webhookDataId: string | null = null;
     try {
         const secret = process.env.MERCADOPAGO_WEBHOOK_SECRET;
         if (!secret) {
@@ -36,6 +38,7 @@ export async function POST(request: NextRequest) {
 
         const url = new URL(request.url);
         const dataId = url.searchParams.get('data.id');
+        webhookDataId = dataId;
 
         // Verify the HMAC signature BEFORE processing or reading anything else.
         try {
@@ -83,10 +86,18 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ received: true });
         }
 
-        // Confirm the Payment via the Mercado Pago API.
+        // Confirm the Payment via the Mercado Pago API. A failed lookup (payment
+        // not found, API error) is acknowledged so Mercado Pago stops retrying;
+        // the detail is logged server-side for diagnostics.
         const { config } = getMercadoPago();
         const paymentClient = new Payment(config);
-        const payment = await paymentClient.get({ id: paymentId });
+        let payment;
+        try {
+            payment = await paymentClient.get({ id: paymentId });
+        } catch (paymentError) {
+            console.error(`[championship] Failed to fetch MP payment ${paymentId} from API:`, paymentError);
+            return NextResponse.json({ received: true });
+        }
 
         // Handle revocable payment statuses (refund, chargeback, cancellation).
         const REVOKABLE_STATUSES = new Set(['refunded', 'charged_back', 'cancelled']);
@@ -281,10 +292,13 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json({ received: true });
     } catch (error) {
-        console.error('MP Webhook error:', error);
+        console.error(`MP Webhook error (data.id=${webhookDataId ?? 'unknown'}):`, error);
+        const isConfigError =
+            error instanceof Error &&
+            (error.message.includes('not configured') || error.message.includes('is not configured'));
         return NextResponse.json(
-            { error: 'Webhook handler failed' },
-            { status: 500 }
+            { error: isConfigError ? 'Webhook not configured' : 'Webhook handler failed' },
+            { status: isConfigError ? 200 : 500 }
         );
     }
 }
