@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
-import { getMercadoPago, getPaymentPaidAmountCents } from '@/lib/mercadopago';
+import { getMercadoPago, getPaymentPaidAmountCents, getPaymentTransactionAmountCents } from '@/lib/mercadopago';
 import { sendTeamPaymentReceivedEmail, sendTeamRejectedEmail } from '@/app/api/championship/team-emails';
 import { sendTeamPaidNotificationEmail } from '@/lib/admin-emails';
 import { Payment, WebhookSignatureValidator } from 'mercadopago';
@@ -214,17 +214,20 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ received: true });
         }
 
-        // Validate currency (championship flow is BRL-only) and that the exact
-        // amount in cents matches championship.inscription_fee_cents. The paid
-        // amount comes from transaction_details.total_paid_amount (what the
-        // buyer actually paid) when present, otherwise from transaction_amount;
-        // a missing/zero amount is rejected instead of being accepted as valid.
+        // Validate currency (championship flow is BRL-only) and that the
+        // requested amount (transaction_amount — the unit_price the preference
+        // charged) matches championship.inscription_fee_cents. total_paid_amount
+        // may exceed transaction_amount when the buyer pays with installment
+        // interest, so it is used only for the persisted record, never for the
+        // fee check; a missing/zero requested amount is rejected instead of
+        // being accepted as valid.
         const currency = (payment.currency_id || '').toUpperCase();
         if (currency !== 'BRL') {
             console.error(`[championship] MP payment ${paymentId} currency mismatch: ${currency || 'unknown'}`);
             return NextResponse.json({ received: true });
         }
 
+        const requestedAmountCents = getPaymentTransactionAmountCents(payment);
         const amountPaidCents = getPaymentPaidAmountCents(payment);
         const feeRaw = team.inscription_fee_cents;
         const expectedFeeCents = typeof feeRaw === 'number' && Number.isFinite(feeRaw) && feeRaw >= 0
@@ -236,14 +239,14 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ received: true });
         }
 
-        if (amountPaidCents === null) {
-            console.error(`[championship] MP payment ${paymentId} has no valid paid amount; refusing to mark team ${team.id} as paid`);
+        if (requestedAmountCents === null) {
+            console.error(`[championship] MP payment ${paymentId} has no valid requested amount; refusing to mark team ${team.id} as paid`);
             return NextResponse.json({ received: true });
         }
 
-        if (amountPaidCents !== expectedFeeCents) {
+        if (requestedAmountCents !== expectedFeeCents) {
             console.error(
-                `[championship] MP payment ${paymentId} amount mismatch: ${amountPaidCents} != ${expectedFeeCents}`
+                `[championship] MP payment ${paymentId} amount mismatch: requested ${requestedAmountCents} != expected ${expectedFeeCents}`
             );
             return NextResponse.json({ received: true });
         }

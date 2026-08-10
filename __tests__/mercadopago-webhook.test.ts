@@ -256,11 +256,32 @@ describe('POST /api/webhook/mercadopago', () => {
         expect(mockSendTeamEmail).not.toHaveBeenCalled();
     });
 
-    it('uses transaction_details.total_paid_amount as the paid amount source of truth', async () => {
-        // The requested amount says R$ 50 but the buyer actually paid R$ 49 —
-        // the actual paid amount must be what is compared against the fee.
+    it('validates the requested amount (transaction_amount) against the fee and persists total_paid_amount', async () => {
+        // The preference charged R$ 50 (transaction_amount) which matches the
+        // fee; the buyer actually paid R$ 49 due to a discount/fee difference.
+        // The fee check uses the requested amount; the persisted record uses
+        // the actual paid amount (total_paid_amount).
         mockPaymentGet.mockResolvedValueOnce(approvedPayment({
             transaction_amount: 50,
+            transaction_details: { total_paid_amount: 49 },
+        }));
+        mockSql.mockResolvedValueOnce([mpTeamRow()]);
+        mockSql.mockResolvedValueOnce([{ id: 5, name: 'Test Team', contact_email: 'cap@test.com' }]);
+
+        const res = await mpWebhookPost(mpRequest('123456'));
+
+        expect(res.status).toBe(200);
+        expect(mockSql).toHaveBeenCalledTimes(2);
+        const updateCall = mockSql.mock.calls[1];
+        expect(updateCall[2]).toBe(4900); // amount_paid_cents from total_paid_amount
+        expect(mockSendTeamEmail).toHaveBeenCalledTimes(1);
+    });
+
+    it('rejects the payment when the requested amount (transaction_amount) does not match the fee', async () => {
+        // The requested amount differs from the fee — the checkout charged the
+        // wrong value, so the payment must not mark the team as paid.
+        mockPaymentGet.mockResolvedValueOnce(approvedPayment({
+            transaction_amount: 49,
             transaction_details: { total_paid_amount: 49 },
         }));
         mockSql.mockResolvedValueOnce([mpTeamRow()]);

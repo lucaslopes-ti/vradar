@@ -86,3 +86,19 @@ export function getPaymentPaidAmountCents(payment: unknown): number | null {
     if (typeof raw !== 'number' || !Number.isFinite(raw) || raw <= 0) return null;
     return Math.round(raw * 100);
 }
+
+/**
+ * Extract the amount the buyer was requested to pay (transaction_amount), in
+ * cents.
+ *
+ * This is the value the preference charged (unit_price), unaffected by
+ * installment interest or fees that can inflate `total_paid_amount`. It is the
+ * correct value to compare against `inscription_fee_cents` when validating that
+ * the buyer paid the inscription fee. Returns `null` when missing/invalid.
+ */
+export function getPaymentTransactionAmountCents(payment: unknown): number | null {
+    const p = (payment ?? {}) as { transaction_amount?: unknown };
+    const raw = p.transaction_amount;
+    if (typeof raw !== 'number' || !Number.isFinite(raw) || raw <= 0) return null;
+    return Math.round(raw * 100);
+}
