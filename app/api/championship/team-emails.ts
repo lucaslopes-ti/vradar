@@ -74,8 +74,8 @@ export async function sendTeamPaymentReceivedEmail(contactEmail: string, teamNam
                 <p>Recebemos o pagamento da inscrição do time ${escapeHtml(teamName)} na ${CHAMPIONSHIP_NAME}. Seu time está <strong style="color: #6366f1;">confirmado</strong> e já aparece na lista de participantes do campeonato!</p>
 
                 <div style="background-color: #2d2d4a; border-radius: 8px; padding: 16px; margin: 20px 0;">
-                    <p style="margin: 0 0 8px 0; color: #ffffff; font-weight: bold;">🎥 Próximo passo: Envio de vídeos</p>
-                    <p style="margin: 0 0 8px 0;">Envie um vídeo de <strong>30 a 60 segundos</strong> de cada jogador do elenco. O vídeo deve mostrar habilidades no jogo (clutches, flicks, game sense).</p>
+                    <p style="margin: 0 0 8px 0; color: #ffffff; font-weight: bold;">🎥 Próximo passo: Envio de vídeos de verificação (Libras)</p>
+                    <p style="margin: 0 0 8px 0;">Cada jogador (líder + 4 titulares) precisa enviar um vídeo curto <strong>se apresentando em Libras</strong> (máximo 60 segundos), para confirmar a identidade de pessoa surda.</p>
                     <p style="margin: 0;">Formato aceito: <strong>MP4</strong> • Tamanho máximo: <strong>50MB</strong></p>
                 </div>
 
@@ -137,8 +137,8 @@ export async function sendTeamApprovedEmail(contactEmail: string, teamName: stri
                 <p>Preparem o elenco, os horários e os mapas — a competição vai começar!</p>
 
                 <div style="background-color: #2d2d4a; border-radius: 8px; padding: 16px; margin: 20px 0;">
-                    <p style="margin: 0 0 8px 0; color: #ffffff; font-weight: bold;">🎥 Próximo passo: Envio de vídeos</p>
-                    <p style="margin: 0 0 8px 0;">Envie um vídeo de <strong>30 a 60 segundos</strong> de cada jogador do elenco. O vídeo deve mostrar habilidades no jogo (clutches, flicks, game sense).</p>
+                    <p style="margin: 0 0 8px 0; color: #ffffff; font-weight: bold;">🎥 Próximo passo: Envio de vídeos de verificação (Libras)</p>
+                    <p style="margin: 0 0 8px 0;">Cada jogador (líder + 4 titulares) precisa enviar um vídeo curto <strong>se apresentando em Libras</strong> (máximo 60 segundos), para confirmar a identidade de pessoa surda.</p>
                     <p style="margin: 0;">Formato aceito: <strong>MP4</strong> • Tamanho máximo: <strong>50MB</strong></p>
                 </div>
 
@@ -147,7 +147,7 @@ export async function sendTeamApprovedEmail(contactEmail: string, teamName: stri
                 </p>
 
                 <p style="color: #8a8a9c; font-size: 13px;">Envie os vídeos o quanto antes para que a organização possa revisar e validar os jogadores.</p>
-                <p style="margin-bottom: 0; color: #8a8a9c;">Acompanhe a tabela e a programação dos jogos no site do campeonato.</p>
+                <p style="margin-bottom: 0; color: #8a8a9c;">Boa sorte na competição!</p>
             `
         ),
     });
