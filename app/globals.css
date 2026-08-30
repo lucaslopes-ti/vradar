@@ -294,27 +294,6 @@ p {
   border-color: var(--factory-border-hover);
 }
 
-/* Scroll reveal keyframes */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 /* Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
@@ -346,26 +325,6 @@ p {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-/* Fallback when JavaScript is disabled: ensure scroll-reveal content stays visible */
-@media (scripting: none) {
-  [class*="visible"] > *,
-  [class*="visible"] .header,
-  [class*="visible"] .card,
-  [class*="visible"] .step,
-  [class*="visible"] .item,
-  [class*="visible"] .gameCard,
-  [class*="visible"] .moreText,
-  [class*="visible"] .inner,
-  [class*="visible"] .carousel,
-  [class*="visible"] .dots,
-  [class*="visible"] .title,
-  [class*="visible"] .form {
-    opacity: 1 !important;
-    transform: none !important;
-    animation: none !important;
   }
 }
 

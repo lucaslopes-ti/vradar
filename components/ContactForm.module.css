@@ -21,8 +21,6 @@
     text-align: center;
     margin-bottom: var(--space-2xl);
     color: var(--factory-text);
-    opacity: 0;
-    transform: translateY(24px);
 }
 
 .form {
@@ -35,8 +33,6 @@
     border: 1px solid var(--factory-border);
     position: relative;
     transition: border-color var(--transition-fast);
-    opacity: 0;
-    transform: translateY(24px);
 }
 
 .form:hover {
@@ -137,28 +133,6 @@
     border-radius: var(--radius-button);
     text-align: center;
     font-weight: 500;
-}
-
-/* Scroll reveal */
-.visible .title {
-    animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-.visible .form {
-    animation: fadeInUp 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.1s forwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .title,
-    .form {
-        opacity: 1;
-        transform: none;
-    }
-
-    .visible .title,
-    .visible .form {
-        animation: none;
-    }
 }
 
 @media (max-width: 768px) {

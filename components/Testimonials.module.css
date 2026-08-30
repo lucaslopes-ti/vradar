@@ -16,8 +16,6 @@
 .header {
     text-align: center;
     margin-bottom: var(--space-3xl);
-    opacity: 0;
-    transform: translateY(24px);
 }
 
 .title {
@@ -40,7 +38,6 @@
     display: flex;
     align-items: center;
     gap: var(--space-md);
-    opacity: 0;
 }
 
 .navButton {
@@ -188,7 +185,6 @@
     justify-content: center;
     gap: var(--space-sm);
     margin-top: var(--space-xl);
-    opacity: 0;
 }
 
 .dot {
@@ -225,34 +221,6 @@
 
 @media (prefers-reduced-motion: reduce) {
     .slideActive {
-        animation: none;
-    }
-}
-
-/* Scroll reveal */
-.visible .header {
-    animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-.visible .carousel {
-    animation: fadeIn 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.15s forwards;
-}
-
-.visible .dots {
-    animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .header,
-    .carousel,
-    .dots {
-        opacity: 1;
-        transform: none;
-    }
-
-    .visible .header,
-    .visible .carousel,
-    .visible .dots {
         animation: none;
     }
 }

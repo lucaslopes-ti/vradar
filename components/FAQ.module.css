@@ -16,8 +16,6 @@
 .header {
     text-align: center;
     margin-bottom: var(--space-3xl);
-    opacity: 0;
-    transform: translateY(24px);
 }
 
 .title {
@@ -47,8 +45,6 @@
     border-radius: var(--radius-card);
     overflow: hidden;
     transition: border-color var(--transition-fast);
-    opacity: 0;
-    transform: translateY(24px);
 }
 
 .item:hover {
@@ -116,27 +112,7 @@
     margin: 0;
 }
 
-/* Scroll reveal */
-.visible .header {
-    animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-.visible .item {
-    animation: fadeInUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .header,
-    .item {
-        opacity: 1;
-        transform: none;
-    }
-
-    .visible .header,
-    .visible .item {
-        animation: none;
-    }
-
     .answer {
         transition: none;
     }
