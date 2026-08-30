@@ -1,12 +1,12 @@
 .pricing {
     padding: var(--space-4xl) 0;
-    background-color: #000;
+    background-color: var(--factory-canvas);
     position: relative;
     overflow: hidden;
 }
 
 .inner {
-    max-width: var(--container-lg);
+    max-width: 1200px;
     margin: 0 auto;
     padding: 0 var(--space-xl);
     position: relative;
@@ -20,27 +20,24 @@
 }
 
 .title {
-    font-size: clamp(2.5rem, 5vw, 3.5rem);
-    font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+    font-size: 36px;
+    line-height: 1.1;
+    letter-spacing: -1.12px;
     font-weight: 400;
-    letter-spacing: -0.02em;
     margin-bottom: var(--space-lg);
-    background: linear-gradient(to right, #ffffff, #00d26a);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: var(--factory-text);
 }
 
 .subtitle {
     font-size: 1.125rem;
-    color: #a1a1aa;
+    color: var(--factory-text-secondary);
     line-height: 1.7;
 }
 
 .card {
-    background: #0a0a0a;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: var(--radius-2xl);
+    background: var(--factory-carbon);
+    border: 1px solid var(--factory-border);
+    border-radius: var(--radius-card);
     padding: var(--space-3xl);
     width: 100%;
     max-width: 480px;
@@ -48,24 +45,11 @@
     display: flex;
     flex-direction: column;
     position: relative;
-    transition: transform 0.3s ease;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    transition: border-color var(--transition-fast);
 }
 
 .card:hover {
-    transform: translateY(-5px);
-    border-color: rgba(0, 210, 106, 0.2);
-}
-
-/* Subtle glow matching Resend's dark aesthetic */
-.card::before {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    background: linear-gradient(to bottom, rgba(0, 210, 106, 0.1), transparent);
-    border-radius: inherit;
-    z-index: -1;
-    pointer-events: none;
+    border-color: var(--factory-border-hover);
 }
 
 .popularBadge {
@@ -73,15 +57,15 @@
     top: -12px;
     left: 50%;
     transform: translateX(-50%);
-    background: linear-gradient(135deg, rgba(0, 210, 106, 0.2), rgba(0, 210, 106, 0.05));
-    border: 1px solid rgba(0, 210, 106, 0.4);
-    color: var(--color-primary);
+    background: var(--factory-carbon-elevated);
+    border: 1px solid var(--factory-border);
+    color: var(--factory-support);
     padding: 4px 16px;
     border-radius: var(--radius-full);
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.08em;
     white-space: nowrap;
 }
 
@@ -91,25 +75,24 @@
     justify-content: center;
     margin: 0 auto var(--space-lg);
     padding: 6px 16px;
-    background: rgba(255, 59, 48, 0.1);
-    color: #ff3b30;
-    border: 1px solid rgba(255, 59, 48, 0.2);
+    background: transparent;
+    color: var(--factory-signal-orange);
+    border: 1px solid var(--factory-signal-orange);
     border-radius: var(--radius-full);
     font-size: 0.875rem;
-    font-weight: 600;
-    animation: pulseBadge 2s infinite;
+    font-weight: 500;
 }
 
 .planTitle {
     font-size: 1.5rem;
-    font-weight: 600;
-    color: #fff;
+    font-weight: 500;
+    color: var(--factory-text);
     margin-bottom: var(--space-sm);
     text-align: center;
 }
 
 .planDescription {
-    color: #a1a1aa;
+    color: var(--factory-text-secondary);
     text-align: center;
     margin-bottom: var(--space-xl);
 }
@@ -118,12 +101,12 @@
     text-align: center;
     margin-bottom: var(--space-2xl);
     padding-bottom: var(--space-2xl);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--factory-border);
 }
 
 .originalPrice {
     font-size: 1.5rem;
-    color: #a1a1aa;
+    color: var(--factory-text-secondary);
     text-decoration: line-through;
     margin-bottom: var(--space-xs);
     opacity: 0.6;
@@ -135,24 +118,21 @@
     justify-content: center;
     gap: var(--space-xs);
     margin-bottom: var(--space-xs);
+    font-size: 4rem;
+    font-weight: 500;
+    color: var(--factory-text);
+    line-height: 1;
+    letter-spacing: -1.12px;
 }
 
 .currency {
     font-size: 1.5rem;
-    font-weight: 600;
-    color: #fff;
-}
-
-.price {
-    font-size: 4rem;
-    font-weight: 700;
-    color: #fff;
-    line-height: 1;
-    letter-spacing: -0.02em;
+    font-weight: 500;
+    color: var(--factory-text);
 }
 
 .priceNote {
-    color: var(--color-primary);
+    color: var(--factory-signal-green);
     font-size: 0.875rem;
     font-weight: 500;
     margin-top: var(--space-md);
@@ -169,14 +149,14 @@
     display: flex;
     align-items: center;
     gap: var(--space-md);
-    color: #e4e4e7;
+    color: var(--factory-support);
     margin-bottom: var(--space-md);
 }
 
 .checkIcon {
     width: 20px;
     height: 20px;
-    color: var(--color-primary);
+    color: var(--factory-signal-green);
     flex-shrink: 0;
 }
 
@@ -188,26 +168,23 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.75rem 1.5rem;
-    background: #111;
-    color: #fff;
+    padding: 0.875rem 2rem;
+    background: var(--factory-action-light);
+    color: var(--factory-surface-light-text);
     font-size: 1rem;
     font-weight: 500;
-    border: 1px solid rgba(0, 210, 106, 0.4);
-    border-radius: 9999px;
+    border: 1px solid var(--factory-action-light);
+    border-radius: var(--radius-button);
     cursor: pointer;
     font-family: inherit;
     text-decoration: none;
-    transition: all 0.2s ease;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
     width: 100%;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 10px rgba(0, 210, 106, 0.15);
 }
 
 .ctaButton:hover {
-    background: #1a1a1a;
-    border-color: rgba(0, 210, 106, 0.8);
-    transform: translateY(-1px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 20px rgba(0, 210, 106, 0.25);
+    background: var(--factory-surface-light);
+    border-color: var(--factory-surface-light);
 }
 
 .guarantee {
@@ -216,33 +193,28 @@
     justify-content: center;
     gap: var(--space-sm);
     margin-top: var(--space-xl);
-    color: #a1a1aa;
+    color: var(--factory-text-secondary);
     font-size: 0.875rem;
-    font-weight: 500;
+    font-weight: 400;
 }
 
 .shieldIcon {
     width: 20px;
     height: 20px;
-    color: var(--color-primary);
-}
-
-@keyframes pulseBadge {
-    0% {
-        box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.4);
-    }
-
-    70% {
-        box-shadow: 0 0 0 6px rgba(255, 59, 48, 0);
-    }
-
-    100% {
-        box-shadow: 0 0 0 0 rgba(255, 59, 48, 0);
-    }
+    color: var(--factory-signal-green);
 }
 
 @media (max-width: 768px) {
     .pricing {
         padding: var(--space-3xl) 0;
+    }
+
+    .title {
+        font-size: 28px;
+        letter-spacing: -0.84px;
+    }
+
+    .price {
+        font-size: 3rem;
     }
 }

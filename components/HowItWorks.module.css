@@ -1,12 +1,12 @@
 .howItWorks {
     padding: var(--space-4xl) 0;
-    background-color: #000;
+    background-color: var(--factory-canvas);
     position: relative;
     overflow: hidden;
 }
 
 .inner {
-    max-width: var(--container-lg);
+    max-width: 1200px;
     margin: 0 auto;
     padding: 0 var(--space-xl);
     position: relative;
@@ -20,20 +20,17 @@
 }
 
 .title {
-    font-size: clamp(2.5rem, 5vw, 3.5rem);
-    font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+    font-size: 36px;
+    line-height: 1.1;
+    letter-spacing: -1.12px;
     font-weight: 400;
-    letter-spacing: -0.02em;
     margin-bottom: var(--space-lg);
-    background: linear-gradient(to right, #ffffff, #00d26a);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: var(--factory-text);
 }
 
 .subtitle {
     font-size: 1.125rem;
-    color: #a1a1aa;
+    color: var(--factory-text-secondary);
     line-height: 1.7;
 }
 
@@ -44,49 +41,53 @@
 }
 
 .step {
-    background: #0a0a0a;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: var(--radius-2xl);
-    padding: var(--space-2xl);
+    background: var(--factory-carbon);
+    border: 1px solid var(--factory-border);
+    border-radius: var(--radius-card);
+    padding: var(--space-xl);
     position: relative;
-    transition: all 0.3s ease;
+    transition: border-color var(--transition-fast);
 }
 
 .step:hover {
-    transform: translateY(-5px);
-    border-color: rgba(0, 210, 106, 0.3);
-    box-shadow: 0 10px 30px -10px rgba(0, 210, 106, 0.1);
+    border-color: var(--factory-border-hover);
 }
 
 .stepNumber {
     width: 48px;
     height: 48px;
-    border-radius: var(--radius-full);
-    background: linear-gradient(135deg, rgba(0, 210, 106, 0.1), rgba(0, 210, 106, 0.02));
-    border: 1px solid rgba(0, 210, 106, 0.3);
+    border-radius: 50%;
+    background: var(--factory-carbon-elevated);
+    border: 1px solid var(--factory-border);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--color-primary);
+    font-weight: 500;
+    color: var(--factory-signal-green);
     margin-bottom: var(--space-xl);
+    font-family: var(--font-mono);
 }
 
 .stepTitle {
     font-size: 1.25rem;
-    font-weight: 600;
-    color: #fff;
+    font-weight: 500;
+    color: var(--factory-text);
     margin-bottom: var(--space-sm);
 }
 
 .stepDescription {
-    color: #a1a1aa;
+    color: var(--factory-text-secondary);
     line-height: 1.6;
 }
 
 @media (max-width: 768px) {
     .howItWorks {
         padding: var(--space-3xl) 0;
+    }
+
+    .title {
+        font-size: 28px;
+        letter-spacing: -0.84px;
     }
 }

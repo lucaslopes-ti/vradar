@@ -1,6 +1,6 @@
 .testimonials {
     padding: var(--space-4xl) 0;
-    background-color: #000;
+    background-color: var(--factory-canvas);
     position: relative;
     overflow: hidden;
 }
@@ -19,20 +19,17 @@
 }
 
 .title {
-    font-size: clamp(2.5rem, 5vw, 3.5rem);
-    font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+    font-size: 36px;
+    line-height: 1.1;
+    letter-spacing: -1.12px;
     font-weight: 400;
-    letter-spacing: -0.02em;
     margin-bottom: var(--space-lg);
-    background: linear-gradient(to right, #ffffff, #00d26a);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: var(--factory-text);
 }
 
 .subtitle {
     font-size: 1.125rem;
-    color: #a1a1aa;
+    color: var(--factory-text-secondary);
     line-height: 1.7;
 }
 
@@ -50,18 +47,17 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--factory-carbon);
+    border: 1px solid var(--factory-border);
     border-radius: 50%;
-    color: #fff;
+    color: var(--factory-support);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: border-color var(--transition-fast), color var(--transition-fast);
 }
 
 .navButton:hover {
-    background: rgba(0, 210, 106, 0.1);
-    border-color: rgba(0, 210, 106, 0.3);
-    color: #00d26a;
+    border-color: var(--factory-border-hover);
+    color: var(--factory-text);
 }
 
 .navButton svg {
@@ -82,7 +78,7 @@
 
 .slideActive {
     display: block;
-    animation: fadeIn 0.4s ease;
+    animation: fadeIn 400ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Video */
@@ -94,10 +90,10 @@
     position: relative;
     width: 100%;
     padding-bottom: 56.25%;
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-card);
     overflow: hidden;
-    background: #0a0a0a;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: var(--factory-carbon);
+    border: 1px solid var(--factory-border);
 }
 
 .videoFacade {
@@ -108,7 +104,7 @@
     border: none;
     padding: 0;
     cursor: pointer;
-    background: #000;
+    background: var(--factory-canvas);
 }
 
 .thumbnail {
@@ -133,12 +129,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(0, 0, 0, 0.3);
-    transition: background 0.2s ease;
+    background: rgba(16, 16, 16, 0.4);
+    transition: background-color var(--transition-base);
 }
 
-.videoFacade:hover .playButtonWrapper {
-    background: rgba(0, 0, 0, 0.15);
+.videoFacade:hover .playButtonWrapper,
+.videoFacade:focus-visible .playButtonWrapper {
+    background: rgba(16, 16, 16, 0.2);
 }
 
 .playButton {
@@ -147,15 +144,16 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(0, 210, 106, 0.9);
+    background: var(--factory-action-light);
     border-radius: 50%;
-    color: #fff;
-    transition: transform 0.2s ease, background 0.2s ease;
+    color: var(--factory-surface-light-text);
+    transition: transform var(--transition-base), background-color var(--transition-base);
 }
 
-.videoFacade:hover .playButton {
-    transform: scale(1.1);
-    background: #00d26a;
+.videoFacade:hover .playButton,
+.videoFacade:focus-visible .playButton {
+    transform: scale(1.08);
+    background: var(--factory-surface-light);
 }
 
 .playButton svg {
@@ -170,14 +168,14 @@
 
 .videoName {
     font-size: 1.25rem;
-    font-weight: 600;
-    color: #fff;
+    font-weight: 500;
+    color: var(--factory-text);
     margin-bottom: var(--space-xs);
 }
 
 .videoDesc {
     font-size: 0.95rem;
-    color: #a1a1aa;
+    color: var(--factory-text-secondary);
     line-height: 1.5;
 }
 
@@ -193,20 +191,20 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid var(--factory-border);
     background: transparent;
     cursor: pointer;
     padding: 0;
-    transition: all 0.2s ease;
+    transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .dot:hover {
-    border-color: rgba(0, 210, 106, 0.5);
+    border-color: var(--factory-border-hover);
 }
 
 .dotActive {
-    background: #00d26a;
-    border-color: #00d26a;
+    background: var(--factory-signal-green);
+    border-color: var(--factory-signal-green);
 }
 
 /* Animation */
@@ -221,10 +219,21 @@
     }
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .slideActive {
+        animation: none;
+    }
+}
+
 /* Responsive */
 @media (max-width: 768px) {
     .testimonials {
         padding: var(--space-3xl) 0;
+    }
+
+    .title {
+        font-size: 28px;
+        letter-spacing: -0.84px;
     }
 
     .carousel {

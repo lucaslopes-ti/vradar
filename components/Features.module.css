@@ -1,12 +1,12 @@
 .features {
     padding: var(--space-4xl) 0;
     position: relative;
-    background-color: #000;
+    background-color: var(--factory-canvas);
     overflow: hidden;
 }
 
 .featuresInner {
-    max-width: var(--container-lg);
+    max-width: 1200px;
     margin: 0 auto;
     padding: 0 var(--space-xl);
     position: relative;
@@ -20,25 +20,21 @@
 }
 
 .title {
-    font-size: clamp(2.5rem, 5vw, 3.5rem);
-    font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+    font-size: 36px;
+    line-height: 1.1;
+    letter-spacing: -1.12px;
     font-weight: 400;
-    letter-spacing: -0.02em;
     margin-bottom: var(--space-lg);
-    color: #fff;
+    color: var(--factory-text);
 }
 
 .titleHighlight {
-    background: linear-gradient(to right, #ffffff, #00d26a);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: var(--factory-text);
 }
 
 .subtitle {
     font-size: 1.125rem;
-    color: #a1a1aa;
-    /* Zinc 400 */
+    color: var(--factory-text-secondary);
     line-height: 1.7;
 }
 
@@ -49,11 +45,11 @@
 }
 
 .card {
-    background: #0a0a0a;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: var(--radius-2xl);
-    padding: var(--space-2xl);
-    transition: all 0.3s ease;
+    background: var(--factory-carbon);
+    border: 1px solid var(--factory-border);
+    border-radius: var(--radius-card);
+    padding: var(--space-xl);
+    transition: border-color var(--transition-fast);
     display: flex;
     flex-direction: column;
     gap: var(--space-lg);
@@ -62,28 +58,24 @@
 }
 
 .card:hover {
-    transform: translateY(-5px);
-    border-color: rgba(0, 210, 106, 0.3);
-    box-shadow: 0 10px 30px -10px rgba(0, 210, 106, 0.1);
+    border-color: var(--factory-border-hover);
 }
 
 .iconWrapper {
     width: 48px;
     height: 48px;
-    border-radius: var(--radius-lg);
-    background: linear-gradient(135deg, rgba(0, 210, 106, 0.1), rgba(0, 210, 106, 0.02));
-    border: 1px solid rgba(0, 210, 106, 0.2);
+    border-radius: var(--radius-button);
+    background: var(--factory-carbon-elevated);
+    border: 1px solid var(--factory-border);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--color-primary);
-    transition: all 0.3s ease;
+    color: var(--factory-signal-green);
+    transition: border-color var(--transition-fast);
 }
 
 .card:hover .iconWrapper {
-    transform: scale(1.1) rotate(5deg);
-    background: linear-gradient(135deg, rgba(0, 210, 106, 0.2), rgba(0, 210, 106, 0.05));
-    border-color: rgba(0, 210, 106, 0.4);
+    border-color: var(--factory-border-hover);
 }
 
 .icon {
@@ -94,15 +86,14 @@
 
 .cardTitle {
     font-size: 1.25rem;
-    font-weight: 600;
-    color: #fff;
+    font-weight: 500;
+    color: var(--factory-text);
     margin-bottom: var(--space-sm);
 }
 
 .cardDescription {
     font-size: 1rem;
-    color: #a1a1aa;
-    /* Zinc 400 */
+    color: var(--factory-text-secondary);
     line-height: 1.6;
 }
 
@@ -118,7 +109,8 @@
     }
 
     .title {
-        font-size: clamp(2rem, 8vw, 2.5rem);
+        font-size: 28px;
+        letter-spacing: -0.84px;
     }
 
     .grid {

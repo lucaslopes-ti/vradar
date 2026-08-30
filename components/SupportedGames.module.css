@@ -1,12 +1,13 @@
 .section {
     padding: var(--space-4xl) 0;
-    background-color: #000;
+    background-color: var(--factory-surface-light);
+    color: var(--factory-surface-light-text);
     position: relative;
     overflow: hidden;
 }
 
 .inner {
-    max-width: var(--container-lg);
+    max-width: 1200px;
     margin: 0 auto;
     padding: 0 var(--space-xl);
     position: relative;
@@ -20,20 +21,17 @@
 }
 
 .title {
-    font-size: clamp(2.5rem, 5vw, 3.5rem);
-    font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+    font-size: 36px;
+    line-height: 1.1;
+    letter-spacing: -1.12px;
     font-weight: 400;
-    letter-spacing: -0.02em;
     margin-bottom: var(--space-lg);
-    background: linear-gradient(to right, #ffffff, #00d26a);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: var(--factory-surface-light-text);
 }
 
 .subtitle {
     font-size: 1.125rem;
-    color: #a1a1aa;
+    color: var(--factory-border);
     line-height: 1.7;
 }
 
@@ -45,11 +43,11 @@
 }
 
 .gameCard {
-    background: #0a0a0a;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: var(--radius-2xl);
-    padding: var(--space-2xl);
-    transition: all 0.3s ease;
+    background: transparent;
+    border: 1px solid var(--factory-border);
+    border-radius: var(--radius-card);
+    padding: var(--space-xl);
+    transition: border-color var(--transition-fast), background-color var(--transition-fast);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -62,9 +60,8 @@
 
 .gameCard:hover,
 .gameCard:focus-visible {
-    transform: translateY(-5px);
-    border-color: rgba(0, 210, 106, 0.3);
-    box-shadow: 0 10px 30px -10px rgba(0, 210, 106, 0.1);
+    border-color: var(--factory-surface-light-text);
+    background-color: var(--factory-action-light);
     outline: none;
 }
 
@@ -72,38 +69,38 @@
 .gameImage {
     width: 80px;
     height: 80px;
-    border-radius: var(--radius-xl);
-    background: #111;
+    border-radius: var(--radius-button);
+    background: var(--factory-action-light);
+    border: 1px solid var(--factory-border);
     display: flex;
     align-items: center;
     justify-content: center;
     padding: var(--space-md);
-    transition: transform 0.3s ease;
-    color: #fff;
+    transition: border-color var(--transition-fast);
+    color: var(--factory-surface-light-text);
 }
 
 .gameCard:hover .gameIcon,
 .gameCard:hover .gameImage {
-    transform: scale(1.05);
+    border-color: var(--factory-surface-light-text);
 }
 
 .gameImg {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.1));
 }
 
 .gameName {
     font-size: 1.25rem;
-    font-weight: 600;
-    color: #fff;
+    font-weight: 500;
+    color: var(--factory-surface-light-text);
     margin: 0;
 }
 
 .moreText {
     text-align: center;
-    color: #a1a1aa;
+    color: var(--factory-border);
     font-size: 1rem;
     margin-top: var(--space-lg);
 }
@@ -126,7 +123,8 @@
     }
 
     .title {
-        font-size: clamp(2rem, 8vw, 2.5rem);
+        font-size: 28px;
+        letter-spacing: -0.84px;
     }
 }
 

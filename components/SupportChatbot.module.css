@@ -11,22 +11,22 @@
 
 .nudge {
   max-width: 290px;
-  border-radius: 12px;
-  border: 1px solid rgba(34, 197, 94, 0.34);
-  background: #141414;
-  color: #e7e7e7;
+  border-radius: 10px;
+  border: 1px solid #3d3a39;
+  background: #1d1a18;
+  color: #eeeeee;
   font-size: 12.5px;
   line-height: 1.45;
   text-align: left;
   padding: 10px 12px;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-  animation: nudge-in 0.36s ease-out both, nudge-pulse 2.4s ease-in-out 0.6s infinite;
+  animation: nudge-in 360ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .nudge:hover {
-  border-color: rgba(34, 197, 94, 0.6);
-  background: #181818;
+  border-color: #a0ca92;
+  background: #1d1a18;
 }
 
 @keyframes nudge-in {
@@ -40,57 +40,44 @@
   }
 }
 
-@keyframes nudge-pulse {
-  0%,
-  100% {
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-    border-color: rgba(34, 197, 94, 0.34);
-  }
-  50% {
-    box-shadow: 0 12px 30px rgba(20, 83, 45, 0.42);
-    border-color: rgba(34, 197, 94, 0.62);
-  }
-}
-
 .toggleButton {
   width: 58px;
   height: 58px;
   border-radius: 999px;
-  border: 1px solid rgba(34, 197, 94, 0.45);
-  background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
-  box-shadow: 0 12px 28px rgba(8, 20, 12, 0.55);
-  color: #04110a;
+  border: 1px solid #3d3a39;
+  background: #fafafa;
+  color: #101010;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .toggleButton:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 32px rgba(8, 20, 12, 0.65);
+  background: #eeeeee;
+  border-color: #b8b3b0;
 }
 
 .toggleButton:focus-visible,
 .nudge:focus-visible,
 .actionButton:focus-visible,
+.actionLink:focus-visible,
 .submitButton:focus-visible,
 .input:focus-visible,
 .textarea:focus-visible,
 .headerClose:focus-visible {
-  outline: 2px solid #22c55e;
+  outline: 3px solid #ee6018;
   outline-offset: 2px;
 }
 
 .window {
   width: min(380px, calc(100vw - 28px));
   max-height: min(620px, calc(100vh - 110px));
-  border-radius: 18px;
-  border: 1px solid rgba(34, 197, 94, 0.24);
+  border-radius: 20px;
+  border: 1px solid #3d3a39;
   overflow: hidden;
   background: #101010;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
   display: flex;
   flex-direction: column;
 }
@@ -100,28 +87,28 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: linear-gradient(140deg, #0f2918 0%, #0b1f13 100%);
-  border-bottom: 1px solid rgba(34, 197, 94, 0.2);
+  background: #1d1a18;
+  border-bottom: 1px solid #3d3a39;
   padding: 14px 14px 12px;
 }
 
 .headerTitle {
   margin: 0;
   font-size: 14px;
-  font-weight: 600;
-  color: #f5f5f5;
+  font-weight: 500;
+  color: #eeeeee;
 }
 
 .headerSubtitle {
   margin: 2px 0 0;
   font-size: 12px;
-  color: rgba(245, 245, 245, 0.72);
+  color: #8a8380;
 }
 
 .headerClose {
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: #0b0b0b;
-  color: #ffffff;
+  border: 1px solid #3d3a39;
+  background: #1d1a18;
+  color: #eeeeee;
   width: 30px;
   height: 30px;
   border-radius: 999px;
@@ -129,6 +116,12 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.headerClose:hover {
+  border-color: #b8b3b0;
+  color: #fafafa;
 }
 
 .messages {
@@ -136,7 +129,7 @@
   min-height: 240px;
   overflow-y: auto;
   padding: 14px;
-  background: #0c0c0c;
+  background: #101010;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -145,7 +138,7 @@
 .messageBot,
 .messageUser {
   max-width: 88%;
-  border-radius: 14px;
+  border-radius: 10px;
   padding: 10px 12px;
   line-height: 1.45;
   font-size: 13px;
@@ -154,19 +147,20 @@
 
 .messageBot {
   align-self: flex-start;
-  background: #1b1b1b;
-  color: #e7e7e7;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #1d1a18;
+  color: #eeeeee;
+  border: 1px solid #3d3a39;
 }
 
 .messageUser {
   align-self: flex-end;
-  background: linear-gradient(135deg, #15803d 0%, #166534 100%);
-  color: #f0fdf4;
+  background: #eeeeee;
+  color: #101010;
+  border: 1px solid #eeeeee;
 }
 
 .actions {
-  border-top: 1px solid rgba(34, 197, 94, 0.16);
+  border-top: 1px solid #3d3a39;
   padding: 12px;
   display: grid;
   gap: 8px;
@@ -178,25 +172,26 @@
   text-align: left;
   width: 100%;
   border-radius: 10px;
-  border: 1px solid rgba(34, 197, 94, 0.36);
-  background: #1a1a1a;
-  color: #c6ffd8;
+  border: 1px solid #3d3a39;
+  background: #1d1a18;
+  color: #eeeeee;
   font-size: 13px;
   line-height: 1.4;
   padding: 9px 11px;
   cursor: pointer;
   text-decoration: none;
-  transition: border-color 0.14s ease, background-color 0.14s ease;
+  transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .actionButton:hover,
 .actionLink:hover {
-  border-color: #22c55e;
-  background: rgba(34, 197, 94, 0.12);
+  border-color: #a0ca92;
+  background: #1d1a18;
+  color: #a0ca92;
 }
 
 .form {
-  border-top: 1px solid rgba(34, 197, 94, 0.16);
+  border-top: 1px solid #3d3a39;
   padding: 12px;
   background: #101010;
   display: grid;
@@ -207,12 +202,20 @@
 .textarea {
   width: 100%;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: #1a1a1a;
-  color: #f5f5f5;
+  border: 1px solid #3d3a39;
+  background: #1d1a18;
+  color: #eeeeee;
   padding: 9px 10px;
   font-size: 13px;
   font-family: inherit;
+  transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  outline: none;
+}
+
+.input:focus,
+.textarea:focus {
+  border-color: #b8b3b0;
+  background: #1d1a18;
 }
 
 .textarea {
@@ -222,24 +225,39 @@
 
 .submitButton {
   border-radius: 10px;
-  border: 1px solid rgba(34, 197, 94, 0.45);
-  background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
-  color: #04110a;
+  border: 1px solid #fafafa;
+  background: #fafafa;
+  color: #101010;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   padding: 9px 11px;
   cursor: pointer;
+  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.submitButton:hover:not(:disabled) {
+  background: #eeeeee;
+  border-color: #eeeeee;
 }
 
 .submitButton:disabled {
   opacity: 0.65;
   cursor: not-allowed;
+  background: #3d3a39;
+  border-color: #3d3a39;
+  color: #8a8380;
 }
 
 .error {
   margin: 0;
   font-size: 12px;
-  color: #fca5a5;
+  color: #ee6018;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nudge {
+    animation: none;
+  }
 }
 
 @media (max-width: 640px) {

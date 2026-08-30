@@ -75,40 +75,47 @@ export default function Hero() {
                     )}
                 </div>
 
-                {/* Right - Video Demo (Lite YouTube Embed) */}
+                {/* Right - Video Demo (Lite YouTube Embed) framed as dark macOS product panel */}
                 <div className={styles.heroVisual}>
-                    <div className={styles.videoDemo}>
-                        <div className={styles.videoContainer}>
-                            {isVideoLoaded ? (
-                                <iframe
-                                    className={styles.videoEmbed}
-                                    src="https://www.youtube.com/embed/IiwogwG3G6k?rel=0&modestbranding=1&showinfo=0&autoplay=1&controls=1&cc_load_policy=1&iv_load_policy=3&fs=1&disablekb=0&playsinline=1"
-                                    title="VRadar - Demonstração do Software"
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                                    allowFullScreen
-                                />
-                            ) : (
-                                <button
-                                    className={styles.videoFacade}
-                                    onClick={() => setIsVideoLoaded(true)}
-                                    aria-label="Play Video"
-                                >
-                                    <Image
-                                        src="https://img.youtube.com/vi/IiwogwG3G6k/maxresdefault.jpg"
-                                        alt="VRadar Demo"
-                                        fill
-                                        style={{ objectFit: 'cover' }}
-                                        quality={85}
+                    <div className={styles.macPanel}>
+                        <div className={styles.macPanelTitlebar} aria-hidden="true">
+                            <span className={styles.macPanelDot} />
+                            <span className={styles.macPanelDot} />
+                            <span className={styles.macPanelDot} />
+                        </div>
+                        <div className={styles.videoDemo}>
+                            <div className={styles.videoContainer}>
+                                {isVideoLoaded ? (
+                                    <iframe
+                                        className={styles.videoEmbed}
+                                        src="https://www.youtube.com/embed/IiwogwG3G6k?rel=0&modestbranding=1&showinfo=0&autoplay=1&controls=1&cc_load_policy=1&iv_load_policy=3&fs=1&disablekb=0&playsinline=1"
+                                        title="VRadar - Demonstração do Software"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                                        allowFullScreen
                                     />
-                                    <div className={styles.playButtonWrapper}>
-                                        <div className={styles.playButton}>
-                                            <svg viewBox="0 0 24 24" fill="currentColor">
-                                                <path d="M8 5v14l11-7z" />
-                                            </svg>
+                                ) : (
+                                    <button
+                                        className={styles.videoFacade}
+                                        onClick={() => setIsVideoLoaded(true)}
+                                        aria-label="Play Video"
+                                    >
+                                        <Image
+                                            src="https://img.youtube.com/vi/IiwogwG3G6k/maxresdefault.jpg"
+                                            alt="VRadar Demo"
+                                            fill
+                                            style={{ objectFit: 'cover' }}
+                                            quality={85}
+                                        />
+                                        <div className={styles.playButtonWrapper}>
+                                            <div className={styles.playButton}>
+                                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                                    <path d="M8 5v14l11-7z" />
+                                                </svg>
+                                            </div>
                                         </div>
-                                    </div>
-                                </button>
-                            )}
+                                    </button>
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>

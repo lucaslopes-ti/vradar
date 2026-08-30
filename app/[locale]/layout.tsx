@@ -1,13 +1,27 @@
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { Metadata } from 'next';
-import { Inter } from "next/font/google";
+import { Metadata, Viewport } from 'next';
+import { Geist, Geist_Mono } from "next/font/google";
 import { locales } from '@/i18n/request';
 import VLibras from '@/components/VLibras';
 import SupportChatbot from '@/components/SupportChatbot';
 
-const inter = Inter({ subsets: ["latin"] });
+const geistSans = Geist({
+    subsets: ["latin"],
+    variable: "--font-geist-sans",
+    display: "swap",
+});
+
+const geistMono = Geist_Mono({
+    subsets: ["latin"],
+    variable: "--font-geist-mono",
+    display: "swap",
+});
+
+export const viewport: Viewport = {
+    themeColor: '#101010',
+};
 
 export function generateStaticParams() {
     return locales.map((locale) => ({ locale }));
@@ -58,7 +72,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
                 index: true,
                 follow: true,
             },
-        }
+        },
     };
 }
 
@@ -78,7 +92,7 @@ export default async function LocaleLayout({
     const messages = await getMessages();
 
     return (
-        <html lang={locale} className={inter.className}>
+        <html lang={locale} className={`${geistSans.variable} ${geistMono.variable} ${geistSans.className}`}>
             <head>
                 <link rel="icon" href="/favicon.ico" sizes="any" />
                 <link rel="icon" href="/favicon.png" type="image/png" sizes="256x256" />
