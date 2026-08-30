@@ -16,6 +16,8 @@
 .header {
     text-align: center;
     margin-bottom: var(--space-3xl);
+    opacity: 0;
+    transform: translateY(24px);
 }
 
 .title {
@@ -45,6 +47,8 @@
     border-radius: var(--radius-card);
     overflow: hidden;
     transition: border-color var(--transition-fast);
+    opacity: 0;
+    transform: translateY(24px);
 }
 
 .item:hover {
@@ -122,6 +126,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .header,
+    .item {
+        opacity: 1;
+        transform: none;
+    }
+
     .visible .header,
     .visible .item {
         animation: none;

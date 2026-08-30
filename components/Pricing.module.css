@@ -17,6 +17,8 @@
     text-align: center;
     max-width: 600px;
     margin: 0 auto var(--space-3xl);
+    opacity: 0;
+    transform: translateY(24px);
 }
 
 .title {
@@ -46,6 +48,8 @@
     flex-direction: column;
     position: relative;
     transition: border-color var(--transition-fast);
+    opacity: 0;
+    transform: translateY(24px);
 }
 
 .card:hover {
@@ -196,6 +200,7 @@
     color: var(--factory-text-secondary);
     font-size: 0.875rem;
     font-weight: 400;
+    opacity: 0;
 }
 
 .shieldIcon {
@@ -218,6 +223,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .header,
+    .card,
+    .guarantee {
+        opacity: 1;
+        transform: none;
+    }
+
     .visible .header,
     .visible .card,
     .visible .guarantee {

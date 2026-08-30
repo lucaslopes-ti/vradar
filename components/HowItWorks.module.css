@@ -17,6 +17,8 @@
     text-align: center;
     max-width: 600px;
     margin: 0 auto var(--space-3xl);
+    opacity: 0;
+    transform: translateY(24px);
 }
 
 .title {
@@ -47,6 +49,8 @@
     padding: var(--space-xl);
     position: relative;
     transition: border-color var(--transition-fast);
+    opacity: 0;
+    transform: translateY(24px);
 }
 
 .step:hover {
@@ -91,6 +95,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .header,
+    .step {
+        opacity: 1;
+        transform: none;
+    }
+
     .visible .header,
     .visible .step {
         animation: none;

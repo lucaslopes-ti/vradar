@@ -21,6 +21,8 @@
     text-align: center;
     margin-bottom: var(--space-2xl);
     color: var(--factory-text);
+    opacity: 0;
+    transform: translateY(24px);
 }
 
 .form {
@@ -33,6 +35,8 @@
     border: 1px solid var(--factory-border);
     position: relative;
     transition: border-color var(--transition-fast);
+    opacity: 0;
+    transform: translateY(24px);
 }
 
 .form:hover {
@@ -145,6 +149,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .title,
+    .form {
+        opacity: 1;
+        transform: none;
+    }
+
     .visible .title,
     .visible .form {
         animation: none;

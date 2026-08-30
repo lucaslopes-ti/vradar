@@ -18,6 +18,8 @@
     text-align: center;
     max-width: 600px;
     margin: 0 auto var(--space-3xl);
+    opacity: 0;
+    transform: translateY(24px);
 }
 
 .title {
@@ -56,6 +58,8 @@
     position: relative;
     z-index: 1;
     overflow: hidden;
+    opacity: 0;
+    transform: translateY(24px);
 }
 
 .gameCard:hover,
@@ -71,19 +75,20 @@
     width: 80px;
     height: 80px;
     border-radius: var(--radius-button);
-    background: var(--factory-surface-light);
+    background: var(--factory-canvas);
     border: 1px solid var(--factory-border);
     display: flex;
     align-items: center;
     justify-content: center;
     padding: var(--space-md);
-    transition: border-color var(--transition-fast), transform var(--transition-fast);
-    color: var(--factory-surface-light-text);
+    transition: border-color var(--transition-fast), transform var(--transition-fast), background-color var(--transition-fast);
+    color: var(--factory-text);
 }
 
 .gameCard:hover .gameIcon,
 .gameCard:hover .gameImage {
     border-color: var(--factory-border-hover);
+    background-color: var(--factory-carbon);
     transform: translateY(-2px);
 }
 
@@ -105,6 +110,8 @@
     color: var(--factory-text-secondary);
     font-size: 1rem;
     margin-top: var(--space-lg);
+    opacity: 0;
+    transform: translateY(24px);
 }
 
 /* Scroll reveal */
@@ -121,6 +128,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .header,
+    .gameCard,
+    .moreText {
+        opacity: 1;
+        transform: none;
+    }
+
     .visible .header,
     .visible .gameCard,
     .visible .moreText {
