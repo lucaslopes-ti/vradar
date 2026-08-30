@@ -29,7 +29,7 @@ export default function FAQ() {
                         <div
                             key={key}
                             className={`${styles.item} ${openIndex === index ? styles.itemOpen : ''}`}
-                            style={{ transitionDelay: `${index * 0.08}s` }}
+                            style={{ animationDelay: `${index * 0.08}s` }}
                         >
                             <button
                                 className={styles.question}

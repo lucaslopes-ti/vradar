@@ -75,7 +75,7 @@ export default function Features() {
                         <div
                             key={key}
                             className={styles.card}
-                            style={{ transitionDelay: `${index * 0.1}s` }}
+                            style={{ animationDelay: `${index * 0.1}s` }}
                         >
                             <div className={styles.iconWrapper}>
                                 <div className={styles.icon}>

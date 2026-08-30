@@ -225,6 +225,27 @@
     }
 }
 
+/* Scroll reveal */
+.visible .header {
+    animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.visible .carousel {
+    animation: fadeIn 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.15s forwards;
+}
+
+.visible .dots {
+    animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .visible .header,
+    .visible .carousel,
+    .visible .dots {
+        animation: none;
+    }
+}
+
 /* Responsive */
 @media (max-width: 768px) {
     .testimonials {

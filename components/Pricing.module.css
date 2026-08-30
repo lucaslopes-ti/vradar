@@ -204,6 +204,27 @@
     color: var(--factory-signal-green);
 }
 
+/* Scroll reveal */
+.visible .header {
+    animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.visible .card {
+    animation: fadeInUp 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.visible .guarantee {
+    animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .visible .header,
+    .visible .card,
+    .visible .guarantee {
+        animation: none;
+    }
+}
+
 @media (max-width: 768px) {
     .pricing {
         padding: var(--space-3xl) 0;

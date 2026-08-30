@@ -31,7 +31,7 @@ export default function HowItWorks() {
                         <div
                             key={key}
                             className={styles.step}
-                            style={{ transitionDelay: `${index * 0.15}s` }}
+                            style={{ animationDelay: `${index * 0.15}s` }}
                         >
                             <div className={styles.stepNumber}>{number}</div>
                             <h3 className={styles.stepTitle}>{t(`steps.${key}.title`)}</h3>

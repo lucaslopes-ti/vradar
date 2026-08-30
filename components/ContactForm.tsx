@@ -2,10 +2,12 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useScrollAnimation } from './useScrollAnimation';
 import styles from './ContactForm.module.css';
 
 export default function ContactForm() {
     const t = useTranslations('contact');
+    const [sectionRef, isVisible] = useScrollAnimation<HTMLElement>({ threshold: 0.1 });
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -45,7 +47,11 @@ export default function ContactForm() {
     };
 
     return (
-        <section className={styles.contactSection} id="contact">
+        <section
+            ref={sectionRef}
+            className={`${styles.contactSection} ${isVisible ? styles.visible : ''}`}
+            id="contact"
+        >
             <div className={styles.container}>
                 <h2 className={styles.title}>{t('title')}</h2>
                 <form onSubmit={handleSubmit} className={styles.form}>
