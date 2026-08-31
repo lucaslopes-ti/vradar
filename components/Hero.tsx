@@ -1,14 +1,24 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
+import gsap from 'gsap';
+import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import styles from './Hero.module.css';
 
 export default function Hero() {
     const t = useTranslations('hero');
     const [isVideoLoaded, setIsVideoLoaded] = useState(false);
     const [downloadCount, setDownloadCount] = useState<number | null>(null);
+    const heroRef = useRef<HTMLElement>(null);
+    const pathRef = useRef<SVGPathElement>(null);
+    const markerRef = useRef<SVGGElement>(null);
+    const titleTextRef = useRef<HTMLSpanElement>(null);
+    const subtitle = t('subtitle');
 
     useEffect(() => {
         fetch('/api/download-count')
@@ -16,6 +26,90 @@ export default function Hero() {
             .then(data => setDownloadCount(data.count ?? 0))
             .catch(console.error);
     }, []);
+
+    useLayoutEffect(() => {
+        gsap.registerPlugin(DrawSVGPlugin, MotionPathPlugin, ScrollTrigger, SplitText);
+
+        const hero = heroRef.current;
+        const path = pathRef.current;
+        const marker = markerRef.current;
+        const titleText = titleTextRef.current;
+
+        if (!hero || !path || !marker || !titleText) return;
+
+        const media = gsap.matchMedia();
+        const context = gsap.context(() => {
+            const markerPath = {
+                path,
+                align: path,
+                alignOrigin: [0.5, 0.5],
+            };
+
+            media.add('(prefers-reduced-motion: no-preference)', () => {
+                const splitTitle = SplitText.create(titleText, { type: 'chars' });
+                const timeline = gsap.timeline({
+                    scrollTrigger: {
+                        trigger: hero,
+                        start: 'top bottom',
+                        once: true,
+                    },
+                });
+
+                gsap.set(path, { drawSVG: '0%' });
+                gsap.set(marker, {
+                    autoAlpha: 0,
+                    motionPath: { ...markerPath, start: 0, end: 0 },
+                });
+
+                timeline
+                    .from(splitTitle.chars, {
+                        autoAlpha: 0,
+                        duration: 0.9,
+                        ease: 'power3.out',
+                        rotationX: -65,
+                        stagger: 0.075,
+                        transformOrigin: '50% 100%',
+                        yPercent: 105,
+                    }, 0.1)
+                    .from(`.${styles.subtitle}`, {
+                        autoAlpha: 0,
+                        duration: 0.7,
+                        ease: 'power2.out',
+                        y: 16,
+                    }, 0.58)
+                    .to(path, {
+                        drawSVG: '100%',
+                        duration: 3.6,
+                        ease: 'power2.inOut',
+                    }, 0.4)
+                    .set(marker, { autoAlpha: 1 }, 0.82)
+                    .to(marker, {
+                        duration: 3.18,
+                        ease: 'power2.inOut',
+                        motionPath: { ...markerPath, start: 0, end: 1 },
+                    }, 0.82);
+
+                return () => splitTitle.revert();
+            });
+
+            media.add('(prefers-reduced-motion: reduce)', () => {
+                gsap.set(path, { drawSVG: '100%' });
+                gsap.set(marker, {
+                    autoAlpha: 1,
+                    motionPath: {
+                        ...markerPath,
+                        start: 1,
+                        end: 1,
+                    },
+                });
+            });
+        }, hero);
+
+        return () => {
+            media.revert();
+            context.revert();
+        };
+    }, [subtitle]);
 
     const scrollToPricing = () => {
         const element = document.getElementById('pricing');
@@ -32,17 +126,32 @@ export default function Hero() {
     };
 
     return (
-        <section className={styles.hero}>
+        <section ref={heroRef} className={styles.hero}>
             {/* Animated background */}
             <div className={styles.heroBackground} />
             <div className={styles.heroGrid} />
+            <svg className={styles.heroMotionPath} viewBox="0 0 120 900" preserveAspectRatio="none" aria-hidden="true">
+                <path
+                    className={styles.pathGuide}
+                    d="M62 -40 C18 55 110 125 55 215 S12 360 70 445 S112 590 52 680 S10 810 78 940"
+                />
+                <path
+                    ref={pathRef}
+                    className={styles.pathSignal}
+                    d="M62 -40 C18 55 110 125 55 215 S12 360 70 445 S112 590 52 680 S10 810 78 940"
+                />
+                <g ref={markerRef} className={styles.pathMarker}>
+                    <circle className={styles.markerRing} r="12" />
+                    <circle className={styles.markerCore} r="4" />
+                </g>
+            </svg>
 
             <div className={styles.heroContainer}>
                 {/* Left Content */}
                 <div className={styles.heroContent}>
-                    <h1 className={styles.title}>
-                        <span className={styles.titleLine}>{t('title')}</span>
-                        <span className={styles.subtitle}>{t('subtitle')}</span>
+                    <h1 className={styles.title} aria-label={`${t('title')}. ${subtitle}`}>
+                        <span ref={titleTextRef} className={styles.titleLine} aria-hidden="true">{t('title')}</span>
+                        <span className={styles.subtitle} aria-hidden="true">{subtitle}</span>
                     </h1>
 
                     <p className={styles.description}>{t('description')}</p>

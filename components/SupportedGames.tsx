@@ -73,10 +73,11 @@ export default function SupportedGames() {
     return (
         <section
             ref={sectionRef}
+            data-home-section
             className={`${styles.section} ${isVisible ? styles.visible : ''}`}
         >
             <div className={styles.inner}>
-                <div className={styles.header}>
+                <div className={styles.header} data-home-reveal="header">
                     <h2 className={styles.title}>{t('title')}</h2>
                     <p className={styles.subtitle}>{t('subtitle')}</p>
                 </div>
@@ -85,6 +86,7 @@ export default function SupportedGames() {
                     {games.map((game, index) => (
                         <div
                             key={game.key}
+                            data-home-reveal="item"
                             className={styles.gameCard}
                             style={{ animationDelay: `${index * 0.08}s` }}
                         >

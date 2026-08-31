@@ -81,6 +81,41 @@
     line-height: 1.6;
 }
 
+@media (min-width: 1025px) {
+    .motionReady {
+        min-height: 100vh;
+        padding-block: 0;
+    }
+
+    .motionReady .inner {
+        display: grid;
+        grid-template-columns: minmax(300px, 0.72fr) minmax(480px, 1fr);
+        align-items: center;
+        gap: var(--space-4xl);
+        min-height: 100vh;
+    }
+
+    .motionReady .header {
+        margin: 0;
+        text-align: left;
+    }
+
+    .motionReady .steps {
+        position: relative;
+        display: block;
+        min-height: 330px;
+    }
+
+    .motionReady .step {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 330px;
+    }
+}
+
 @media (max-width: 768px) {
     .howItWorks {
         padding: var(--space-3xl) 0;

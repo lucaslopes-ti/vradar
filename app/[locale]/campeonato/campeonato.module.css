@@ -151,8 +151,8 @@
     justify-content: center;
     gap: var(--space-sm);
     padding: var(--space-lg) var(--space-2xl);
-    background: var(--gradient-primary);
-    color: var(--color-background);
+    background: var(--factory-action-light);
+    color: var(--factory-surface-light-text);
     font-size: 1rem;
     font-weight: 700;
     border: none;
@@ -165,8 +165,9 @@
 
 .ctaPrimary:hover {
     transform: translateY(-2px);
+    background: var(--factory-surface-light);
     box-shadow: var(--shadow-glow-lg);
-    color: var(--color-background);
+    color: var(--factory-surface-light-text);
 }
 
 .ctaSecondary {

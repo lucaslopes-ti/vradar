@@ -21,15 +21,16 @@ export default function Pricing() {
         <section
             id="pricing"
             ref={sectionRef}
+            data-home-section
             className={`${styles.pricing} ${isVisible ? styles.visible : ''}`}
         >
             <div className={styles.inner}>
-                <div className={styles.header}>
+                <div className={styles.header} data-home-reveal="header">
                     <h2 className={styles.title}>{t('title')}</h2>
                     <p className={styles.subtitle}>{t('subtitle')}</p>
                 </div>
 
-                <div className={styles.card}>
+                <div className={styles.card} data-home-reveal="item">
                     <div className={styles.popularBadge}>{t('popular')}</div>
 
                     {isBR && (
@@ -48,9 +49,14 @@ export default function Pricing() {
                                 {originalPrice}
                             </div>
                         )}
-                        <div className={styles.price}>
+                        <div className={styles.price} aria-label={`${currency} ${promoPrice}`}>
                             <span className={styles.currency}>{currency}</span>
-                            {promoPrice}
+                            <span
+                                aria-hidden="true"
+                                data-home-scramble={promoPrice}
+                            >
+                                {promoPrice}
+                            </span>
                         </div>
                         <p className={styles.priceNote}>
                             {isBR ? 'Pagamento único' : 'One-time payment'}
@@ -73,7 +79,7 @@ export default function Pricing() {
                     </Link>
                 </div>
 
-                <div className={styles.guarantee}>
+                <div className={styles.guarantee} data-home-reveal="item">
                     <svg className={styles.shieldIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                     </svg>

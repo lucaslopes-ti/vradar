@@ -23,6 +23,47 @@
     align-items: center;
 }
 
+.heroMotionPath {
+    position: absolute;
+    top: 72px;
+    bottom: 0;
+    left: max(8px, calc(50% - 710px));
+    z-index: 0;
+    width: 120px;
+    height: calc(100% - 72px);
+    pointer-events: none;
+}
+
+.pathGuide,
+.pathSignal {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+}
+
+.pathGuide {
+    stroke: var(--factory-border);
+    stroke-width: 1.25;
+    stroke-dasharray: 4 12;
+    opacity: 0.48;
+}
+
+.pathSignal {
+    stroke: var(--factory-signal-green);
+    stroke-width: 2;
+    opacity: 0.78;
+}
+
+.markerRing {
+    fill: none;
+    stroke: var(--factory-signal-orange);
+    stroke-width: 1;
+    opacity: 0.52;
+}
+
+.markerCore {
+    fill: var(--factory-signal-orange);
+}
+
 .heroContent {
     display: flex;
     flex-direction: column;
@@ -35,14 +76,15 @@
     letter-spacing: -2.88px;
     font-weight: 400;
     margin-bottom: var(--space-lg);
-    animation: fadeInUp 800ms cubic-bezier(0.4, 0, 0.2, 1) 100ms forwards;
-    opacity: 0;
     color: var(--factory-text);
 }
 
 .titleLine {
     display: block;
     color: var(--factory-text);
+    overflow: hidden;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
 }
 
 .subtitle {
@@ -312,6 +354,15 @@
         padding-top: 100px;
         min-height: auto;
         padding-bottom: var(--space-3xl);
+    }
+
+    .heroMotionPath {
+        top: 64px;
+        right: -18px;
+        left: auto;
+        width: 104px;
+        height: calc(100% - 64px);
+        opacity: 0.68;
     }
 
     .title {

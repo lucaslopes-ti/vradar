@@ -53,10 +53,11 @@ export default function Features() {
         <section
             id="features"
             ref={sectionRef}
+            data-home-section
             className={`${styles.features} ${isVisible ? styles.visible : ''}`}
         >
             <div className={styles.featuresInner}>
-                <div className={styles.header}>
+                <div className={styles.header} data-home-reveal="header">
                     <h2 className={styles.title}>
                         {t('title').split('VRadar').map((part, index) => (
                             index === 0 ? (
@@ -74,6 +75,7 @@ export default function Features() {
                     {featureKeys.map((key, index) => (
                         <div
                             key={key}
+                            data-home-reveal="item"
                             className={styles.card}
                             style={{ animationDelay: `${index * 0.1}s` }}
                         >

@@ -10,6 +10,7 @@ import CtaSection from '@/components/CTA';
 import ContactForm from '@/components/ContactForm';
 import Footer from '@/components/Footer';
 import TrialPopup from '@/components/TrialPopup';
+import HomeScrollMotion from '@/components/home/HomeScrollMotion';
 import { getTranslations } from 'next-intl/server';
 import { Metadata } from 'next';
 
@@ -27,7 +28,7 @@ export default function Home() {
     return (
         <>
             <Header />
-            <main id="main-content">
+            <HomeScrollMotion>
                 <Hero />
                 <Features />
                 <SupportedGames />
@@ -37,7 +38,7 @@ export default function Home() {
                 <FaqSection />
                 <CtaSection />
                 <ContactForm />
-            </main>
+            </HomeScrollMotion>
             <Footer />
             <TrialPopup />
         </>

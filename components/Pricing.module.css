@@ -123,6 +123,7 @@
     color: var(--factory-text);
     line-height: 1;
     letter-spacing: -1.12px;
+    font-variant-numeric: tabular-nums;
 }
 
 .currency {
