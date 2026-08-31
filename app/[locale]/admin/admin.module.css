@@ -36,8 +36,8 @@
 .loginButton {
     width: 100%;
     padding: var(--space-md) var(--space-lg);
-    background: var(--gradient-primary);
-    color: var(--color-background);
+    background: linear-gradient(135deg, #087640, #056132);
+    color: #fff;
     font-size: 1rem;
     font-weight: 700;
     border: none;
@@ -48,13 +48,32 @@
 }
 
 .loginButton:hover:not(:disabled) {
+    background: linear-gradient(135deg, #087a41, #075b31);
+    color: #fff;
     transform: translateY(-2px);
     box-shadow: var(--shadow-glow-lg);
 }
 
+.loginButton:focus-visible {
+    color: #fff;
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px rgba(0, 210, 106, 0.45);
+}
+
+.loginButton:active:not(:disabled) {
+    background: #064f2a;
+    color: #fff;
+    transform: translateY(0);
+    box-shadow: 0 0 10px rgba(0, 210, 106, 0.25);
+}
+
 .loginButton:disabled {
-    opacity: 0.7;
+    background: #3b4540;
+    color: #fff;
+    opacity: 1;
     cursor: not-allowed;
+    box-shadow: none;
 }
 
 .errorMessage {
@@ -297,30 +316,64 @@
 }
 
 .toggleActivate {
-    background: var(--gradient-primary);
-    color: var(--color-background);
+    background: #08723d;
+    color: #fff;
     box-shadow: 0 0 12px rgba(0, 210, 106, 0.25);
 }
 
-.toggleActivate:hover {
+.toggleActivate:hover:not(:disabled) {
+    background: #087a41;
+    color: #fff;
     transform: translateY(-1px);
     box-shadow: 0 0 20px rgba(0, 210, 106, 0.4);
 }
 
 .toggleDeactivate {
-    background: rgba(255, 77, 77, 0.15);
-    color: #FF6B6B;
-    border: 1px solid rgba(255, 77, 77, 0.3);
+    background: #8b2632;
+    color: #fff;
+    border: 1px solid #b63b48;
 }
 
-.toggleDeactivate:hover {
-    background: rgba(255, 77, 77, 0.25);
+.toggleDeactivate:hover:not(:disabled) {
+    background: #9b2936;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.toggleButton:focus-visible {
+    color: #fff;
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.toggleActivate:focus-visible {
+    box-shadow: 0 0 0 6px rgba(0, 210, 106, 0.4);
+}
+
+.toggleDeactivate:focus-visible {
+    box-shadow: 0 0 0 6px rgba(255, 77, 77, 0.35);
+}
+
+.toggleActivate:active:not(:disabled) {
+    background: #064f2a;
+    color: #fff;
+    transform: translateY(0);
+}
+
+.toggleDeactivate:active:not(:disabled) {
+    background: #711d27;
+    color: #fff;
+    transform: translateY(0);
 }
 
 .toggleButton:disabled {
-    opacity: 0.5;
+    background: #3b4540;
+    color: #fff;
+    border-color: #59635e;
+    opacity: 1;
     cursor: not-allowed;
     transform: none !important;
+    box-shadow: none;
 }
 
 /* Loading & Messages */
