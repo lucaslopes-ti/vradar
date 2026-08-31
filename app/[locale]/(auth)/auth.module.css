@@ -320,6 +320,146 @@
     box-shadow: var(--shadow-glow-lg);
 }
 
+/* The member download is the page's primary action; keep payment actions neutral. */
+.downloadPrimaryButton {
+    position: relative;
+    min-width: min(100%, 320px);
+    min-height: 68px;
+    justify-content: flex-start;
+    gap: 0.875rem;
+    padding: 0.7rem 1.4rem 0.7rem 0.75rem;
+    overflow: visible;
+    isolation: isolate;
+    background: linear-gradient(135deg, #24f28b 0%, #00d26a 52%, #00bd5b 100%);
+    color: #03150c;
+    border: 1px solid rgba(157, 255, 205, 0.72);
+    border-radius: 1rem;
+    box-shadow:
+        0 14px 30px rgba(0, 210, 106, 0.25),
+        0 0 0 1px rgba(0, 210, 106, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.58);
+    text-align: left;
+    touch-action: manipulation;
+    animation: downloadCtaBreathe 3.2s ease-in-out infinite;
+}
+
+.downloadPrimaryButton:hover {
+    background: linear-gradient(135deg, #55f7a6 0%, #16df79 52%, #00ca62 100%);
+    color: #020d07;
+    border-color: rgba(220, 255, 237, 0.9);
+    transform: translateY(-3px) scale(1.015);
+    box-shadow:
+        0 18px 38px rgba(0, 210, 106, 0.38),
+        0 0 0 4px rgba(0, 210, 106, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    animation-play-state: paused;
+}
+
+.downloadPrimaryButton:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 4px;
+    box-shadow:
+        0 0 0 7px rgba(0, 210, 106, 0.58),
+        0 16px 34px rgba(0, 210, 106, 0.34);
+    animation-play-state: paused;
+}
+
+.downloadPrimaryButton:active {
+    transform: translateY(0) scale(0.985);
+    background: linear-gradient(135deg, #00d96b, #00b856);
+    box-shadow:
+        0 7px 18px rgba(0, 210, 106, 0.25),
+        inset 0 2px 4px rgba(0, 74, 34, 0.2);
+}
+
+.downloadButtonIcon {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    place-items: center;
+    border: 1px solid rgba(0, 61, 29, 0.16);
+    border-radius: 0.75rem;
+    background: rgba(2, 47, 23, 0.1);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.downloadButtonIcon svg {
+    width: 23px;
+    height: 23px;
+    transition: transform var(--transition-base);
+}
+
+.downloadPrimaryButton:hover .downloadButtonIcon svg {
+    transform: translateY(2px);
+}
+
+.downloadButtonCopy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.15;
+}
+
+.downloadButtonLabel {
+    font-size: 1.125rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.downloadButtonMeta {
+    margin-top: 0.3rem;
+    font-size: 0.75rem;
+    font-weight: 650;
+    color: #074624;
+    opacity: 0.88;
+}
+
+@keyframes downloadCtaBreathe {
+    0%, 100% {
+        box-shadow:
+            0 12px 28px rgba(0, 210, 106, 0.22),
+            0 0 0 1px rgba(0, 210, 106, 0.18),
+            inset 0 1px 0 rgba(255, 255, 255, 0.58);
+    }
+    50% {
+        box-shadow:
+            0 16px 34px rgba(0, 210, 106, 0.34),
+            0 0 0 5px rgba(0, 210, 106, 0.1),
+            inset 0 1px 0 rgba(255, 255, 255, 0.58);
+    }
+}
+
+@media (max-width: 520px) {
+    .downloadPrimaryButton {
+        width: 100%;
+        min-width: 0;
+        padding-right: 1rem;
+    }
+
+    .downloadButtonLabel {
+        font-size: 1.05rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .downloadPrimaryButton {
+        animation: none;
+        transition-duration: 0.01ms;
+    }
+
+    .downloadButtonIcon svg {
+        transition: none;
+    }
+
+    .downloadPrimaryButton:hover,
+    .downloadPrimaryButton:active,
+    .downloadPrimaryButton:hover .downloadButtonIcon svg {
+        transform: none;
+    }
+}
+
 .version {
     font-size: 0.875rem;
     color: var(--color-text-muted);
