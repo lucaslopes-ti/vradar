@@ -40,7 +40,7 @@ const nextConfig: NextConfig = {
       { source: '/pt/torneio-valorant/inscrever', destination: '/pt/campeonato/inscrever' },
       { source: '/pt/torneio-valorant/times', destination: '/pt/campeonato/times' },
       { source: '/pt/torneio-valorant/sucesso', destination: '/pt/campeonato/sucesso' },
-      { source: '/torneio-valorant/videos', destination: '/campeonato/videos' },
+      { source: '/pt/torneio-valorant/videos', destination: '/pt/campeonato/videos' },
       // EN
       { source: '/en/valorant-tournament', destination: '/en/campeonato' },
       { source: '/en/valorant-tournament/register', destination: '/en/campeonato/inscrever' },

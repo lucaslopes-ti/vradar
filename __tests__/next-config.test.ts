@@ -35,8 +35,9 @@ describe('next.config rewrites', () => {
         const rewrites = await nextConfig.rewrites!();
         expect(rewrites).toEqual(
             expect.arrayContaining([
-                // PT: prefix-less, since next-intl (localePrefix: as-needed) strips the /pt prefix
-                { source: '/torneio-valorant/videos', destination: '/campeonato/videos' },
+                // PT: prefixed, since next-intl (localePrefix: as-needed) rewrites
+                // /torneio-valorant/videos to /pt/torneio-valorant/videos before next.config rewrites
+                { source: '/pt/torneio-valorant/videos', destination: '/pt/campeonato/videos' },
                 { source: '/en/valorant-tournament/videos', destination: '/en/campeonato/videos' },
             ])
         );
