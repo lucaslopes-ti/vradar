@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
       { source: '/pt/campeonato/inscrever', destination: '/pt/torneio-valorant/inscrever', permanent: true },
       { source: '/pt/campeonato/times', destination: '/pt/torneio-valorant/times', permanent: true },
       { source: '/pt/campeonato/sucesso', destination: '/pt/torneio-valorant/sucesso', permanent: true },
-      { source: '/pt/campeonato/videos', destination: '/pt/torneio-valorant/videos', permanent: true },
+      { source: '/campeonato/videos', destination: '/torneio-valorant/videos', permanent: true },
       { source: '/en/campeonato', destination: '/en/valorant-tournament', permanent: true },
       { source: '/en/campeonato/inscrever', destination: '/en/valorant-tournament/register', permanent: true },
       { source: '/en/campeonato/times', destination: '/en/valorant-tournament/teams', permanent: true },
@@ -40,7 +40,7 @@ const nextConfig: NextConfig = {
       { source: '/pt/torneio-valorant/inscrever', destination: '/pt/campeonato/inscrever' },
       { source: '/pt/torneio-valorant/times', destination: '/pt/campeonato/times' },
       { source: '/pt/torneio-valorant/sucesso', destination: '/pt/campeonato/sucesso' },
-      { source: '/pt/torneio-valorant/videos', destination: '/pt/campeonato/videos' },
+      { source: '/torneio-valorant/videos', destination: '/campeonato/videos' },
       // EN
       { source: '/en/valorant-tournament', destination: '/en/campeonato' },
       { source: '/en/valorant-tournament/register', destination: '/en/campeonato/inscrever' },

@@ -5,7 +5,8 @@ describe('next.config redirects', () => {
         const redirects = await nextConfig.redirects!();
         expect(redirects).toEqual(
             expect.arrayContaining([
-                { source: '/pt/campeonato/videos', destination: '/pt/torneio-valorant/videos', permanent: true },
+                // PT: prefix-less, since next-intl (localePrefix: as-needed) strips the /pt prefix
+                { source: '/campeonato/videos', destination: '/torneio-valorant/videos', permanent: true },
                 { source: '/en/campeonato/videos', destination: '/en/valorant-tournament/videos', permanent: true },
             ])
         );
@@ -34,7 +35,8 @@ describe('next.config rewrites', () => {
         const rewrites = await nextConfig.rewrites!();
         expect(rewrites).toEqual(
             expect.arrayContaining([
-                { source: '/pt/torneio-valorant/videos', destination: '/pt/campeonato/videos' },
+                // PT: prefix-less, since next-intl (localePrefix: as-needed) strips the /pt prefix
+                { source: '/torneio-valorant/videos', destination: '/campeonato/videos' },
                 { source: '/en/valorant-tournament/videos', destination: '/en/campeonato/videos' },
             ])
         );
