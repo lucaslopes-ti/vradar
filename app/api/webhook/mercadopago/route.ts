@@ -86,9 +86,10 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ received: true });
         }
 
-        // Confirm the Payment via the Mercado Pago API. A failed lookup (payment
-        // not found, API error) is acknowledged so Mercado Pago stops retrying;
-        // the detail is logged server-side for diagnostics.
+        // Confirm the Payment via the Mercado Pago API. A transient failure
+        // (network error, 5xx from the API) must NOT be acknowledged as 200 —
+        // returning 5xx makes Mercado Pago retry the notification. The detail
+        // is logged server-side for diagnostics.
         const { config } = getMercadoPago();
         const paymentClient = new Payment(config);
         let payment;
@@ -96,7 +97,10 @@ export async function POST(request: NextRequest) {
             payment = await paymentClient.get({ id: paymentId });
         } catch (paymentError) {
             console.error(`[championship] Failed to fetch MP payment ${paymentId} from API:`, paymentError);
-            return NextResponse.json({ received: true });
+            return NextResponse.json(
+                { error: 'Failed to fetch payment' },
+                { status: 500 }
+            );
         }
 
         // Handle revocable payment statuses (refund, chargeback, cancellation).
@@ -179,34 +183,22 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ received: true });
         }
 
-        // A preference id must have been persisted before payment confirmation.
-        // Otherwise a successful payment cannot be tied safely to this team.
+        // external_reference (the teamId) is the authoritative link between the
+        // payment and the team: it is set at preference creation and immutable
+        // on the payment. A payment from a PREVIOUS preference for the same
+        // teamId is still valid — e.g. the team re-registered via resume-payment
+        // and now holds a new mp_preference_id. mp_preference_id is therefore
+        // only backfilled when the team has none and the payment response
+        // carries one; it is never used to reject a payment.
         if (!team.mp_preference_id) {
-            // Fallback: backfill mp_preference_id from payment metadata if possible.
             const metaPrefId = getPreferenceId(payment);
             if (metaPrefId) {
                 console.log(`[championship] Backfilling mp_preference_id for team ${team.id} from payment metadata: ${metaPrefId}`);
                 await sql`UPDATE teams SET mp_preference_id = ${metaPrefId}, updated_at = NOW() WHERE id = ${team.id} AND mp_preference_id IS NULL`;
                 team.mp_preference_id = metaPrefId;
             } else {
-                console.error(`[championship] Missing MP preference for team ${team.id} and no preference_id in payment metadata; refusing payment ${paymentId}`);
-                return NextResponse.json({ received: true });
+                console.log(`[championship] Team ${team.id} has no mp_preference_id and payment ${paymentId} carries none; relying on external_reference (teamId) as the authoritative link.`);
             }
-        }
-
-        // The payment must belong to the team's own preference when the payment
-        // response exposes a preference id. Mercado Pago Checkout Pro payments
-        // frequently do NOT carry preference_id (it is absent from the payment
-        // response and from metadata in practice), so this is defense-in-depth
-        // only: when present it must match; when absent the authoritative link
-        // is external_reference (the teamId), which is set at preference
-        // creation and immutable on the payment.
-        const paymentPreferenceId = getPreferenceId(payment);
-        if (paymentPreferenceId && paymentPreferenceId !== team.mp_preference_id) {
-            console.error(
-                `[championship] MP preference mismatch for payment ${paymentId}: payment=${paymentPreferenceId}, team=${team.mp_preference_id}`
-            );
-            return NextResponse.json({ received: true });
         }
 
         // Validate currency (championship flow is BRL-only) and that the
@@ -236,6 +228,14 @@ export async function POST(request: NextRequest) {
 
         if (requestedAmountCents === null) {
             console.error(`[championship] MP payment ${paymentId} has no valid requested amount; refusing to mark team ${team.id} as paid`);
+            return NextResponse.json({ received: true });
+        }
+
+        // The amount actually paid (total_paid_amount) must also be present and
+        // positive before persisting: a zero/absent/invalid paid amount means we
+        // cannot record what the buyer really paid, so the team is not approved.
+        if (amountPaidCents === null) {
+            console.error(`[championship] MP payment ${paymentId} has no valid paid amount (total_paid_amount); refusing to mark team ${team.id} as paid`);
             return NextResponse.json({ received: true });
         }
 

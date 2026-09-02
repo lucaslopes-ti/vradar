@@ -688,7 +688,7 @@
       ],
       "video": {
         "title": "Libras verification video",
-        "description": "Each player (leader + 4 starters) sends a short video introducing themselves in Libras to confirm they are deaf.",
+        "description": "Every rostered player — captain, 4 starters, and reserves — sends a short video introducing themselves in Libras to confirm they are deaf.",
         "maxDuration": "Maximum 60 seconds",
         "maxSize": "Maximum 50 MB",
         "format": "MP4 format",
@@ -700,7 +700,7 @@
       "items": [
         "Tournament exclusive to deaf players. Each player must prove deaf identity with a Libras video.",
         "Minimum age of 16 to compete.",
-        "Full roster: 1 leader + 4 starters. Reserve is optional.",
+        "Roster: 1 captain + 4 starters and up to 2 optional reserves (7 players maximum).",
         "Fair play: toxic behavior, xenophobia, or cheating results in a ban.",
         "Anti-cheat: use of any program not allowed by Valorant leads to immediate disqualification.",
         "Matches follow the official Riot competitive mode rules.",
@@ -805,7 +805,12 @@
       "sectionTeam": "Team info",
       "sectionCaptain": "Captain",
       "sectionStarters": "Starters (4)",
-      "sectionReserve": "Reserve (optional)",
+      "sectionReserve": "Reserves (up to 2)",
+      "rosterHint": "Required roster: 1 captain + 4 starters. You can add up to 2 optional reserves (7 players maximum).",
+      "addReserve": "Add reserve",
+      "addSecondReserve": "Add second reserve",
+      "removeReserve": "Remove reserve",
+      "reserveHint": "Optional. You can add up to 2 reserves.",
       "fields": {
         "teamName": "Team name",
         "teamTag": "Team tag (3-8 chars)",
@@ -857,7 +862,8 @@
       "logoInvalid": "The logo URL must start with http:// or https://",
       "captainCount": "Exactly 1 captain is required",
       "starterCount": "Exactly 4 starters are required",
-      "reserveCount": "At most 1 reserve is allowed",
+      "reserveCount": "At most 2 reserves are allowed",
+      "maxPlayers": "The roster can have at most 7 players",
       "minPlayers": "You must add at least the leader and 4 starters",
       "discordFormat": "Discord must be in the format name#1234 or just name"
     },
@@ -903,7 +909,7 @@
         }
       },
       "videoPortalTitle": "Libras video portal",
-      "videoPortalDescription": "Each player (leader + 4 starters) must submit a short video introducing themselves in Libras to confirm they are deaf.",
+      "videoPortalDescription": "Every rostered player, including reserves, must submit a short video introducing themselves in Libras to confirm they are deaf.",
       "videoPortalLocked": "The video portal becomes available once payment is confirmed and the registration is approved."
     },
     "teams": {
@@ -1059,7 +1065,7 @@
       "all": "All"
     },
     "roster": {
-      "players": "{count}/5 players",
+      "players": "{count}/7 players",
       "missingEmails": "{count} missing email",
       "noMissingEmails": "Emails ok",
       "approvedVideos": "{approved}/{total} videos approved",

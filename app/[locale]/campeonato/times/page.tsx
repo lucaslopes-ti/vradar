@@ -218,7 +218,7 @@ export default async function TeamsPage({ params }: { params: Promise<{ locale: 
                                             </div>
                                             <div className={styles.infoRow}>
                                                 <span className={styles.infoLabel}>{t('teams.roster')}</span>
-                                                <span className={styles.infoValue}>{team.player_count}/5</span>
+                                                <span className={styles.infoValue}>{team.player_count}/7</span>
                                             </div>
                                             {(() => {
                                                 const vc = videoCounts.get(team.id);

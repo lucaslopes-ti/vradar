@@ -690,7 +690,7 @@
       ],
       "video": {
         "title": "Vídeo de verificação em Libras",
-        "description": "Cada jogador (líder + 4 titulares) envia um vídeo curto se apresentando em Libras para confirmar que é surdo.",
+        "description": "Todos os jogadores do elenco — capitão, 4 titulares e reservas — enviam um vídeo curto se apresentando em Libras para confirmar que são surdos.",
         "maxDuration": "Máximo 60 segundos",
         "maxSize": "Máximo 50 MB",
         "format": "Formato MP4",
@@ -702,7 +702,7 @@
       "items": [
         "Campeonato exclusivo para jogadores surdos. Cada jogador precisa comprovar identidade surda com vídeo em Libras.",
         "Idade mínima de 16 anos para competir.",
-        "Time completo: 1 líder + 4 titulares. Reserva é opcional.",
+        "Elenco: 1 capitão + 4 titulares e até 2 reservas opcionais (máximo de 7 jogadores).",
         "Fair play: comportamento tóxico, xenofobia ou trapaça resultam em banimento.",
         "Anti-cheat: uso de qualquer programa não permitido pelo Valorant leva à desclassificação imediata.",
         "Partidas seguem o regulamento oficial da Riot para modo competitivo.",
@@ -807,7 +807,12 @@
       "sectionTeam": "Dados do time",
       "sectionCaptain": "Capitão",
       "sectionStarters": "Titulares (4)",
-      "sectionReserve": "Reserva (opcional)",
+      "sectionReserve": "Reservas (até 2)",
+      "rosterHint": "Elenco obrigatório: 1 capitão + 4 titulares. Você pode adicionar até 2 reservas opcionais (máximo de 7 jogadores).",
+      "addReserve": "Adicionar reserva",
+      "addSecondReserve": "Adicionar segunda reserva",
+      "removeReserve": "Remover reserva",
+      "reserveHint": "Opcional. Você pode adicionar até 2 reservas.",
       "fields": {
         "teamName": "Nome do time",
         "teamTag": "Tag do time (3-8 caracteres)",
@@ -859,7 +864,8 @@
       "logoInvalid": "O link do logo deve começar com http:// ou https://",
       "captainCount": "É necessário exatamente 1 capitão",
       "starterCount": "É necessário exatamente 4 titulares",
-      "reserveCount": "É permitido no máximo 1 reserva",
+      "reserveCount": "É permitido no máximo 2 reservas",
+      "maxPlayers": "O elenco pode ter no máximo 7 jogadores",
       "minPlayers": "Você precisa adicionar pelo menos o líder e 4 titulares",
       "discordFormat": "O Discord deve ser no formato nome#1234 ou apenas nome"
     },
@@ -905,7 +911,7 @@
         }
       },
       "videoPortalTitle": "Portal de vídeos em Libras",
-      "videoPortalDescription": "Cada jogador (líder + 4 titulares) precisa enviar um vídeo curto se apresentando em Libras para confirmar a identidade surda.",
+      "videoPortalDescription": "Todos os jogadores do elenco, incluindo as reservas, precisam enviar um vídeo curto se apresentando em Libras para confirmar a identidade surda.",
       "videoPortalLocked": "O portal de vídeos fica disponível assim que o pagamento for confirmado e a inscrição for aprovada."
     },
     "teams": {
@@ -1061,7 +1067,7 @@
       "all": "Todos"
     },
     "roster": {
-      "players": "{count}/5 jogadores",
+      "players": "{count}/7 jogadores",
       "missingEmails": "{count} sem email",
       "noMissingEmails": "Emails ok",
       "approvedVideos": "{approved}/{total} vídeos aprovados",

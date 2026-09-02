@@ -78,6 +78,7 @@ function approvedPayment(overrides: Record<string, unknown> = {}): Record<string
         external_reference: '5',
         currency_id: 'BRL',
         transaction_amount: 50,
+        transaction_details: { total_paid_amount: 50 },
         metadata: { preference_id: 'pref_test_123' },
         ...overrides,
     };
@@ -245,15 +246,26 @@ describe('POST /api/webhook/mercadopago', () => {
         expect(mockSendTeamEmail).not.toHaveBeenCalled();
     });
 
-    it('returns 200 without writing when the payment belongs to another preference', async () => {
-        mockPaymentGet.mockResolvedValueOnce(approvedPayment({ metadata: { preference_id: 'pref_other' } }));
-        mockSql.mockResolvedValueOnce([mpTeamRow()]);
+    it('accepts an approved payment from a previous preference for the same teamId (resume-payment changed mp_preference_id)', async () => {
+        // The team re-registered via resume-payment and now holds a NEW
+        // preference id; the payment was created against the OLD preference.
+        // external_reference (the teamId) is the authoritative link, so the
+        // payment is still accepted and the team is confirmed.
+        mockPaymentGet.mockResolvedValueOnce(approvedPayment({
+            metadata: { preference_id: 'pref_old' },
+        }));
+        mockSql.mockResolvedValueOnce([mpTeamRow({ mp_preference_id: 'pref_new' })]);
+        mockSql.mockResolvedValueOnce([{ id: 5, name: 'Test Team', contact_email: 'cap@test.com' }]);
 
         const res = await mpWebhookPost(mpRequest('123456'));
 
         expect(res.status).toBe(200);
-        expect(mockSql).toHaveBeenCalledTimes(1);
-        expect(mockSendTeamEmail).not.toHaveBeenCalled();
+        // SELECT team + guarded UPDATE only — no backfill, no rejection.
+        expect(mockSql).toHaveBeenCalledTimes(2);
+        const updateCall = mockSql.mock.calls[1];
+        expect(sqlText(updateCall)).toContain("payment_status = 'paid'");
+        expect(sqlText(updateCall)).toContain("status = 'approved'");
+        expect(mockSendTeamEmail).toHaveBeenCalledTimes(1);
     });
 
     it('validates the requested amount (transaction_amount) against the fee and persists total_paid_amount', async () => {
@@ -310,8 +322,127 @@ describe('POST /api/webhook/mercadopago', () => {
         expect(mockSendTeamEmail).toHaveBeenCalledTimes(1);
     });
 
-    it('returns 200 without writing when the payment has no valid paid amount (missing/zero)', async () => {
-        mockPaymentGet.mockResolvedValueOnce(approvedPayment({ transaction_amount: 0 }));
+    it('returns 200 without writing when total_paid_amount is zero even if transaction_amount matches the fee', async () => {
+        mockPaymentGet.mockResolvedValueOnce(approvedPayment({
+            transaction_amount: 50,
+            transaction_details: { total_paid_amount: 0 },
+        }));
+        mockSql.mockResolvedValueOnce([mpTeamRow()]);
+
+        const res = await mpWebhookPost(mpRequest('123456'));
+
+        expect(res.status).toBe(200);
+        expect(mockSql).toHaveBeenCalledTimes(1); // only the SELECT
+        expect(mockSendTeamEmail).not.toHaveBeenCalled();
+    });
+
+    it('returns 200 without writing when total_paid_amount is absent even if transaction_amount matches the fee', async () => {
+        mockPaymentGet.mockResolvedValueOnce(approvedPayment({
+            transaction_amount: 50,
+            transaction_details: undefined,
+        }));
+        mockSql.mockResolvedValueOnce([mpTeamRow()]);
+
+        const res = await mpWebhookPost(mpRequest('123456'));
+
+        expect(res.status).toBe(200);
+        expect(mockSql).toHaveBeenCalledTimes(1); // only the SELECT
+        expect(mockSendTeamEmail).not.toHaveBeenCalled();
+    });
+
+    it('returns 500 when the Mercado Pago payment API lookup fails (transient failure → retry)', async () => {
+        mockPaymentGet.mockRejectedValueOnce(new Error('network timeout'));
+
+        const res = await mpWebhookPost(mpRequest('123456'));
+
+        // A transient API failure must NOT be acknowledged as 200 — the 5xx
+        // makes Mercado Pago retry the notification.
+        expect(res.status).toBe(500);
+        expect(mockSql).not.toHaveBeenCalled();
+        expect(mockSendTeamEmail).not.toHaveBeenCalled();
+    });
+
+    it('accepts a payment for a team without mp_preference_id when the payment carries no preference_id (external_reference is authoritative)', async () => {
+        // Team never got a preference persisted (e.g. preference creation
+        // failed after registration) and the payment response carries no
+        // preference id either. external_reference (the teamId) is the
+        // authoritative link, so the payment is still accepted.
+        mockPaymentGet.mockResolvedValueOnce(approvedPayment({
+            metadata: undefined,
+            preference_id: undefined,
+        }));
+        mockSql.mockResolvedValueOnce([mpTeamRow({ mp_preference_id: null })]);
+        mockSql.mockResolvedValueOnce([{ id: 5, name: 'Test Team', contact_email: 'cap@test.com' }]);
+
+        const res = await mpWebhookPost(mpRequest('123456'));
+
+        expect(res.status).toBe(200);
+        // SELECT team + guarded UPDATE only — no backfill UPDATE ran.
+        expect(mockSql).toHaveBeenCalledTimes(2);
+
+        // The UPDATE flips the team to exactly the existing listing criterion:
+        // status='approved' AND payment_status='paid', so the team shows up in
+        // the public/authenticated championship team listing.
+        const updateCall = mockSql.mock.calls[1];
+        const updateSql = sqlText(updateCall);
+        expect(updateSql).toContain('UPDATE teams');
+        expect(updateSql).toContain("payment_status = 'paid'");
+        expect(updateSql).toContain("status = 'approved'");
+        expect(updateSql).toContain("AND payment_status = 'pending'");
+        expect(updateCall[1]).toBe('123456'); // mp_payment_id
+        expect(updateCall[2]).toBe(5000);     // amount_paid_cents
+        expect(updateCall[3]).toBe(5);        // team id
+
+        expect(mockSendTeamEmail).toHaveBeenCalledTimes(1);
+        expect(mockSendTeamEmail).toHaveBeenCalledWith('cap@test.com', 'Test Team');
+    });
+
+    it('backfills mp_preference_id from the payment when the team has none and the payment carries one', async () => {
+        mockPaymentGet.mockResolvedValueOnce(approvedPayment({
+            metadata: { preference_id: 'pref_backfill' },
+        }));
+        mockSql.mockResolvedValueOnce([mpTeamRow({ mp_preference_id: null })]);
+        mockSql.mockResolvedValueOnce([]); // backfill UPDATE
+        mockSql.mockResolvedValueOnce([{ id: 5, name: 'Test Team', contact_email: 'cap@test.com' }]);
+
+        const res = await mpWebhookPost(mpRequest('123456'));
+
+        expect(res.status).toBe(200);
+        expect(mockSql).toHaveBeenCalledTimes(3);
+
+        // Backfill UPDATE persisted the payment's preference id on the team.
+        const backfillCall = mockSql.mock.calls[1];
+        expect(sqlText(backfillCall)).toContain('UPDATE teams');
+        expect(sqlText(backfillCall)).toContain('mp_preference_id');
+        expect(backfillCall[1]).toBe('pref_backfill');
+        expect(backfillCall[2]).toBe(5);
+
+        // The team still flips to approved/paid (listing criterion).
+        const updateCall = mockSql.mock.calls[2];
+        expect(sqlText(updateCall)).toContain("payment_status = 'paid'");
+        expect(sqlText(updateCall)).toContain("status = 'approved'");
+        expect(mockSendTeamEmail).toHaveBeenCalledTimes(1);
+    });
+
+    it('accepts numeric string amounts and persists correct cents', async () => {
+        mockPaymentGet.mockResolvedValueOnce(approvedPayment({
+            transaction_amount: '50',
+            transaction_details: { total_paid_amount: '50' },
+        }));
+        mockSql.mockResolvedValueOnce([mpTeamRow()]);
+        mockSql.mockResolvedValueOnce([{ id: 5, name: 'Test Team', contact_email: 'cap@test.com' }]);
+
+        const res = await mpWebhookPost(mpRequest('123456'));
+
+        expect(res.status).toBe(200);
+        expect(mockSql).toHaveBeenCalledTimes(2);
+        const updateCall = mockSql.mock.calls[1];
+        expect(updateCall[2]).toBe(5000); // amount_paid_cents from string total_paid_amount
+        expect(mockSendTeamEmail).toHaveBeenCalledTimes(1);
+    });
+
+    it('rejects non-numeric string amounts without writing', async () => {
+        mockPaymentGet.mockResolvedValueOnce(approvedPayment({ transaction_amount: 'abc' }));
         mockSql.mockResolvedValueOnce([mpTeamRow()]);
 
         const res = await mpWebhookPost(mpRequest('123456'));

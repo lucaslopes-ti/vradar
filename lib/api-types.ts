@@ -97,7 +97,7 @@ export const VALORANT_RANKS = [
 ] as const;
 
 // ── Team registration ──
-// A team has 1 captain + 4 starters + 1 reserve = 6 players max
+// A team has 1 captain + 4 starters + up to 2 reserves = 7 players max
 export const teamPlayerSchema = z.object({
     full_name: z.string().min(1, 'Nome completo é obrigatório').max(255),
     valorant_nick: z.string().min(1, 'Nick no Valorant é obrigatório').max(64),
@@ -126,7 +126,7 @@ export const teamRegisterSchema = z.object({
     logo_url: httpsUrlSchema.optional().or(z.literal('')),
     locale: z.enum(['pt', 'en']).default('pt'),
     payLater: z.boolean().optional().default(false),
-    players: z.array(teamPlayerSchema).min(5, 'Time precisa de no mínimo 5 jogadores').max(6, 'Time pode ter no máximo 6 jogadores'),
+    players: z.array(teamPlayerSchema).min(5, 'Time precisa de no mínimo 5 jogadores').max(7, 'Time pode ter no máximo 7 jogadores'),
 }).refine(
     (data) => data.players.filter(p => p.role === 'captain').length === 1,
     { message: 'Time deve ter exatamente 1 capitão', path: ['players'] }
@@ -134,8 +134,8 @@ export const teamRegisterSchema = z.object({
     (data) => data.players.filter(p => p.role === 'starter').length === 4,
     { message: 'Time deve ter exatamente 4 titulares', path: ['players'] }
 ).refine(
-    (data) => data.players.filter(p => p.role === 'reserve').length <= 1,
-    { message: 'Time pode ter no máximo 1 reserva', path: ['players'] }
+    (data) => data.players.filter(p => p.role === 'reserve').length <= 2,
+    { message: 'Time pode ter no máximo 2 reservas', path: ['players'] }
 );
 
 export const championshipTeamStatusSchema = z.enum([

@@ -7,6 +7,7 @@ import {
     isSandboxMode,
     getCheckoutUrl,
     getPaymentPaidAmountCents,
+    getPaymentTransactionAmountCents,
 } from '@/lib/mercadopago';
 
 const SANDBOX_URL = 'https://sandbox.mercadopago.com.br/checkout/v1/redirect?pref_id=pref_x';
@@ -88,19 +89,19 @@ describe('getCheckoutUrl — never falls back to the wrong environment', () => {
 });
 
 describe('getPaymentPaidAmountCents — strict paid-amount source', () => {
-    it('prefers transaction_details.total_paid_amount over transaction_amount', () => {
+    it('reads transaction_details.total_paid_amount', () => {
         expect(getPaymentPaidAmountCents({
             transaction_amount: 50,
             transaction_details: { total_paid_amount: 49.5 },
         })).toBe(4950);
     });
 
-    it('falls back to transaction_amount when total_paid_amount is absent', () => {
-        expect(getPaymentPaidAmountCents({ transaction_amount: 50 })).toBe(5000);
+    it('returns null when total_paid_amount is absent (never falls back to transaction_amount)', () => {
+        expect(getPaymentPaidAmountCents({ transaction_amount: 50 })).toBeNull();
     });
 
     it('rounds float amounts to cents', () => {
-        expect(getPaymentPaidAmountCents({ transaction_amount: 50.004 })).toBe(5000);
+        expect(getPaymentPaidAmountCents({ transaction_details: { total_paid_amount: 50.004 } })).toBe(5000);
     });
 
     it('returns null for a missing amount', () => {
@@ -109,9 +110,25 @@ describe('getPaymentPaidAmountCents — strict paid-amount source', () => {
     });
 
     it('returns null for zero or negative amounts (never accepted as valid)', () => {
-        expect(getPaymentPaidAmountCents({ transaction_amount: 0 })).toBeNull();
-        expect(getPaymentPaidAmountCents({ transaction_amount: -5 })).toBeNull();
-        expect(getPaymentPaidAmountCents({ transaction_amount: '50' })).toBeNull();
+        expect(getPaymentPaidAmountCents({ transaction_details: { total_paid_amount: 0 } })).toBeNull();
+        expect(getPaymentPaidAmountCents({ transaction_details: { total_paid_amount: -5 } })).toBeNull();
+        expect(getPaymentPaidAmountCents({ transaction_details: { total_paid_amount: '-50' } })).toBeNull();
+    });
+
+    it('accepts numeric strings and converts them to correct cents', () => {
+        expect(getPaymentPaidAmountCents({ transaction_details: { total_paid_amount: '50' } })).toBe(5000);
+        expect(getPaymentPaidAmountCents({ transaction_details: { total_paid_amount: '49.5' } })).toBe(4950);
+        expect(getPaymentPaidAmountCents({ transaction_details: { total_paid_amount: '50.00' } })).toBe(5000);
+        expect(getPaymentPaidAmountCents({ transaction_details: { total_paid_amount: '49.5' }, transaction_amount: 50 })).toBe(4950);
+    });
+
+    it('returns null for non-numeric or non-finite strings', () => {
+        expect(getPaymentPaidAmountCents({ transaction_details: { total_paid_amount: 'abc' } })).toBeNull();
+        expect(getPaymentPaidAmountCents({ transaction_details: { total_paid_amount: '' } })).toBeNull();
+        expect(getPaymentPaidAmountCents({ transaction_details: { total_paid_amount: 'Infinity' } })).toBeNull();
+        expect(getPaymentPaidAmountCents({ transaction_details: { total_paid_amount: 'NaN' } })).toBeNull();
+        expect(getPaymentPaidAmountCents({ transaction_details: { total_paid_amount: '0x10' } })).toBeNull();
+        expect(getPaymentPaidAmountCents({ transaction_details: { total_paid_amount: '1e3' } })).toBeNull();
     });
 
     it('returns null when total_paid_amount is zero even if transaction_amount is set', () => {
@@ -119,6 +136,29 @@ describe('getPaymentPaidAmountCents — strict paid-amount source', () => {
             transaction_amount: 50,
             transaction_details: { total_paid_amount: 0 },
         })).toBeNull();
+    });
+});
+
+describe('getPaymentTransactionAmountCents — strict requested-amount source', () => {
+    it('converts transaction_amount to cents', () => {
+        expect(getPaymentTransactionAmountCents({ transaction_amount: 50 })).toBe(5000);
+        expect(getPaymentTransactionAmountCents({ transaction_amount: 49.5 })).toBe(4950);
+    });
+
+    it('accepts numeric strings and converts them to correct cents', () => {
+        expect(getPaymentTransactionAmountCents({ transaction_amount: '50' })).toBe(5000);
+        expect(getPaymentTransactionAmountCents({ transaction_amount: '49.5' })).toBe(4950);
+        expect(getPaymentTransactionAmountCents({ transaction_amount: '50.00' })).toBe(5000);
+    });
+
+    it('returns null for missing, zero, negative or non-numeric amounts', () => {
+        expect(getPaymentTransactionAmountCents({})).toBeNull();
+        expect(getPaymentTransactionAmountCents({ transaction_amount: 0 })).toBeNull();
+        expect(getPaymentTransactionAmountCents({ transaction_amount: -5 })).toBeNull();
+        expect(getPaymentTransactionAmountCents({ transaction_amount: 'abc' })).toBeNull();
+        expect(getPaymentTransactionAmountCents({ transaction_amount: 'Infinity' })).toBeNull();
+        expect(getPaymentTransactionAmountCents({ transaction_amount: 'NaN' })).toBeNull();
+        expect(getPaymentTransactionAmountCents({ transaction_amount: '0x10' })).toBeNull();
     });
 });
 

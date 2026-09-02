@@ -69,22 +69,44 @@ export function getCheckoutUrl(preference: CheckoutPreferenceLike): string {
 }
 
 /**
+ * Convert a Mercado Pago amount (number or numeric string) to cents.
+ *
+ * Accepts finite positive numbers and numeric strings (e.g. "50", "49.5",
+ * "50.00"). Anything else — missing, zero/negative, non-numeric strings,
+ * Infinity/NaN — yields `null` so callers can reject inconsistent amounts
+ * instead of silently accepting them. Strings are validated as plain decimal
+ * numbers (no hex/exponent/whitespace tricks) before conversion.
+ */
+function toPositiveCents(raw: unknown): number | null {
+    if (typeof raw === 'number') {
+        if (!Number.isFinite(raw) || raw <= 0) return null;
+        return Math.round(raw * 100);
+    }
+    if (typeof raw === 'string') {
+        const trimmed = raw.trim();
+        if (!/^\d+(\.\d+)?$/.test(trimmed)) return null;
+        const value = Number(trimmed);
+        if (!Number.isFinite(value) || value <= 0) return null;
+        return Math.round(value * 100);
+    }
+    return null;
+}
+
+/**
  * Extract the amount actually paid by the buyer, in cents.
  *
- * Prefers `transaction_details.total_paid_amount` (what the buyer really paid)
- * over `transaction_amount` (what was requested) so the persisted value never
- * contradicts the real transaction. Returns `null` when the value is missing
- * or not a positive finite number, so callers can reject inconsistent/zero
- * amounts instead of silently accepting them.
+ * Reads `transaction_details.total_paid_amount` (what the buyer really paid).
+ * It deliberately does NOT fall back to `transaction_amount` (what was
+ * requested): persisting the requested amount as the paid amount would be
+ * wrong, and an absent/zero/invalid `total_paid_amount` must be rejected by
+ * callers instead of silently accepted. Returns `null` when the value is
+ * missing or not a positive finite number/numeric string.
  */
 export function getPaymentPaidAmountCents(payment: unknown): number | null {
     const p = (payment ?? {}) as {
-        transaction_amount?: unknown;
         transaction_details?: { total_paid_amount?: unknown };
     };
-    const raw = p.transaction_details?.total_paid_amount ?? p.transaction_amount;
-    if (typeof raw !== 'number' || !Number.isFinite(raw) || raw <= 0) return null;
-    return Math.round(raw * 100);
+    return toPositiveCents(p.transaction_details?.total_paid_amount);
 }
 
 /**
@@ -98,7 +120,5 @@ export function getPaymentPaidAmountCents(payment: unknown): number | null {
  */
 export function getPaymentTransactionAmountCents(payment: unknown): number | null {
     const p = (payment ?? {}) as { transaction_amount?: unknown };
-    const raw = p.transaction_amount;
-    if (typeof raw !== 'number' || !Number.isFinite(raw) || raw <= 0) return null;
-    return Math.round(raw * 100);
+    return toPositiveCents(p.transaction_amount);
 }

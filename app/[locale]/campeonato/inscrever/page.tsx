@@ -49,6 +49,8 @@ const EMPTY_PLAYER: PlayerFormData = {
     role: 'starter',
 };
 
+const MAX_RESERVES = 2;
+
 function isValidEmail(email: string): boolean {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
@@ -123,6 +125,18 @@ export default function RegisterPage() {
         }
     };
 
+    const addSecondReserve = () => {
+        if (players.filter(p => p.role === 'reserve').length >= MAX_RESERVES) return;
+        setPlayers(prev => [...prev, { ...EMPTY_PLAYER, role: 'reserve' }]);
+    };
+
+    const removeReserve = (index: number) => {
+        setPlayers(prev => prev.filter((_, playerIndex) => playerIndex !== index));
+        if (players.filter(p => p.role === 'reserve').length === 1) {
+            setHasReserve(false);
+        }
+    };
+
     const validate = useCallback((): boolean => {
         const errors: Record<string, string> = {};
 
@@ -147,10 +161,12 @@ export default function RegisterPage() {
         const captainCount = players.filter(p => p.role === 'captain').length;
         const starterCount = players.filter(p => p.role === 'starter').length;
         const reserveCount = players.filter(p => p.role === 'reserve').length;
+        const totalPlayers = captainCount + starterCount + reserveCount;
 
         if (captainCount !== 1) errors.players = t('validation.captainCount');
         if (starterCount !== 4) errors.players = t('validation.starterCount');
-        if (reserveCount > 1) errors.players = t('validation.reserveCount');
+        if (reserveCount > MAX_RESERVES) errors.players = t('validation.reserveCount');
+        if (totalPlayers > 7) errors.players = t('validation.maxPlayers');
 
         players.forEach((p, idx) => {
             const prefix = `player-${idx}`;
@@ -324,27 +340,36 @@ export default function RegisterPage() {
         <section className={styles.section} key={role}>
             <div className={styles.sectionHeader}>
                 <h2 className={styles.sectionTitle}>{title}</h2>
-                            {role === 'reserve' && (
-                                <label className={styles.reserveToggle}>
-                                    <input
-                                        type="checkbox"
-                                        checked={hasReserve}
-                                        onChange={toggleReserve}
-                                        className={styles.reserveCheckbox}
-                                    />
-                                    <span className={styles.reserveToggleLabel}>{t('register.sectionReserve')}</span>
-                                </label>
-                            )}
+                {role === 'reserve' && (
+                    <label className={styles.reserveToggle}>
+                        <input
+                            type="checkbox"
+                            checked={hasReserve}
+                            onChange={toggleReserve}
+                            className={styles.reserveCheckbox}
+                        />
+                        <span className={styles.reserveToggleLabel}>
+                            {hasReserve ? t('register.removeReserve') : t('register.addReserve')}
+                        </span>
+                    </label>
+                )}
             </div>
             {indices.length === 0 && role === 'reserve' ? (
-                <p className={styles.sectionNote}>—</p>
+                <p className={styles.sectionNote}>{t('register.reserveHint')}</p>
             ) : (
-                indices.map(index => {
+                indices.map((index, roleIndex) => {
                     const player = players[index];
                     return (
                         <div className={styles.playerCard} key={`${role}-${index}`}>
                             <div className={styles.playerCardHeader}>
-                                <span className={styles.playerRole}>{t(`register.roles.${player.role}`)} {index + 1}</span>
+                                <span className={styles.playerRole}>
+                                    {t(`register.roles.${player.role}`)} {role === 'reserve' ? roleIndex + 1 : index + 1}
+                                </span>
+                                {role === 'reserve' && (
+                                    <button type="button" className={styles.consentToggle} onClick={() => removeReserve(index)}>
+                                        {t('register.removeReserve')}
+                                    </button>
+                                )}
                             </div>
                             <div className={styles.playerGrid}>
                                 <div className={styles.field}>
@@ -443,6 +468,11 @@ export default function RegisterPage() {
                         </div>
                     );
                 })
+            )}
+            {role === 'reserve' && reserveIndices.length > 0 && reserveIndices.length < MAX_RESERVES && (
+                <button type="button" className={styles.submitButtonSecondary} onClick={addSecondReserve}>
+                    + {t('register.addSecondReserve')}
+                </button>
             )}
         </section>
     );
@@ -549,6 +579,7 @@ export default function RegisterPage() {
                             </div>
                         </section>
 
+                        <p className={styles.sectionNote}>{t('register.rosterHint')}</p>
                         {captainIndex !== -1 && renderPlayerSection(t('register.sectionCaptain'), 'captain', [captainIndex])}
                         {renderPlayerSection(t('register.sectionStarters'), 'starter', starterIndices)}
                         {renderPlayerSection(t('register.sectionReserve'), 'reserve', reserveIndices)}

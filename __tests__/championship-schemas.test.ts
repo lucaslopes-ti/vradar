@@ -122,11 +122,31 @@ describe('teamRegisterSchema', () => {
         expect(result.success).toBe(false);
     });
 
-    it('rejects a roster with two reserves (also exceeds 6 players)', () => {
+    it('accepts a roster with two reserves (7 players total)', () => {
         const players = validPlayers();
         players.push(
             { full_name: 'Reserve One', valorant_nick: 'r1', riot_id: 'r1#BR1', rank: 'Iron', role: 'reserve', email: 'r1@test.com' },
             { full_name: 'Reserve Two', valorant_nick: 'r2', riot_id: 'r2#BR1', rank: 'Iron', role: 'reserve', email: 'r2@test.com' }
+        );
+        const result = teamRegisterSchema.safeParse(validBody({ players }));
+        expect(result.success).toBe(true);
+    });
+
+    it('rejects a roster with 8 players', () => {
+        const players = validPlayers();
+        players.push(
+            { full_name: 'Reserve One', valorant_nick: 'r1', riot_id: 'r1#BR1', rank: 'Iron', role: 'reserve', email: 'r1@test.com' },
+            { full_name: 'Reserve Two', valorant_nick: 'r2', riot_id: 'r2#BR1', rank: 'Iron', role: 'reserve', email: 'r2@test.com' },
+            { full_name: 'Reserve Three', valorant_nick: 'r3', riot_id: 'r3#BR1', rank: 'Iron', role: 'reserve', email: 'r3@test.com' }
+        );
+        const result = teamRegisterSchema.safeParse(validBody({ players }));
+        expect(result.success).toBe(false);
+    });
+
+    it('rejects a roster with five starters (exactly 4 starters required)', () => {
+        const players = validPlayers();
+        players.push(
+            { full_name: 'Extra Starter', valorant_nick: 's5', riot_id: 's5#BR1', rank: 'Iron', role: 'starter', email: 's5@test.com' }
         );
         const result = teamRegisterSchema.safeParse(validBody({ players }));
         expect(result.success).toBe(false);

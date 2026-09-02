@@ -75,7 +75,7 @@ export async function sendTeamPaymentReceivedEmail(contactEmail: string, teamNam
 
                 <div style="background-color: #2d2d4a; border-radius: 8px; padding: 16px; margin: 20px 0;">
                     <p style="margin: 0 0 8px 0; color: #ffffff; font-weight: bold;">🎥 Próximo passo: Envio de vídeos de verificação (Libras)</p>
-                    <p style="margin: 0 0 8px 0;">Cada jogador (líder + 4 titulares) precisa enviar um vídeo curto <strong>se apresentando em Libras</strong> (máximo 60 segundos), para confirmar a identidade de pessoa surda.</p>
+                    <p style="margin: 0 0 8px 0;">Cada integrante do elenco, incluindo capitão, titulares e reservas, precisa enviar um vídeo curto <strong>se apresentando em Libras</strong> (máximo 60 segundos), para confirmar a identidade de pessoa surda.</p>
                     <p style="margin: 0;">Formato aceito: <strong>MP4</strong> • Tamanho máximo: <strong>50MB</strong></p>
                 </div>
 
@@ -138,7 +138,7 @@ export async function sendTeamApprovedEmail(contactEmail: string, teamName: stri
 
                 <div style="background-color: #2d2d4a; border-radius: 8px; padding: 16px; margin: 20px 0;">
                     <p style="margin: 0 0 8px 0; color: #ffffff; font-weight: bold;">🎥 Próximo passo: Envio de vídeos de verificação (Libras)</p>
-                    <p style="margin: 0 0 8px 0;">Cada jogador (líder + 4 titulares) precisa enviar um vídeo curto <strong>se apresentando em Libras</strong> (máximo 60 segundos), para confirmar a identidade de pessoa surda.</p>
+                    <p style="margin: 0 0 8px 0;">Cada integrante do elenco, incluindo capitão, titulares e reservas, precisa enviar um vídeo curto <strong>se apresentando em Libras</strong> (máximo 60 segundos), para confirmar a identidade de pessoa surda.</p>
                     <p style="margin: 0;">Formato aceito: <strong>MP4</strong> • Tamanho máximo: <strong>50MB</strong></p>
                 </div>
 
