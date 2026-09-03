@@ -925,6 +925,10 @@
       "register": "Register my team",
       "slotsLeft": "{count} slots left",
       "videoBadge": "{approved}/{total} videos approved",
+      "viewRoster": "View players",
+      "hideRoster": "Hide players",
+      "rosterRegion": "Players on team {team}",
+      "noPlayers": "No public players to display.",
       "noTeamsYet": "No confirmed teams yet. As teams are approved, they will appear here."
     },
     "videos": {

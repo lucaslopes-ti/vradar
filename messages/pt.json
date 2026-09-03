@@ -927,6 +927,10 @@
       "register": "Inscrever meu time",
       "slotsLeft": "{count} vagas restantes",
       "videoBadge": "{approved}/{total} vídeos aprovados",
+      "viewRoster": "Ver jogadores",
+      "hideRoster": "Ocultar jogadores",
+      "rosterRegion": "Jogadores do time {team}",
+      "noPlayers": "Nenhum jogador público para exibir.",
       "noTeamsYet": "Nenhum time confirmado ainda. Assim que os times forem aprovados, eles aparecem aqui."
     },
     "videos": {

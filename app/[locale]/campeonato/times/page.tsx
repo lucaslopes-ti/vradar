@@ -7,6 +7,7 @@ import { sql } from '@/lib/db';
 import { getChampionshipRegisterUrl } from '@/lib/championship-urls';
 import styles from './times.module.css';
 import { Metadata } from 'next';
+import TeamRoster, { type PublicPlayer } from './TeamRoster';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
@@ -31,6 +32,7 @@ interface Team {
     captain: Captain;
     created_at: string;
     player_count: number;
+    players: PublicPlayer[];
 }
 
 interface ChampionshipInfo {
@@ -43,7 +45,15 @@ async function getApprovedTeams(): Promise<Team[]> {
         const result = await sql`
             SELECT t.id, t.name, t.tag, t.logo_url,
                    (SELECT COUNT(*) FROM team_players WHERE team_id = t.id) as player_count,
-                   p.full_name as captain_name, p.riot_id as captain_riot_id, p.rank as captain_rank
+                   p.full_name as captain_name, p.riot_id as captain_riot_id, p.rank as captain_rank,
+                   (SELECT COALESCE(json_agg(json_build_object(
+                       'full_name', tp.full_name,
+                       'valorant_nick', tp.valorant_nick,
+                       'riot_id', tp.riot_id,
+                       'rank', tp.rank,
+                       'role', tp.role
+                   ) ORDER BY CASE WHEN tp.role = 'captain' THEN 0 WHEN tp.role = 'starter' THEN 1 ELSE 2 END, tp.id), '[]'::json)
+                    FROM team_players tp WHERE tp.team_id = t.id) as players
             FROM teams t
             LEFT JOIN team_players p ON p.team_id = t.id AND p.role = 'captain'
             WHERE t.status = 'approved' AND t.payment_status = 'paid'
@@ -57,6 +67,18 @@ async function getApprovedTeams(): Promise<Team[]> {
                 logo_url: (row.logo_url as string | null) || null,
                 created_at: (row.created_at as string) || '',
                 player_count: Number(row.player_count || 0),
+                players: Array.isArray(row.players)
+                    ? row.players.map((player) => {
+                        const publicPlayer = player as Record<string, unknown>;
+                        return {
+                            full_name: String(publicPlayer.full_name || ''),
+                            valorant_nick: String(publicPlayer.valorant_nick || ''),
+                            riot_id: String(publicPlayer.riot_id || ''),
+                            rank: String(publicPlayer.rank || ''),
+                            role: String(publicPlayer.role || ''),
+                        };
+                    })
+                    : [],
                 captain: {
                     name: (row.captain_name as string) || '—',
                     riot_id: (row.captain_riot_id as string) || '—',
@@ -233,6 +255,14 @@ export default async function TeamsPage({ params }: { params: Promise<{ locale: 
                                                     </div>
                                                 );
                                             })()}
+                                            <TeamRoster
+                                                teamId={team.id}
+                                                players={team.players}
+                                                viewLabel={t('teams.viewRoster')}
+                                                hideLabel={t('teams.hideRoster')}
+                                                regionLabel={t('teams.rosterRegion', { team: team.name })}
+                                                noPlayersLabel={t('teams.noPlayers')}
+                                            />
                                         </div>
                                     </article>
                                 ))}

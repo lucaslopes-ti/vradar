@@ -95,7 +95,7 @@
     align-items: center;
     justify-content: center;
     padding: var(--space-lg) var(--space-2xl);
-    background: var(--gradient-primary);
+    background: var(--color-primary);
     color: var(--color-background);
     font-size: 1rem;
     font-weight: 700;
@@ -165,6 +165,11 @@
     color: var(--color-background);
 }
 
+.cta:focus-visible {
+    outline: 3px solid var(--factory-support);
+    outline-offset: 3px;
+}
+
 .emptyCta:focus-visible {
     color: var(--color-text);
     outline: 2px solid var(--factory-support);
@@ -211,7 +216,7 @@
     width: 64px;
     height: 64px;
     border-radius: var(--radius-lg);
-    background: var(--gradient-primary);
+    background: var(--color-primary);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -348,6 +353,91 @@
 
 .videoBadgeText {
     color: var(--color-text-secondary);
+}
+
+.rosterControl {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    margin-top: var(--space-sm);
+}
+
+.rosterToggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--color-background);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-lg);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: all var(--transition-base);
+}
+
+.rosterToggle:hover {
+    background: var(--color-primary);
+    color: var(--color-background);
+}
+
+.rosterToggle:focus-visible {
+    outline: 3px solid var(--factory-support);
+    outline-offset: 3px;
+}
+
+.rosterToggleIcon {
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.rosterPanel {
+    padding: var(--space-md);
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.rosterList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    list-style: none;
+}
+
+.rosterPlayer {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.rosterPlayer:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.rosterPlayerName {
+    color: var(--color-text);
+    font-size: 0.9rem;
+}
+
+.rosterPlayerMeta {
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+}
+
+.rosterEmpty {
+    color: var(--color-text-secondary);
+    font-size: 0.85rem;
 }
 
 @media (max-width: 1024px) {
