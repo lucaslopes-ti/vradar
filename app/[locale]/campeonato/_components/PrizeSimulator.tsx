@@ -28,6 +28,7 @@ interface Props {
     currency: string;
     maxTeams: number;
     registeredCount: number;
+    currentPoolCents: number;
     feeFormatted: string;
     strings: PrizeSimulatorStrings;
 }
@@ -50,21 +51,21 @@ function getSplit(teamCount: number, strings: PrizeSimulatorStrings): SplitEntry
     if (teamCount === 2) {
         return [
             { place: 1, label: strings.place1, pct: 70, color: 'var(--color-primary)' },
-            { place: 2, label: strings.place2, pct: 30, color: 'var(--color-primary-dark)' },
+            { place: 2, label: strings.place2, pct: 30, color: 'var(--color-warning)' },
         ];
     }
     if (teamCount <= 16) {
         return [
             { place: 1, label: strings.place1, pct: 50, color: 'var(--color-primary)' },
-            { place: 2, label: strings.place2, pct: 30, color: 'var(--color-primary-dark)' },
-            { place: 3, label: strings.place3, pct: 20, color: 'var(--color-text-secondary)' },
+            { place: 2, label: strings.place2, pct: 30, color: 'var(--color-warning)' },
+            { place: 3, label: strings.place3, pct: 20, color: 'var(--factory-support)' },
         ];
     }
     return [
         { place: 1, label: strings.place1, pct: 50, color: 'var(--color-primary)' },
-        { place: 2, label: strings.place2, pct: 25, color: 'var(--color-primary-dark)' },
-        { place: 3, label: strings.place3, pct: 15, color: 'var(--color-text-secondary)' },
-        { place: 4, label: strings.place4, pct: 10, color: 'var(--color-warning)' },
+        { place: 2, label: strings.place2, pct: 25, color: 'var(--color-warning)' },
+        { place: 3, label: strings.place3, pct: 15, color: 'var(--factory-support)' },
+        { place: 4, label: strings.place4, pct: 10, color: 'var(--color-text-secondary)' },
     ];
 }
 
@@ -74,6 +75,7 @@ export default function PrizeSimulator({
     currency,
     maxTeams,
     registeredCount,
+    currentPoolCents,
     feeFormatted,
     strings,
 }: Props) {
@@ -93,7 +95,10 @@ export default function PrizeSimulator({
     );
     const splitAriaLabel = split.map((s) => `${s.label}: ${s.pct}%`).join(', ');
 
-    const currentPoolText = strings.currentPool;
+    const currentPoolText = strings.currentPool.replace(
+        '{amount}',
+        formatCurrency(currentPoolCents / 100, locale, currency)
+    );
     const currentText = strings.current;
 
     return (

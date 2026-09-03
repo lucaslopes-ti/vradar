@@ -5,6 +5,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { sql } from '@/lib/db';
 import { getChampionshipPricing } from '@/lib/pricing';
+import { applyPrizePoolShare } from '@/lib/round-robin';
 import { getChampionshipRegisterUrl, getChampionshipTeamsUrl } from '@/lib/championship-urls';
 import Countdown from './_components/Countdown';
 import PrizeSimulator from './_components/PrizeSimulator';
@@ -174,6 +175,7 @@ export default async function ChampionshipPage({ params }: { params: Promise<{ l
     // Mercado Pago championship checkout is BRL-only; keep the displayed fee
     // aligned with the amount sent by the registration API.
     const pricing = getChampionshipPricing('pt');
+    const currentPoolCents = applyPrizePoolShare(info.registered_count * pricing.amount);
     const slotsLeft = Math.max(0, info.max_teams - info.registered_count);
     const daysLeft = daysUntil(info.registration_closes_at);
     const tournamentDate = formatDate(info.starts_at, locale);
@@ -266,6 +268,7 @@ export default async function ChampionshipPage({ params }: { params: Promise<{ l
                             currency={pricing.currency}
                             maxTeams={info.max_teams}
                             registeredCount={info.registered_count}
+                            currentPoolCents={currentPoolCents}
                             feeFormatted={pricing.display}
                             strings={{
                                 simulatorLabel: t('prizes.simulatorLabel'),
@@ -273,7 +276,7 @@ export default async function ChampionshipPage({ params }: { params: Promise<{ l
                                 splitLabel: t('prizes.splitLabel'),
                                 note: t('prizes.note'),
                                 current: t('prizes.current', { count: info.registered_count }),
-                                currentPool: t('prizes.currentPool', { amount: pricing.display }),
+                                currentPool: String(t.raw('prizes.currentPool')),
                                 currentEmpty: t('prizes.currentEmpty'),
                                 fee: t('prizes.fee', { amount: pricing.display }),
                                 formula: t('prizes.formula'),

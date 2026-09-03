@@ -203,6 +203,16 @@
     box-shadow: var(--shadow-lg);
 }
 
+.splitCard:first-child {
+    padding: var(--space-xl);
+    border-top-width: 6px;
+    background: var(--color-surface-elevated);
+}
+
+.splitCard:first-child .splitPercent {
+    font-size: clamp(2.25rem, 5vw, 3rem);
+}
+
 .splitPlace {
     font-size: 0.8rem;
     font-weight: 700;
@@ -265,6 +275,10 @@
         grid-template-columns: repeat(2, 1fr);
     }
 
+    .splitCard:first-child {
+        grid-column: 1 / -1;
+    }
+
     .currentNote {
         flex-direction: row;
         justify-content: center;
@@ -275,11 +289,11 @@
 
 @media (min-width: 1024px) {
     .splitCards {
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(3, 1fr);
     }
 
     .splitCard:first-child {
-        transform: scale(1.02);
+        transform: scale(1.015);
     }
 
     .splitCard:first-child:hover {
