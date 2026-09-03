@@ -230,6 +230,16 @@
     color: var(--color-text-muted);
 }
 
+.bye {
+    margin-top: var(--space-md);
+    padding-top: var(--space-sm);
+    border-top: 1px dashed var(--color-border);
+    color: var(--color-primary);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: center;
+}
+
 @media (min-width: 640px) {
     .header {
         flex-direction: row;

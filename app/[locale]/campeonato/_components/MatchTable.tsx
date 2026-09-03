@@ -12,6 +12,7 @@ interface MatchTableStrings {
     labelLegend: string;
     labelExampleNote: string;
     labelRound: string;
+    labelBye: string;
     labelDecrease: string;
     labelIncrease: string;
 }
@@ -39,10 +40,12 @@ export default function MatchTable({ locale, maxExampleTeams, strings }: Props) 
     }, [matches]);
 
     const totalMatches = (teamCount * (teamCount - 1)) / 2;
-    const totalRounds = teamCount - 1;
+    // Odd-sized schedules include a dummy slot: each team gets one bye and
+    // the schedule therefore has N rounds rather than N - 1.
+    const totalRounds = rounds.length;
 
     const decrease = () => setTeamCount((c) => Math.max(4, c - 2));
-    const increase = () => setTeamCount((c) => Math.min(maxExampleTeams, c + 2));
+    const increase = () => setTeamCount((c) => Math.min(maxExampleTeams, c + 1));
 
     return (
         <div className={styles.wrapper}>
@@ -65,7 +68,7 @@ export default function MatchTable({ locale, maxExampleTeams, strings }: Props) 
                             type="range"
                             min={4}
                             max={maxExampleTeams}
-                            step={2}
+                            step={1}
                             value={teamCount}
                             onChange={(e) => setTeamCount(Number(e.target.value))}
                             className={styles.slider}
@@ -97,10 +100,16 @@ export default function MatchTable({ locale, maxExampleTeams, strings }: Props) 
 
             <div className={styles.tableScroll}>
                 <div className={styles.roundsTable}>
-                    {rounds.map(([roundNumber, roundMatches]) => (
+                    {rounds.map(([roundNumber, roundMatches]) => {
+                        const playedTeams = new Set(
+                            roundMatches.flatMap((match) => [match.team_a_id, match.team_b_id])
+                        );
+                        const byeTeams = teamIds.filter((teamId) => !playedTeams.has(teamId));
+
+                        return (
                         <div key={roundNumber} className={styles.roundColumn}>
                             <h3 className={styles.roundHeader}>
-                                {strings.labelRound}
+                                {strings.labelRound} {roundNumber}
                             </h3>
                             <ul className={styles.matchList}>
                                 {roundMatches.map((match, index) => (
@@ -117,8 +126,14 @@ export default function MatchTable({ locale, maxExampleTeams, strings }: Props) 
                                     </li>
                                 ))}
                             </ul>
+                            {byeTeams.length > 0 && (
+                                <p className={styles.bye}>
+                                    {strings.labelBye}: {byeTeams.map((teamId) => `${strings.labelTeamPrefix} ${teamId}`).join(', ')}
+                                </p>
+                            )}
                         </div>
-                    ))}
+                        );
+                    })}
                 </div>
             </div>
 

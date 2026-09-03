@@ -101,13 +101,13 @@ export async function sendVideoApprovedEmail(
                     ? `
                         <p>Hi, ${escapeHtml(playerName)}!</p>
                         <p>Your Libras verification video has been <strong>approved</strong> for ${escapeHtml(championshipName)}.</p>
-                        <p>As a bonus, your VRadar access is unlocked until <strong>${escapeHtml(formatDate(bonusExpiresAt))}</strong>.</p>
+                        <p>As a bonus, your VRadar Premium access is valid for the duration of the tournament, until <strong>${escapeHtml(formatDate(bonusExpiresAt))}</strong>.</p>
                         <p style="margin-bottom:0;">Good luck in the competition!</p>
                     `
                     : `
                         <p>Olá, ${escapeHtml(playerName)}!</p>
                         <p>Seu vídeo de verificação em Libras foi <strong>aprovado</strong> para o ${escapeHtml(championshipName)}.</p>
-                        <p>Como bônus, seu acesso VRadar está liberado até <strong>${escapeHtml(formatDate(bonusExpiresAt))}</strong>.</p>
+                        <p>Como bônus, seu acesso VRadar Premium é válido durante o torneio, até <strong>${escapeHtml(formatDate(bonusExpiresAt))}</strong>.</p>
                         <p style="margin-bottom:0;">Boa sorte na competição!</p>
                     `
             ),
@@ -223,7 +223,7 @@ export async function sendBonusGrantedEmail(
                     ? `
                         <p>Congratulations, ${escapeHtml(playerName)}!</p>
                         <p>For having your video approved for ${escapeHtml(championshipName)}, you earned a <strong>VRadar bonus</strong>.</p>
-                        <p>Your access is active until <strong>${escapeHtml(formatDate(expiresAt))}</strong>.</p>
+                        <p>Your Premium access is valid for the duration of the tournament, until <strong>${escapeHtml(formatDate(expiresAt))}</strong>.</p>
                         <p>To finish setting up your account, define your password:</p>
                         <p>${linkButton(setPasswordUrl, 'Set my password')}</p>
                         <p style="margin-bottom:0;">This link expires in 7 days.</p>
@@ -231,7 +231,7 @@ export async function sendBonusGrantedEmail(
                     : `
                         <p>Parabéns, ${escapeHtml(playerName)}!</p>
                         <p>Por ter seu vídeo aprovado no ${escapeHtml(championshipName)}, você ganhou o <strong>bônus VRadar</strong>.</p>
-                        <p>Seu acesso estará ativo até <strong>${escapeHtml(formatDate(expiresAt))}</strong>.</p>
+                        <p>Seu acesso Premium é válido durante o torneio, até <strong>${escapeHtml(formatDate(expiresAt))}</strong>.</p>
                         <p>Para concluir a criação da sua conta, defina sua senha:</p>
                         <p>${linkButton(setPasswordUrl, 'Definir minha senha')}</p>
                         <p style="margin-bottom:0;">Este link expira em 7 dias.</p>

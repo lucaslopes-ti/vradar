@@ -588,13 +588,15 @@
     },
     "bonus": {
       "title": "Bônus VRadar",
-      "text": "Todo jogador inscrito ganha VRadar Premium grátis durante o torneio + 30 dias extras para treinar depois.",
+      "text": "Todo jogador inscrito ganha VRadar Premium grátis durante o torneio.",
+      "requirementTitle": "Importante",
+      "requirementText": "Para receber o benefício, cada jogador do time precisa criar e manter sua própria conta VRadar e concluir seu cadastro na plataforma.",
       "cta": "Baixar o app"
     },
     "prizes": {
       "title": "Premiação",
       "subtitle": "Transparência total",
-      "formula": "Premiação = 85% das taxas de inscrição arrecadadas, dividida por posição",
+      "formula": "Premiação = 90% das taxas de inscrição arrecadadas, dividida por posição",
       "split3": {
         "first": "1º lugar",
         "second": "2º lugar",
@@ -646,11 +648,12 @@
       "matchesLabel": "Quantidade de times (exemplo)",
       "matchesCount": "partidas",
       "roundsCount": "rodadas",
-      "roundLabel": "Rodada {number}",
+      "roundLabel": "Rodada",
+      "byeLabel": "Folga",
       "teamPrefix": "Time",
       "decrease": "Diminuir",
       "increase": "Aumentar",
-      "legend": "Cada time enfrenta todos os outros uma vez. Sem eliminação — todas as partidas contam para a classificação final.",
+      "legend": "Cada time enfrenta todos os outros uma vez. Com um número ímpar de times, uma equipe folga por rodada. Sem eliminação — todas as partidas contam para a classificação final.",
       "exampleNote": "Exemplo interativo — no torneio vale a quantidade real de times inscritos.",
       "tiebreakers": {
         "title": "Critérios de desempate",

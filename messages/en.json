@@ -586,13 +586,15 @@
     },
     "bonus": {
       "title": "VRadar Bonus",
-      "text": "Every registered player gets free VRadar Premium during the tournament + 30 extra days to practice afterwards.",
+      "text": "Every registered player gets free VRadar Premium during the tournament.",
+      "requirementTitle": "Important",
+      "requirementText": "To receive the benefit, each player on the team must create and maintain their own VRadar account and complete their registration on the platform.",
       "cta": "Download the app"
     },
     "prizes": {
       "title": "Prizes",
       "subtitle": "Total transparency",
-      "formula": "Prize pool = 85% of collected entry fees, split by position",
+      "formula": "Prize pool = 90% of collected entry fees, split by position",
       "split3": {
         "first": "1st place",
         "second": "2nd place",
@@ -644,11 +646,12 @@
       "matchesLabel": "Number of teams (example)",
       "matchesCount": "matches",
       "roundsCount": "rounds",
-      "roundLabel": "Round {number}",
+      "roundLabel": "Round",
+      "byeLabel": "Bye",
       "teamPrefix": "Team",
       "decrease": "Decrease",
       "increase": "Increase",
-      "legend": "Every team faces every other team once. No elimination — all matches count toward the final standings.",
+      "legend": "Every team faces every other team once. With an odd number of teams, one team has a bye each round. No elimination — all matches count toward the final standings.",
       "exampleNote": "Interactive example — the real tournament uses the actual number of registered teams.",
       "tiebreakers": {
         "title": "Tiebreaker criteria",

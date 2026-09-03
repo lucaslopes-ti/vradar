@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { applyPrizePoolShare, splitPrizePool } from '@/lib/round-robin';
 import styles from './PrizeSimulator.module.css';
 
 interface PrizeSimulatorStrings {
@@ -77,10 +78,19 @@ export default function PrizeSimulator({
     strings,
 }: Props) {
     const [teamCount, setTeamCount] = useState(Math.max(registeredCount, 8));
-    const prizePoolPerTeamCents = Math.round(feeAmountCents * 0.85); // 85% to prize pool
-    const pool = (teamCount * prizePoolPerTeamCents) / 100;
+    const poolCents = applyPrizePoolShare(teamCount * feeAmountCents);
+    const pool = poolCents / 100;
 
     const split = useMemo(() => getSplit(teamCount, strings), [teamCount, strings]);
+    const prizeAmounts = useMemo(
+        () => new Map(
+            splitPrizePool(
+                poolCents,
+                split.map(({ place, pct }) => ({ position: place, pct }))
+            ).map(({ position, amount_cents }) => [position, amount_cents])
+        ),
+        [poolCents, split]
+    );
     const splitAriaLabel = split.map((s) => `${s.label}: ${s.pct}%`).join(', ');
 
     const currentPoolText = strings.currentPool;
@@ -155,7 +165,11 @@ export default function PrizeSimulator({
                             <div className={styles.splitPlace}>{entry.label}</div>
                             <div className={styles.splitPercent}>{entry.pct}%</div>
                             <div className={styles.splitValue}>
-                                {formatCurrency((pool * entry.pct) / 100, locale, currency)}
+                                {formatCurrency(
+                                    (prizeAmounts.get(entry.place) ?? 0) / 100,
+                                    locale,
+                                    currency
+                                )}
                             </div>
                         </div>
                     ))}

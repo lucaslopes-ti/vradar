@@ -170,7 +170,7 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
                     INSERT INTO vradar_bonuses (user_id, championship_id, team_player_id, source, expires_at)
                     SELECT ${userId}, ${video.championship_id}, ${video.player_id}, 'championship',
                            (SELECT COALESCE(ends_at, created_at + INTERVAL '90 days')
-                            FROM championships WHERE id = ${video.championship_id}) + INTERVAL '30 days'
+                            FROM championships WHERE id = ${video.championship_id})
                     WHERE EXISTS (SELECT 1 FROM team_videos WHERE id = ${videoId} AND status = 'approved')
                     ON CONFLICT (user_id, championship_id, team_player_id)
                     DO UPDATE SET expires_at = EXCLUDED.expires_at, revoked_at = NULL

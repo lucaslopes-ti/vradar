@@ -38,6 +38,7 @@ export interface PrizePoolChampionship {
 }
 
 export interface PrizePoolResult {
+    /** Net prize pool (90% of paid fees), in whole cents. */
     pool_cents: number;
     currency: 'brl';
     teams_paid: number;
@@ -180,13 +181,106 @@ const PLACE_KEYS: Record<string, 1 | 2 | 3 | 4> = {
 };
 
 /**
+ * Share of effectively paid fees that funds the prize pool.
+ *
+ * Official rule: only 90% of paid fees compose the prize; the remaining 10%
+ * is the platform's cut. Expressed in basis points (9000 bp = 90%) so the
+ * rule can be shared without floating-point drift.
+ */
+export const PRIZE_POOL_SHARE_BPS = 9000;
+
+/**
+ * Net prize pool from gross paid fees.
+ *
+ * Applies {@link PRIZE_POOL_SHARE_BPS} and rounds once to whole cents
+ * (floor), so the pool never exceeds 90% of what was actually paid.
+ *
+ * @param grossCents Sum of `amount_paid_cents` across paid teams.
+ * @returns Net pool in whole cents.
+ */
+export function applyPrizePoolShare(grossCents: number): number {
+    return Math.floor((grossCents * PRIZE_POOL_SHARE_BPS) / 10000);
+}
+
+export interface PrizeSplitInput {
+    position: number;
+    pct: number;
+}
+
+export interface PrizeSplitEntry {
+    position: number;
+    amount_cents: number;
+}
+
+/**
+ * Split a net pool (whole cents) across positions by percentage using the
+ * largest-remainder method.
+ *
+ * Pure and deterministic: the input is never mutated, ties in fractional
+ * remainders are broken by lower position first, and the returned amounts are
+ * whole cents that always sum exactly to `poolCents`.
+ *
+ * @param poolCents   Net pool in whole cents (non-negative).
+ * @param percentages Per-position percentages in percent units (e.g. 60 = 60%).
+ * @returns Per-position whole-cent amounts, sorted by position ascending.
+ */
+export function splitPrizePool(
+    poolCents: number,
+    percentages: PrizeSplitInput[]
+): PrizeSplitEntry[] {
+    const entries = percentages
+        .map((e) => ({ position: e.position, pct: Number(e.pct) }))
+        .sort((a, b) => a.position - b.position);
+
+    if (entries.length === 0) return [];
+
+    const allocated = entries.map((e) => {
+        const exact = (poolCents * e.pct) / 100;
+        return { ...e, exact, amount_cents: Math.floor(exact) };
+    });
+
+    let remainder = poolCents - allocated.reduce((sum, a) => sum + a.amount_cents, 0);
+
+    if (remainder > 0) {
+        // Hand leftover cents to the positions with the largest fractional
+        // remainders; ties go to the lower position (stable sort).
+        const byFraction = [...allocated].sort(
+            (a, b) => b.exact - b.amount_cents - (a.exact - a.amount_cents)
+        );
+        let i = 0;
+        while (remainder > 0) {
+            byFraction[i % byFraction.length].amount_cents += 1;
+            remainder -= 1;
+            i += 1;
+        }
+    } else if (remainder < 0) {
+        // Over-allocated (percentages sum above 100): take cents back from the
+        // largest amounts; ties go to the lower position (stable sort).
+        const byAmount = [...allocated].sort((a, b) => b.amount_cents - a.amount_cents);
+        let i = 0;
+        while (remainder < 0) {
+            const target = byAmount[i % byAmount.length];
+            if (target.amount_cents > 0) {
+                target.amount_cents -= 1;
+                remainder += 1;
+            }
+            i += 1;
+        }
+    }
+
+    return allocated.map((a) => ({ position: a.position, amount_cents: a.amount_cents }));
+}
+
+/**
  * Compute the prize pool from the teams that actually paid and split it
  * according to the championship's configured percentages.
  *
- * - `pool_cents` is the sum of every paid team's `amount_paid_cents`.
+ * - `pool_cents` is the net pool: 90% of the sum of every paid team's
+ *   `amount_paid_cents` (see {@link applyPrizePoolShare}).
  * - If `teams_paid >= split_threshold` the top-4 split applies, otherwise top-3.
- * - Split keys are the JSONB labels `first`/`second`/`third`/`fourth`; each
- *   place amount is rounded to whole cents.
+ * - Split keys are the JSONB labels `first`/`second`/`third`/`fourth`.
+ * - Per-place amounts are rounded to whole cents and always sum exactly to
+ *   `pool_cents` (largest-remainder allocation via {@link splitPrizePool}).
  *
  * @param paidTeams    Teams that completed payment (with `amount_paid_cents`).
  * @param championship Championship prize configuration (JSONB splits + threshold).
@@ -196,7 +290,8 @@ export function computePrizePool(
     paidTeams: PrizePoolTeam[],
     championship: PrizePoolChampionship
 ): PrizePoolResult {
-    const pool_cents = paidTeams.reduce((sum, t) => sum + (t.amount_paid_cents ?? 0), 0);
+    const gross_cents = paidTeams.reduce((sum, t) => sum + (t.amount_paid_cents ?? 0), 0);
+    const pool_cents = applyPrizePoolShare(gross_cents);
     const teams_paid = paidTeams.length;
     const split_used: 'top3' | 'top4' =
         teams_paid >= championship.split_threshold ? 'top4' : 'top3';
@@ -204,20 +299,22 @@ export function computePrizePool(
     const split =
         split_used === 'top4' ? championship.premium_split_top4 : championship.premium_split_top3;
 
-    const places = Object.entries(split)
+    const percentages = Object.entries(split)
         .map(([key, pct]) => {
             const place = PLACE_KEYS[key];
             if (place === undefined) return null;
-            return {
-                place,
-                pct: Number(pct),
-                amount_cents: Math.round((pool_cents * Number(pct)) / 100),
-            };
+            return { position: place, pct: Number(pct) };
         })
-        .filter(
-            (x): x is { place: 1 | 2 | 3 | 4; pct: number; amount_cents: number } => x !== null
-        )
-        .sort((a, b) => a.place - b.place);
+        .filter((x): x is { position: 1 | 2 | 3 | 4; pct: number } => x !== null);
+
+    const splitEntries = splitPrizePool(pool_cents, percentages);
+    const pctByPosition = new Map<number, number>(percentages.map((p) => [p.position, p.pct]));
+
+    const places = splitEntries.map((entry) => ({
+        place: entry.position as 1 | 2 | 3 | 4,
+        pct: pctByPosition.get(entry.position) ?? 0,
+        amount_cents: entry.amount_cents,
+    }));
 
     return {
         pool_cents,

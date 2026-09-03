@@ -199,6 +199,22 @@ describe('POST /api/admin/championship/videos/[videoId]/decision — approve', (
         expect(mockSendVideoApproved).toHaveBeenCalledTimes(1);
     });
 
+    it('grants the bonus expiring exactly at championship.ends_at (no +30 days)', async () => {
+        queueApproveWithEmailFlow();
+
+        await videoDecision(decisionRequest('approve'), { params: Promise.resolve({ videoId: '7' }) });
+
+        const bonusCall = mockDb.mock.calls.find((call) =>
+            sqlText(call).includes('INSERT INTO vradar_bonuses')
+        );
+        expect(bonusCall).toBeDefined();
+        const bonusSql = sqlText(bonusCall!);
+        // Expiry comes straight from the championship end date (fallback only when ends_at is NULL).
+        expect(bonusSql).toContain("COALESCE(ends_at, created_at + INTERVAL '90 days')");
+        // No extra days are added on top of ends_at.
+        expect(bonusSql).not.toContain("+ INTERVAL '30 days'");
+    });
+
     it('returns 409 when the video is no longer pending', async () => {
         mockDb.mockResolvedValueOnce([videoRow()]); // tx[0] SELECT video + relations (first transaction)
         mockSql.mockResolvedValueOnce([captainRow()]); // SELECT captain

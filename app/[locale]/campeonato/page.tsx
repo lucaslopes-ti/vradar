@@ -236,6 +236,13 @@ export default async function ChampionshipPage({ params }: { params: Promise<{ l
                             <div className={styles.bonusContent}>
                                 <h2 id="bonus-title" className={styles.bonusTitle}>{t('bonus.title')}</h2>
                                 <p className={styles.bonusText}>{t('bonus.text')}</p>
+                                <div className={styles.bonusAlert} role="note" aria-labelledby="bonus-requirement-title">
+                                    <span className={styles.bonusAlertIcon} aria-hidden="true">!</span>
+                                    <div>
+                                        <h3 id="bonus-requirement-title" className={styles.bonusAlertTitle}>{t('bonus.requirementTitle')}</h3>
+                                        <p className={styles.bonusAlertText}>{t('bonus.requirementText')}</p>
+                                    </div>
+                                </div>
                             </div>
                             <Link href={`/${locale}/#pricing`} className={styles.bonusCta}>
                                 <span aria-hidden="true">📱</span>
@@ -299,7 +306,8 @@ export default async function ChampionshipPage({ params }: { params: Promise<{ l
                                 labelTeamPrefix: t('format.teamPrefix'),
                                 labelLegend: t('format.legend'),
                                 labelExampleNote: t('format.exampleNote'),
-                                labelRound: t('format.roundLabel', { number: 1 }),
+                                labelRound: t('format.roundLabel'),
+                                labelBye: t('format.byeLabel'),
                                 labelDecrease: t('format.decrease'),
                                 labelIncrease: t('format.increase'),
                             }}
