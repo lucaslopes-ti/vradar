@@ -13,10 +13,6 @@ interface MatchTableStrings {
     semiLabel: string;
     thirdPlaceLabel: string;
     grandFinalLabel: string;
-    technicalBreakLabel: string;
-    pickBanNote: string;
-    grandFinalPrepNote: string;
-    fifteenMinutes: string;
     md1: string;
     md3: string;
     firstPlace: string;
@@ -124,7 +120,8 @@ export default function MatchTable({ strings }: Props) {
                     </div>
                 </div>
 
-                <div className={styles.bracket}>
+                <div className={styles.bracketViewport} tabIndex={0} role="region" aria-label={strings.finalsTitle}>
+                  <div className={styles.bracket}>
                     <section className={styles.bracketRound} aria-labelledby="semifinals-round-title">
                         <h4 id="semifinals-round-title" className={styles.roundTitle}>
                             {strings.semiLabel} 1 · {strings.semiLabel} 2
@@ -149,22 +146,6 @@ export default function MatchTable({ strings }: Props) {
                         </ul>
                     </section>
 
-                    <section className={`${styles.bracketRound} ${styles.routeRound}`} aria-label={`${strings.loser} / ${strings.winner}`}>
-                        <h4 className={styles.roundTitle}>↳ {strings.loser} · ↗ {strings.winner}</h4>
-                        <ul className={styles.routeList} aria-hidden="true">
-                            <li className={`${styles.routeLane} ${styles.loserLane}`}>
-                                <span className={styles.routeLabel}>{strings.loser}</span>
-                                <span className={styles.routeNode}>{strings.semiLabel} 1</span>
-                                <span className={styles.routeNode}>{strings.semiLabel} 2</span>
-                            </li>
-                            <li className={`${styles.routeLane} ${styles.winnerLane}`}>
-                                <span className={styles.routeLabel}>{strings.winner}</span>
-                                <span className={styles.routeNode}>{strings.semiLabel} 1</span>
-                                <span className={styles.routeNode}>{strings.semiLabel} 2</span>
-                            </li>
-                        </ul>
-                    </section>
-
                     <section className={styles.bracketRound} aria-labelledby="decisions-round-title">
                         <h4 id="decisions-round-title" className={styles.roundTitle}>
                             {strings.thirdPlaceLabel} · {strings.grandFinalLabel}
@@ -184,7 +165,7 @@ export default function MatchTable({ strings }: Props) {
                                     <p className={styles.finalNote}>{strings.definesThird}</p>
                                 </article>
                             </li>
-                            <li className={`${styles.bracketItem} ${styles.grandFinalItem}`}>
+                            <li className={styles.bracketItem}>
                                 <article className={`${styles.bracketMatch} ${styles.grandFinal}`}>
                                     <div className={styles.finalMeta}>
                                         <strong>{strings.grandFinalLabel}</strong>
@@ -199,6 +180,7 @@ export default function MatchTable({ strings }: Props) {
                             </li>
                         </ul>
                     </section>
+                  </div>
                 </div>
             </div>
         </div>
