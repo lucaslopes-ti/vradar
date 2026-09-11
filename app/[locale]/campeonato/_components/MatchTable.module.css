@@ -25,10 +25,12 @@
 .vs { color: var(--color-primary); font-size: 1.1rem; font-weight: 800; text-align: center; }
 .legend { margin: 0; padding: var(--space-lg); color: var(--color-text-secondary); line-height: 1.65; background: var(--color-surface); border-left: 3px solid var(--color-primary); border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
 .finalsSection { display: flex; flex-direction: column; gap: var(--space-lg); padding-top: var(--space-md); }
-.finalsBracket { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 160px minmax(0, 1fr); gap: var(--space-lg); align-items: stretch; }
-.semifinals, .finalPath { position: relative; z-index: 1; display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); list-style: none; margin: 0; padding: 0; }
-.semifinals { grid-column: 1; }
-.finalPath { grid-column: 3; }
+/* Layout adapted from Responsive Tournament Bracket by Jakub Hájek (MIT). */
+.bracketColumns { display: grid; grid-template-columns: minmax(0, 1fr) 160px minmax(0, 1fr); gap: var(--space-lg); align-items: stretch; }
+.bracketRound { min-width: 0; display: flex; flex-direction: column; gap: var(--space-md); }
+.roundTitle { margin: 0; color: var(--color-text-muted); font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.roundMatches { min-width: 0; flex: 1; display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); list-style: none; margin: 0; padding: 0; }
+.decisions { grid-template-rows: repeat(2, minmax(0, 1fr)); }
 .finalCard { min-width: 0; padding: var(--space-lg); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); }
 .finalCard { box-shadow: var(--shadow-sm); }
 .finalCard:hover { border-color: var(--color-primary); box-shadow: var(--shadow-glow); }
@@ -40,7 +42,8 @@
 .finalTeams span:last-child { text-align: left; }
 .finalNote { margin: var(--space-md) 0 0; color: var(--color-text-secondary); font-size: .8rem; line-height: 1.45; }
 .grandFinal { border-color: var(--color-primary); box-shadow: var(--shadow-glow); }
-.bracketConnector { grid-column: 2; grid-row: 1; align-self: stretch; z-index: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.connectorColumn { min-width: 0; align-self: stretch; display: flex; flex-direction: column; }
+.bracketConnector { flex: 1; width: 100%; min-height: 0; overflow: visible; pointer-events: none; }
 .bracketConnector path { fill: none; stroke-width: .7; vector-effect: non-scaling-stroke; }
 .bracketConnector marker path { fill: var(--color-primary); stroke: none; }
 .loserFlow { stroke: var(--color-warning); }
@@ -52,15 +55,11 @@
     .matchGroup { margin-left: auto; font-size: .68rem; }
     .matchTeams { gap: var(--space-xs); }
     .team { font-size: .88rem; }
-    .finalsBracket { display: flex; flex-direction: column; gap: var(--space-md); align-items: stretch; }
-    .semifinals, .finalPath { display: contents; }
-    .bracketConnector { display: none; }
+    .bracketColumns { display: flex; flex-direction: column; gap: var(--space-xl); }
+    .connectorColumn { display: none; }
     .finalCard { border-radius: var(--radius-lg); }
-    .finalCard { order: 1; }
-    .semifinals .finalCard:nth-child(2) { order: 2; }
-    .finalPath .finalCard { order: 3; }
-    .grandFinal { order: 4 !important; }
     .finalMeta { align-items: flex-start; flex-direction: column; gap: var(--space-xs); }
     .finalMeta span { font-size: .75rem; }
     .finalTeams { font-size: .84rem; }
+    .roundMatches { gap: var(--space-md); }
 }
