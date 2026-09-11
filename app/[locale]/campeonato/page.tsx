@@ -75,7 +75,7 @@ async function getChampionshipInfo(): Promise<ChampionshipInfo> {
         registration_closes_at: null,
         max_teams: 32,
         prize_pool: null,
-        format: 'Round-robin',
+        format: 'Group stage',
         rules_url: null,
         registered_count: 0,
     };
@@ -300,19 +300,31 @@ export default async function ChampionshipPage({ params }: { params: Promise<{ l
                         </div>
 
                         <MatchTable
-                            locale={locale}
-                            maxExampleTeams={16}
                             strings={{
-                                labelTitle: t('format.matchesLabel'),
-                                labelRounds: t('format.roundsCount'),
-                                labelMatches: t('format.matchesCount'),
-                                labelTeamPrefix: t('format.teamPrefix'),
-                                labelLegend: t('format.legend'),
-                                labelExampleNote: t('format.exampleNote'),
-                                labelRound: t('format.roundLabel'),
-                                labelBye: t('format.byeLabel'),
-                                labelDecrease: t('format.decrease'),
-                                labelIncrease: t('format.increase'),
+                                groupsTitle: t('format.groupsTitle'),
+                                groupLabel: t('format.groupLabel'),
+                                matchesTitle: t('format.matchesTitle'),
+                                saturdayLabel: t('format.saturdayLabel'),
+                                groupStageLabel: t('format.groupStageLabel'),
+                                matchLabel: t('format.matchLabel'),
+                                formatNote: t('format.formatNote'),
+                                sundayLabel: t('format.sundayLabel'),
+                                finalsTitle: t('format.finalsTitle'),
+                                semiLabel: t('format.semiLabel'),
+                                thirdPlaceLabel: t('format.thirdPlaceLabel'),
+                                grandFinalLabel: t('format.grandFinalLabel'),
+                                technicalBreakLabel: t('format.technicalBreakLabel'),
+                                pickBanNote: t('format.pickBanNote'),
+                                grandFinalPrepNote: t('format.grandFinalPrepNote'),
+                                fifteenMinutes: t('format.fifteenMinutes'),
+                                md1: t('format.md1'),
+                                md3: t('format.md3'),
+                                firstPlace: t('format.firstPlace'),
+                                secondPlace: t('format.secondPlace'),
+                                winner: t('format.winner'),
+                                loser: t('format.loser'),
+                                goesToFinal: t('format.goesToFinal'),
+                                definesThird: t('format.definesThird'),
                             }}
                         />
 

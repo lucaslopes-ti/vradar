@@ -583,7 +583,7 @@
       "ctaRegister": "Inscrever meu time",
       "ctaTeams": "Ver times inscritos",
       "countdown": "Inscrições encerram em {days, plural, one {# dia} other {# dias}}",
-      "tournamentDate": "Dia 12 Fase de Grupos • Dia 13 Finais",
+      "tournamentDate": "Sábado 12/09/2026 · Domingo 13/09/2026",
       "slots": "{count} vagas restantes"
     },
     "bonus": {
@@ -637,28 +637,36 @@
     },
     "format": {
       "title": "Formato",
-      "name": "Round-robin",
-      "subtitle": "Round-robin: todos jogam contra todos",
-      "description": "Formato justo: todos jogam contra todos, e a classificação final é decidida por vitórias e desempates.",
-      "formula": "N times = N(N-1) / 2 partidas",
-      "examples": {
-        "8": "8 times = 28 partidas",
-        "16": "16 times = 120 partidas"
-      },
-      "matchesLabel": "Quantidade de times (exemplo)",
-      "matchesCount": "partidas",
-      "roundsCount": "rodadas",
-      "roundLabel": "Rodada",
-      "byeLabel": "Folga",
-      "teamPrefix": "Time",
-      "decrease": "Diminuir",
-      "increase": "Aumentar",
-      "legend": "Cada time enfrenta todos os outros uma vez. Com um número ímpar de times, uma equipe folga por rodada. Sem eliminação — todas as partidas contam para a classificação final.",
-      "exampleNote": "Exemplo interativo — no torneio vale a quantidade real de times inscritos.",
+      "subtitle": "Seis equipes · dois grupos",
+      "description": "A fase de grupos tem dois grupos de três equipes. Dentro de cada grupo, todos jogam uma vez contra cada adversário: duas partidas por equipe.",
+      "groupsTitle": "Equipes classificadas",
+      "groupLabel": "Grupo",
+      "matchesTitle": "Programação oficial",
+      "saturdayLabel": "Sábado",
+      "groupStageLabel": "Fase de grupos",
+      "matchLabel": "confronto",
+      "formatNote": "A classificação é definida por vitórias. Em caso de empate, valem os critérios de desempate oficiais: confronto direto, diferença de mapas, diferença total de rounds e seed inicial definida pela organização.",
+      "sundayLabel": "Domingo · 13/09/2026",
+      "finalsTitle": "Fase eliminatória",
+      "semiLabel": "Semifinal",
+      "thirdPlaceLabel": "Disputa de 3º Lugar",
+      "grandFinalLabel": "Grande Final",
+      "technicalBreakLabel": "Intervalo técnico",
+      "pickBanNote": "Preparação Pick/Ban MD3",
+      "grandFinalPrepNote": "Preparação Grande Final",
+      "fifteenMinutes": "15 min",
+      "md1": "MD1",
+      "md3": "MD3",
+      "firstPlace": "1º Lugar",
+      "secondPlace": "2º Lugar",
+      "winner": "Vencedor",
+      "loser": "Perdedor",
+      "goesToFinal": "Vencedor vai para a Final",
+      "definesThird": "Define o 3º colocado",
       "tiebreakers": {
         "title": "Critérios de desempate",
         "items": [
-          "Confronto direto entre os times empatados",
+          "Confronto direto entre as equipes empatadas",
           "Diferença de mapas vencidos e perdidos",
           "Diferença total de rounds",
           "Seed inicial definido pela organização"
@@ -730,12 +738,12 @@
           "text": "Tabela publicada e regras finais confirmadas."
         },
         {
-          "title": "Dia 12: Fase de Grupo",
-          "text": "Primeiras rodadas com os confrontos de todos contra todos."
+          "title": "Sábado: Fase de Grupos",
+          "text": "Sábado: seis partidas da fase de grupos, divididas entre os Grupos A e B."
         },
         {
-          "title": "Dia 13: Finalistas",
-          "text": "Finais, definição dos campeões e premiação."
+          "title": "Domingo 13/09/2026: Fase eliminatória",
+          "text": "Semifinais, disputa de 3º lugar e Grande Final, com intervalos técnicos entre as partidas."
         }
       ]
     },
@@ -760,7 +768,7 @@
         },
         {
           "question": "Qual é o formato do campeonato?",
-          "answer": "Round-robin: todos os times jogam contra todos uma vez. A premiação é dividida de forma transparente entre as melhores colocações."
+          "answer": "São dois grupos de três equipes. Dentro de cada grupo, todos jogam uma vez contra cada adversário, totalizando duas partidas por equipe. A classificação considera vitórias e os critérios oficiais de desempate."
         },
         {
           "question": "Como funciona a premiação?",

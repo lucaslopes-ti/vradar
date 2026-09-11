@@ -582,7 +582,7 @@
       "ctaRegister": "Register my team",
       "ctaTeams": "View registered teams",
       "countdown": "Registration closes in {days, plural, one {# day} other {# days}}",
-      "tournamentDate": "Day 12 Group Stage • Day 13 Finals"
+      "tournamentDate": "Saturday 12/09/2026 · Sunday 13/09/2026"
     },
     "bonus": {
       "title": "VRadar Bonus",
@@ -635,24 +635,32 @@
     },
     "format": {
       "title": "Format",
-      "name": "Round-robin",
-      "subtitle": "Round-robin: everyone plays everyone",
-      "description": "Fair format: everyone plays everyone, and the final standings are decided by wins and tiebreakers.",
-      "formula": "N teams = N(N-1) / 2 matches",
-      "examples": {
-        "8": "8 teams = 28 matches",
-        "16": "16 teams = 120 matches"
-      },
-      "matchesLabel": "Number of teams (example)",
-      "matchesCount": "matches",
-      "roundsCount": "rounds",
-      "roundLabel": "Round",
-      "byeLabel": "Bye",
-      "teamPrefix": "Team",
-      "decrease": "Decrease",
-      "increase": "Increase",
-      "legend": "Every team faces every other team once. With an odd number of teams, one team has a bye each round. No elimination — all matches count toward the final standings.",
-      "exampleNote": "Interactive example — the real tournament uses the actual number of registered teams.",
+      "subtitle": "Six teams · two groups",
+      "description": "The group stage has two groups of three teams. Within each group, everyone plays each opponent once: two matches per team.",
+      "groupsTitle": "Confirmed teams",
+      "groupLabel": "Group",
+      "matchesTitle": "Official schedule",
+      "saturdayLabel": "Saturday",
+      "groupStageLabel": "Group stage",
+      "matchLabel": "matchup",
+      "formatNote": "Standings are decided by wins. In case of a tie, the official tiebreakers apply: head-to-head result, map difference, total round difference, and the initial seed set by the organization.",
+      "sundayLabel": "Sunday · 13/09/2026",
+      "finalsTitle": "Knockout stage",
+      "semiLabel": "Semifinal",
+      "thirdPlaceLabel": "3rd-place match",
+      "grandFinalLabel": "Grand Final",
+      "technicalBreakLabel": "Technical break",
+      "pickBanNote": "Pick/Ban preparation MD3",
+      "grandFinalPrepNote": "Grand Final preparation",
+      "fifteenMinutes": "15 min",
+      "md1": "MD1",
+      "md3": "MD3",
+      "firstPlace": "1st place",
+      "secondPlace": "2nd place",
+      "winner": "Winner",
+      "loser": "Loser",
+      "goesToFinal": "Winner advances to the Final",
+      "definesThird": "Determines 3rd place",
       "tiebreakers": {
         "title": "Tiebreaker criteria",
         "items": [
@@ -728,12 +736,12 @@
           "text": "Bracket published and final rules confirmed."
         },
         {
-          "title": "Day 12: Group Stage",
-          "text": "First rounds with round-robin matches."
+          "title": "Saturday: Group Stage",
+          "text": "Saturday: six group-stage matches across Groups A and B."
         },
         {
-          "title": "Day 13: Finals",
-          "text": "Finals, deciding the champions and prizes."
+          "title": "Sunday 13/09/2026: Knockout Stage",
+          "text": "Semifinals, the 3rd-place match, and the Grand Final, with technical breaks between matches."
         }
       ]
     },
@@ -758,7 +766,7 @@
         },
         {
           "question": "What is the tournament format?",
-          "answer": "Round-robin: every team plays every other team once. Prizes are distributed transparently among the top placements."
+          "answer": "There are two groups of three teams. Within each group, everyone plays each opponent once, for two matches per team. Standings use wins and the official tiebreaker criteria."
         },
         {
           "question": "How do prizes work?",
