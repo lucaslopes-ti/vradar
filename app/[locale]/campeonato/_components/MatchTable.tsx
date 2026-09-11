@@ -124,73 +124,80 @@ export default function MatchTable({ strings }: Props) {
                     </div>
                 </div>
 
-                <div className={styles.bracketColumns}>
+                <div className={styles.bracket}>
                     <section className={styles.bracketRound} aria-labelledby="semifinals-round-title">
                         <h4 id="semifinals-round-title" className={styles.roundTitle}>
                             {strings.semiLabel} 1 · {strings.semiLabel} 2
                         </h4>
-                        <ol className={styles.roundMatches} aria-label={strings.finalsTitle}>
+                        <ul className={`${styles.bracketList} ${styles.semifinalList}`} aria-label={strings.finalsTitle}>
                             {semiMatches.map((match) => (
-                                <li key={match.title} className={styles.finalCard}>
-                                    <div className={styles.finalMeta}>
-                                        <strong>{match.title}</strong>
-                                        <span>{match.time} · {match.format}</span>
-                                    </div>
-                                    <div className={styles.finalTeams}>
-                                        <span>{match.teamA}</span>
-                                        <span className={styles.vs} aria-label={strings.matchLabel}>×</span>
-                                        <span>{match.teamB}</span>
-                                    </div>
-                                    <p className={styles.finalNote}>{match.note}</p>
+                                <li key={match.title} className={styles.bracketItem}>
+                                    <article className={styles.bracketMatch}>
+                                        <div className={styles.finalMeta}>
+                                            <strong>{match.title}</strong>
+                                            <span>{match.time} · {match.format}</span>
+                                        </div>
+                                        <div className={styles.finalTeams}>
+                                            <span>{match.teamA}</span>
+                                            <span className={styles.vs} aria-label={strings.matchLabel}>×</span>
+                                            <span>{match.teamB}</span>
+                                        </div>
+                                        <p className={styles.finalNote}>{match.note}</p>
+                                    </article>
                                 </li>
                             ))}
-                        </ol>
+                        </ul>
                     </section>
 
-                    <div className={styles.connectorColumn} aria-hidden="true">
-                        <span className={styles.roundTitle}>&nbsp;</span>
-                        <svg className={styles.bracketConnector} viewBox="-24 0 148 100" preserveAspectRatio="none">
-                            <defs>
-                                <marker id="bracket-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
-                                    <path d="M0,0 L6,3 L0,6 Z" />
-                                </marker>
-                            </defs>
-                            <path className={styles.loserFlow} d="M-40 25 H38 C48 25 48 12 58 12 H148" markerEnd="url(#bracket-arrow)" />
-                            <path className={styles.loserFlow} d="M-40 75 H38 C48 75 48 12 58 12 H148" markerEnd="url(#bracket-arrow)" />
-                            <path className={styles.winnerFlow} d="M-40 25 H34 C44 25 44 88 58 88 H148" markerEnd="url(#bracket-arrow)" />
-                            <path className={styles.winnerFlow} d="M-40 75 H148" markerEnd="url(#bracket-arrow)" />
-                        </svg>
-                    </div>
+                    <section className={`${styles.bracketRound} ${styles.routeRound}`} aria-label={`${strings.loser} / ${strings.winner}`}>
+                        <h4 className={styles.roundTitle}>↳ {strings.loser} · ↗ {strings.winner}</h4>
+                        <ul className={styles.routeList} aria-hidden="true">
+                            <li className={`${styles.routeLane} ${styles.loserLane}`}>
+                                <span className={styles.routeLabel}>{strings.loser}</span>
+                                <span className={styles.routeNode}>{strings.semiLabel} 1</span>
+                                <span className={styles.routeNode}>{strings.semiLabel} 2</span>
+                            </li>
+                            <li className={`${styles.routeLane} ${styles.winnerLane}`}>
+                                <span className={styles.routeLabel}>{strings.winner}</span>
+                                <span className={styles.routeNode}>{strings.semiLabel} 1</span>
+                                <span className={styles.routeNode}>{strings.semiLabel} 2</span>
+                            </li>
+                        </ul>
+                    </section>
 
                     <section className={styles.bracketRound} aria-labelledby="decisions-round-title">
                         <h4 id="decisions-round-title" className={styles.roundTitle}>
                             {strings.thirdPlaceLabel} · {strings.grandFinalLabel}
                         </h4>
-                        <ol className={`${styles.roundMatches} ${styles.decisions}`}>
-                            <li className={styles.finalCard}>
-                                <div className={styles.finalMeta}>
-                                    <strong>{strings.thirdPlaceLabel}</strong>
-                                    <span>18h45 · {strings.md3}</span>
-                                </div>
-                                <div className={styles.finalTeams}>
-                                    <span>{strings.loser} {strings.semiLabel} 1</span>
-                                    <span className={styles.vs} aria-label={strings.matchLabel}>×</span>
-                                    <span>{strings.loser} {strings.semiLabel} 2</span>
-                                </div>
-                                <p className={styles.finalNote}>{strings.definesThird}</p>
+                        <ul className={`${styles.bracketList} ${styles.decisionList}`}>
+                            <li className={styles.bracketItem}>
+                                <article className={styles.bracketMatch}>
+                                    <div className={styles.finalMeta}>
+                                        <strong>{strings.thirdPlaceLabel}</strong>
+                                        <span>18h45 · {strings.md3}</span>
+                                    </div>
+                                    <div className={styles.finalTeams}>
+                                        <span>{strings.loser} {strings.semiLabel} 1</span>
+                                        <span className={styles.vs} aria-label={strings.matchLabel}>×</span>
+                                        <span>{strings.loser} {strings.semiLabel} 2</span>
+                                    </div>
+                                    <p className={styles.finalNote}>{strings.definesThird}</p>
+                                </article>
                             </li>
-                            <li className={`${styles.finalCard} ${styles.grandFinal}`}>
-                                <div className={styles.finalMeta}>
-                                    <strong>{strings.grandFinalLabel}</strong>
-                                    <span>21h00 · {strings.md3}</span>
-                                </div>
-                                <div className={styles.finalTeams}>
-                                    <span>{strings.winner} {strings.semiLabel} 1</span>
-                                    <span className={styles.vs} aria-label={strings.matchLabel}>×</span>
-                                    <span>{strings.winner} {strings.semiLabel} 2</span>
-                                </div>
+                            <li className={`${styles.bracketItem} ${styles.grandFinalItem}`}>
+                                <article className={`${styles.bracketMatch} ${styles.grandFinal}`}>
+                                    <div className={styles.finalMeta}>
+                                        <strong>{strings.grandFinalLabel}</strong>
+                                        <span>21h00 · {strings.md3}</span>
+                                    </div>
+                                    <div className={styles.finalTeams}>
+                                        <span>{strings.winner} {strings.semiLabel} 1</span>
+                                        <span className={styles.vs} aria-label={strings.matchLabel}>×</span>
+                                        <span>{strings.winner} {strings.semiLabel} 2</span>
+                                    </div>
+                                </article>
                             </li>
-                        </ol>
+                        </ul>
                     </section>
                 </div>
             </div>

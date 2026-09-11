@@ -25,15 +25,17 @@
 .vs { color: var(--color-primary); font-size: 1.1rem; font-weight: 800; text-align: center; }
 .legend { margin: 0; padding: var(--space-lg); color: var(--color-text-secondary); line-height: 1.65; background: var(--color-surface); border-left: 3px solid var(--color-primary); border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
 .finalsSection { display: flex; flex-direction: column; gap: var(--space-lg); padding-top: var(--space-md); }
-/* Layout adapted from Responsive Tournament Bracket by Jakub Hájek (MIT). */
-.bracketColumns { display: grid; grid-template-columns: minmax(0, 1fr) 160px minmax(0, 1fr); gap: var(--space-lg); align-items: stretch; }
+/* Layout adapted from the user-provided Responsive Tournament Bracket by Jakub Hájek (MIT). */
+.bracket { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, .6fr) minmax(0, 1fr); gap: var(--space-lg); align-items: stretch; }
 .bracketRound { min-width: 0; display: flex; flex-direction: column; gap: var(--space-md); }
 .roundTitle { margin: 0; color: var(--color-text-muted); font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
-.roundMatches { min-width: 0; flex: 1; display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); list-style: none; margin: 0; padding: 0; }
-.decisions { grid-template-rows: repeat(2, minmax(0, 1fr)); }
-.finalCard { min-width: 0; padding: var(--space-lg); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); }
-.finalCard { box-shadow: var(--shadow-sm); }
-.finalCard:hover { border-color: var(--color-primary); box-shadow: var(--shadow-glow); }
+.bracketList, .routeList { min-width: 0; flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: var(--space-lg); list-style: none; margin: 0; padding: 0; }
+.bracketItem { position: relative; display: flex; align-items: center; min-height: 0; }
+.semifinalList .bracketItem::before, .semifinalList .bracketItem::after { content: ''; position: absolute; left: 100%; width: calc(var(--space-lg) + 1.5rem); pointer-events: none; }
+.semifinalList .bracketItem::before { top: 25%; border-top: 1px solid var(--color-warning); }
+.semifinalList .bracketItem::after { top: 75%; border-top: 1px solid var(--color-primary); }
+.bracketMatch { position: relative; z-index: 1; width: 100%; min-width: 0; padding: var(--space-lg); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); }
+.bracketMatch:hover { border-color: var(--color-primary); box-shadow: var(--shadow-glow); }
 .finalMeta { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm); padding-bottom: var(--space-sm); border-bottom: 1px solid var(--color-border); }
 .finalMeta strong { color: var(--color-text); font-size: .95rem; }
 .finalMeta span { flex-shrink: 0; color: var(--color-primary); font-size: .78rem; font-weight: 800; }
@@ -42,12 +44,23 @@
 .finalTeams span:last-child { text-align: left; }
 .finalNote { margin: var(--space-md) 0 0; color: var(--color-text-secondary); font-size: .8rem; line-height: 1.45; }
 .grandFinal { border-color: var(--color-primary); box-shadow: var(--shadow-glow); }
-.connectorColumn { min-width: 0; align-self: stretch; display: flex; flex-direction: column; }
-.bracketConnector { flex: 1; width: 100%; min-height: 0; overflow: visible; pointer-events: none; }
-.bracketConnector path { fill: none; stroke-width: .7; vector-effect: non-scaling-stroke; }
-.bracketConnector marker path { fill: var(--color-primary); stroke: none; }
-.loserFlow { stroke: var(--color-warning); }
-.winnerFlow { stroke: var(--color-primary); }
+.routeRound { min-width: 0; }
+.routeList { position: relative; gap: 0; }
+.routeLane { position: relative; display: flex; flex: 1; flex-direction: column; justify-content: space-around; gap: var(--space-md); min-height: 0; }
+.routeLane::before, .routeLane::after { content: ''; position: absolute; pointer-events: none; }
+.routeLane::before { top: 25%; left: -1.5rem; right: -1.5rem; height: 50%; border-top: 1px solid var(--color-border-hover); border-right: 1px solid var(--color-border-hover); border-bottom: 1px solid var(--color-border-hover); }
+.routeLane::after { top: 50%; left: 100%; width: calc(var(--space-lg) + 1.5rem); border-top: 1px solid var(--color-border-hover); }
+.loserLane::before, .loserLane::after { border-color: var(--color-warning); }
+.winnerLane::before, .winnerLane::after { border-color: var(--color-primary); }
+.routeLabel { position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 0 var(--space-xs); background: var(--color-background); color: var(--color-text-secondary); font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.routeNode { position: relative; z-index: 1; display: block; width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; padding: var(--space-xs) var(--space-sm); background: var(--color-surface-elevated); border: 1px solid var(--color-border); border-radius: var(--radius-full); color: var(--color-text-muted); font-size: .7rem; font-weight: 700; }
+.routeNode::before, .routeNode::after { content: ''; position: absolute; top: 50%; width: calc(50% + var(--space-lg)); border-top: 1px solid currentColor; }
+.routeNode::before { right: 100%; }
+.routeNode::after { left: 100%; }
+.loserLane .routeNode { color: var(--color-warning); }
+.winnerLane .routeNode { color: var(--color-primary); }
+.loserLane .routeNode::before, .loserLane .routeNode::after { border-color: var(--color-warning); }
+.winnerLane .routeNode::before, .winnerLane .routeNode::after { border-color: var(--color-primary); }
 @media (max-width: 640px) {
     .groupsGrid { grid-template-columns: 1fr; }
     .matchRow { grid-template-columns: 1fr; gap: var(--space-sm); padding: var(--space-md); }
@@ -55,11 +68,11 @@
     .matchGroup { margin-left: auto; font-size: .68rem; }
     .matchTeams { gap: var(--space-xs); }
     .team { font-size: .88rem; }
-    .bracketColumns { display: flex; flex-direction: column; gap: var(--space-xl); }
-    .connectorColumn { display: none; }
-    .finalCard { border-radius: var(--radius-lg); }
+    .bracket { display: flex; flex-direction: column; gap: var(--space-xl); }
+    .routeRound { display: none; }
+    .bracketMatch { border-radius: var(--radius-lg); }
     .finalMeta { align-items: flex-start; flex-direction: column; gap: var(--space-xs); }
     .finalMeta span { font-size: .75rem; }
     .finalTeams { font-size: .84rem; }
-    .roundMatches { gap: var(--space-md); }
+    .bracketList { gap: var(--space-md); }
 }
