@@ -25,10 +25,11 @@
 .vs { color: var(--color-primary); font-size: 1.1rem; font-weight: 800; text-align: center; }
 .legend { margin: 0; padding: var(--space-lg); color: var(--color-text-secondary); line-height: 1.65; background: var(--color-surface); border-left: 3px solid var(--color-primary); border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
 .finalsSection { display: flex; flex-direction: column; gap: var(--space-lg); padding-top: var(--space-md); }
-.finalsBracket { display: grid; grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1fr); align-items: center; }
-.semifinals, .finalPath { display: grid; gap: var(--space-md); list-style: none; margin: 0; padding: 0; }
-.finalPath { gap: var(--space-sm); }
-.finalCard, .technicalBreak { min-width: 0; padding: var(--space-lg); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); }
+.finalsBracket { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 160px minmax(0, 1fr); gap: var(--space-lg); align-items: stretch; }
+.semifinals, .finalPath { position: relative; z-index: 1; display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); list-style: none; margin: 0; padding: 0; }
+.semifinals { grid-column: 1; }
+.finalPath { grid-column: 3; }
+.finalCard { min-width: 0; padding: var(--space-lg); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); }
 .finalCard { box-shadow: var(--shadow-sm); }
 .finalCard:hover { border-color: var(--color-primary); box-shadow: var(--shadow-glow); }
 .finalMeta { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm); padding-bottom: var(--space-sm); border-bottom: 1px solid var(--color-border); }
@@ -37,15 +38,13 @@
 .finalTeams { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); align-items: center; gap: var(--space-xs); padding-top: var(--space-md); color: var(--color-text); font-size: .9rem; font-weight: 700; }
 .finalTeams span:first-child { text-align: right; }
 .finalTeams span:last-child { text-align: left; }
-.finalNote, .technicalBreak p { margin: var(--space-md) 0 0; color: var(--color-text-secondary); font-size: .8rem; line-height: 1.45; }
-.technicalBreak { padding: 0; background: transparent; border: 0; border-radius: 0; }
-.technicalBreak .finalMeta { padding: 0; border-bottom: 0; }
-.technicalBreak .finalMeta strong { color: var(--color-primary); font-size: .82rem; }
-.technicalBreak .finalMeta span { color: var(--color-text-muted); font-weight: 600; }
+.finalNote { margin: var(--space-md) 0 0; color: var(--color-text-secondary); font-size: .8rem; line-height: 1.45; }
 .grandFinal { border-color: var(--color-primary); box-shadow: var(--shadow-glow); }
-.bracketConnector { display: flex; flex-direction: column; align-self: stretch; justify-content: space-around; gap: var(--space-lg); }
-.connectorBranch { display: flex; align-items: center; gap: var(--space-xs); padding-block: var(--space-sm); border-block: 1px solid var(--color-border); color: var(--color-text-secondary); font-size: .72rem; font-weight: 750; line-height: 1.35; }
-.connectorIcon { color: var(--color-primary); font-size: 1.2rem; font-weight: 800; }
+.bracketConnector { grid-column: 2; grid-row: 1; align-self: stretch; z-index: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.bracketConnector path { fill: none; stroke-width: .7; vector-effect: non-scaling-stroke; }
+.bracketConnector marker path { fill: var(--color-primary); stroke: none; }
+.loserFlow { stroke: var(--color-warning); }
+.winnerFlow { stroke: var(--color-primary); }
 @media (max-width: 640px) {
     .groupsGrid { grid-template-columns: 1fr; }
     .matchRow { grid-template-columns: 1fr; gap: var(--space-sm); padding: var(--space-md); }
@@ -56,13 +55,11 @@
     .finalsBracket { display: flex; flex-direction: column; gap: var(--space-md); align-items: stretch; }
     .semifinals, .finalPath { display: contents; }
     .bracketConnector { display: none; }
-    .finalCard, .technicalBreak { border-radius: var(--radius-lg); }
+    .finalCard { border-radius: var(--radius-lg); }
     .finalCard { order: 1; }
     .semifinals .finalCard:nth-child(2) { order: 2; }
-    .technicalBreak { order: 3; }
-    .finalPath .finalCard { order: 4; }
-    .finalPath .technicalBreak:nth-child(3) { order: 5; }
-    .grandFinal { order: 6 !important; }
+    .finalPath .finalCard { order: 3; }
+    .grandFinal { order: 4 !important; }
     .finalMeta { align-items: flex-start; flex-direction: column; gap: var(--space-xs); }
     .finalMeta span { font-size: .75rem; }
     .finalTeams { font-size: .84rem; }

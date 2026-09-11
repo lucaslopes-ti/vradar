@@ -142,25 +142,19 @@ export default function MatchTable({ strings }: Props) {
                         ))}
                     </ol>
 
-                    <div className={styles.bracketConnector}>
-                        <span className={styles.connectorBranch}>
-                            <span className={styles.connectorIcon} aria-hidden="true">↘</span>
-                            {strings.loser} → {strings.thirdPlaceLabel}
-                        </span>
-                        <span className={styles.connectorBranch}>
-                            <span className={styles.connectorIcon} aria-hidden="true">↗</span>
-                            {strings.winner} → {strings.grandFinalLabel}
-                        </span>
-                    </div>
+                    <svg className={styles.bracketConnector} viewBox="-25 0 210 100" preserveAspectRatio="none" aria-hidden="true">
+                        <defs>
+                            <marker id="bracket-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                                <path d="M0,0 L6,3 L0,6 Z" />
+                            </marker>
+                        </defs>
+                        <path className={styles.loserFlow} d="M-25 25 H22 C34 25 34 12 48 12 H185" markerEnd="url(#bracket-arrow)" />
+                        <path className={styles.loserFlow} d="M-25 75 H22 C34 75 34 12 48 12 H185" markerEnd="url(#bracket-arrow)" />
+                        <path className={styles.winnerFlow} d="M-25 25 H18 C30 25 30 88 48 88 H185" markerEnd="url(#bracket-arrow)" />
+                        <path className={styles.winnerFlow} d="M-25 75 H185" markerEnd="url(#bracket-arrow)" />
+                    </svg>
 
                     <ol className={styles.finalPath}>
-                        <li className={styles.technicalBreak}>
-                            <div className={styles.finalMeta}>
-                                <strong>{strings.technicalBreakLabel}</strong>
-                                <span>18h30–18h45 · {strings.fifteenMinutes}</span>
-                            </div>
-                            <p>{strings.pickBanNote}</p>
-                        </li>
                         <li className={styles.finalCard}>
                             <div className={styles.finalMeta}>
                                 <strong>{strings.thirdPlaceLabel}</strong>
@@ -172,13 +166,6 @@ export default function MatchTable({ strings }: Props) {
                                 <span>{strings.loser} {strings.semiLabel} 2</span>
                             </div>
                             <p className={styles.finalNote}>{strings.definesThird}</p>
-                        </li>
-                        <li className={styles.technicalBreak}>
-                            <div className={styles.finalMeta}>
-                                <strong>{strings.technicalBreakLabel}</strong>
-                                <span>20h45–21h00 · {strings.fifteenMinutes}</span>
-                            </div>
-                            <p>{strings.grandFinalPrepNote}</p>
                         </li>
                         <li className={`${styles.finalCard} ${styles.grandFinal}`}>
                             <div className={styles.finalMeta}>
