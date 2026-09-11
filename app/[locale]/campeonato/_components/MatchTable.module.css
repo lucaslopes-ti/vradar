@@ -36,6 +36,7 @@
 .decisionList { padding-inline-start: var(--connector-run); }
 .bracketItem { position: relative; display: flex; align-items: center; min-height: 0; padding-block: var(--space-md); }
 .bracketMatch { position: relative; z-index: 1; width: 100%; min-width: 0; padding: var(--space-lg); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); }
+.bracket > .bracketRound:last-child > .roundTitle { transform: translateX(var(--connector-run)); }
 .finalMeta { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm); padding-bottom: var(--space-sm); border-bottom: 1px solid var(--color-border); }
 .finalMeta strong { color: var(--color-text); font-size: .95rem; }
 .finalMeta span { flex-shrink: 0; color: var(--color-primary); font-size: .78rem; font-weight: 800; }
@@ -57,6 +58,7 @@
     .matchTeams { gap: var(--space-xs); }
     .team { font-size: .88rem; }
     .bracketMatch { border-radius: var(--radius-lg); padding: var(--space-md); }
+    .bracket > .bracketRound:last-child > .roundTitle { transform: none; }
     .finalMeta { align-items: flex-start; flex-direction: column; gap: var(--space-xs); }
     .finalMeta span { font-size: .75rem; }
     .finalTeams { font-size: .84rem; }
