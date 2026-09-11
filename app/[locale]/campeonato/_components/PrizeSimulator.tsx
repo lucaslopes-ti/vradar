@@ -79,7 +79,7 @@ export default function PrizeSimulator({
     feeFormatted,
     strings,
 }: Props) {
-    const [teamCount, setTeamCount] = useState(Math.max(registeredCount, 8));
+    const [teamCount, setTeamCount] = useState(Math.max(registeredCount, 6));
     const poolCents = applyPrizePoolShare(teamCount * feeAmountCents);
     const pool = poolCents / 100;
 
@@ -127,7 +127,7 @@ export default function PrizeSimulator({
                 />
                 <div className={styles.sliderTicks} aria-hidden="true">
                     <span>2</span>
-                    <span>8</span>
+                    <span>6</span>
                     <span>16</span>
                     <span>{maxTeams}</span>
                 </div>

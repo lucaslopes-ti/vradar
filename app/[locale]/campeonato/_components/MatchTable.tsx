@@ -32,8 +32,8 @@ interface Props {
 }
 
 const groups = [
-    { name: 'A', teams: ['Octopus', 'Nocturne NTC', 'Eixo 61'] },
-    { name: 'B', teams: ['Z7', 'Mãos de Aço', 'TyrannoClan'] },
+    { name: 'A', teams: ['Eixo 61', 'Nocturne NTC', 'Octopus'] },
+    { name: 'B', teams: ['Mãos de Aço', 'TyrannoClan', 'Z7'] },
 ];
 
 const matches = [
@@ -98,12 +98,16 @@ export default function MatchTable({ strings }: Props) {
                 <ol className={styles.matchList}>
                     {matches.map(([time, group, teamA, teamB], index) => (
                         <li key={`${time}-${teamA}`} className={styles.matchRow}>
-                            <span className={styles.matchNumber}>{String(index + 1).padStart(2, '0')}</span>
-                            <time className={styles.matchTime}>{time}</time>
-                            <span className={styles.matchGroup}>{strings.groupLabel} {group}</span>
-                            <span className={styles.team}>{teamA}</span>
-                            <span className={styles.vs} aria-label={strings.matchLabel}>×</span>
-                            <span className={styles.team}>{teamB}</span>
+                            <div className={styles.matchContext}>
+                                <span className={styles.matchNumber}>{String(index + 1).padStart(2, '0')}</span>
+                                <time className={styles.matchTime}>{time}</time>
+                                <span className={styles.matchGroup}>{strings.groupLabel} {group}</span>
+                            </div>
+                            <div className={styles.matchTeams} aria-label={`${teamA} ${strings.matchLabel} ${teamB}`}>
+                                <span className={styles.team}>{teamA}</span>
+                                <span className={styles.vs} aria-hidden="true">×</span>
+                                <span className={styles.team}>{teamB}</span>
+                            </div>
                         </li>
                     ))}
                 </ol>
@@ -138,7 +142,16 @@ export default function MatchTable({ strings }: Props) {
                         ))}
                     </ol>
 
-                    <div className={styles.bracketConnector} aria-hidden="true" />
+                    <div className={styles.bracketConnector}>
+                        <span className={styles.connectorBranch}>
+                            <span className={styles.connectorIcon} aria-hidden="true">↘</span>
+                            {strings.loser} → {strings.thirdPlaceLabel}
+                        </span>
+                        <span className={styles.connectorBranch}>
+                            <span className={styles.connectorIcon} aria-hidden="true">↗</span>
+                            {strings.winner} → {strings.grandFinalLabel}
+                        </span>
+                    </div>
 
                     <ol className={styles.finalPath}>
                         <li className={styles.technicalBreak}>
