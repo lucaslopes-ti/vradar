@@ -65,17 +65,17 @@ interface StandingRow {
     points: number;
 }
 
-/** Officially confirmed teams. "Nectune" is the visible name of the former "Nocturne NTC". */
+/** Officially confirmed teams. "Nectune NTC" is the visible name of the former "Nocturne NTC". */
 const groups: GroupDefinition[] = [
-    { name: 'A', teams: ['Eixo 61', 'Nectune', 'Octopus'] },
+    { name: 'A', teams: ['Eixo 61', 'Nectune NTC', 'Octopus'] },
     { name: 'B', teams: ['Mãos de Aço', 'TyrannoClan', 'Z7'] },
 ];
 
 /** Group stage schedule. Only the first game has a confirmed result so far. */
 const matches: GroupMatch[] = [
-    { time: '17h00', group: 'A', teamA: 'Octopus', teamB: 'Nectune', scoreA: 12, scoreB: 14 },
-    { time: '17h45', group: 'B', teamA: 'Z7', teamB: 'Mãos de Aço' },
-    { time: '18h30', group: 'A', teamA: 'Nectune', teamB: 'Eixo 61' },
+    { time: '17h00', group: 'A', teamA: 'Octopus', teamB: 'Nectune NTC', scoreA: 12, scoreB: 14 },
+    { time: '17h45', group: 'B', teamA: 'Z7', teamB: 'Mãos de Aço', scoreA: 13, scoreB: 10 },
+    { time: '18h30', group: 'A', teamA: 'Nectune NTC', teamB: 'Eixo 61' },
     { time: '19h35', group: 'B', teamA: 'Mãos de Aço', teamB: 'TyrannoClan' },
     { time: '20h20', group: 'A', teamA: 'Octopus', teamB: 'Eixo 61' },
     { time: '21h05', group: 'B', teamA: 'Z7', teamB: 'TyrannoClan' },
