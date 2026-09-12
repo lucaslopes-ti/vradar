@@ -10,19 +10,51 @@
 .groupName { display: flex; align-items: baseline; gap: var(--space-sm); padding-bottom: var(--space-md); border-bottom: 1px solid var(--color-border); }
 .groupName span { color: var(--color-primary); font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
 .groupName strong { color: var(--color-text); font-size: 2rem; line-height: 1; }
-.teamList { list-style: none; display: grid; gap: var(--space-sm); margin-top: var(--space-lg); }
-.teamList li { color: var(--color-text); font-weight: 650; padding: var(--space-sm) 0; }
-.teamList li::before { content: '↳'; color: var(--color-primary); margin-right: var(--space-sm); }
+
+/* Group standings */
+.standings { width: 100%; margin-top: var(--space-lg); border-collapse: collapse; table-layout: fixed; }
+.standings thead th { padding: 0 var(--space-sm) var(--space-sm); color: var(--color-text-muted); font-size: .66rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; text-align: left; border-bottom: 1px solid var(--color-border); }
+.standings tbody td, .standings tbody th { padding: var(--space-sm); border-bottom: 1px solid var(--color-border); font-size: .9rem; }
+.standings tbody tr:last-child td, .standings tbody tr:last-child th { border-bottom: none; }
+.posHead, .posCell { width: 3rem; }
+.statHead, .statCell, .pointsCell { width: 2.5rem; text-align: center; }
+.teamHead, .teamCell { text-align: left; }
+.posCell { color: var(--color-text-muted); font-weight: 700; }
+.posNumber { display: inline-flex; align-items: center; justify-content: center; min-width: 1.65rem; height: 1.65rem; padding: 0 .3rem; border: 1px solid var(--color-border); border-radius: var(--radius-full); font-size: .75rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.teamCell { color: var(--color-text); font-weight: 650; overflow-wrap: anywhere; }
+.statCell { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.pointsCell { color: var(--color-text); font-weight: 800; font-variant-numeric: tabular-nums; }
+.qualifiedRow td, .qualifiedRow th { background: color-mix(in srgb, var(--color-primary) 7%, transparent); }
+.qualifiedRow .posCell { border-left: 2px solid var(--color-primary); }
+.qualifiedRow .posNumber { border-color: var(--color-primary); color: var(--color-primary); }
+.qualifiedRow .pointsCell { color: var(--color-primary); }
+.qualifiedBadge { display: inline-flex; align-items: center; gap: .3rem; margin-left: var(--space-sm); padding: .1rem var(--space-sm); border: 1px solid var(--color-primary); border-radius: var(--radius-full); color: var(--color-primary); font-size: .6rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; vertical-align: middle; }
+.qualifiedBadge::before { content: '✓'; font-size: .7rem; }
+.qualifierNote { margin: 0; color: var(--color-text-secondary); font-size: .82rem; }
+.qualifierNote span { color: var(--color-primary); font-weight: 800; margin-right: .25rem; }
+
 .matchList { display: grid; gap: 1px; list-style: none; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-border); }
 .matchRow { display: grid; grid-template-columns: 180px minmax(0, 1fr); align-items: center; gap: var(--space-lg); min-height: 76px; padding: var(--space-md) var(--space-lg); background: var(--color-surface); }
 .matchRow:hover { background: var(--color-surface-elevated); }
+.matchDone { border-left: 2px solid var(--color-primary); }
 .matchContext { display: flex; align-items: center; gap: var(--space-sm); }
 .matchNumber { color: var(--color-text-muted); font-size: .75rem; font-weight: 700; }
 .matchTime { color: var(--color-primary); font-size: 1rem; font-weight: 800; }
 .matchGroup { color: var(--color-text-muted); font-size: .78rem; font-weight: 700; text-transform: uppercase; }
-.matchTeams { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr); align-items: center; gap: var(--space-sm); }
-.team { color: var(--color-text); font-weight: 700; overflow-wrap: anywhere; }
+.matchTeams { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-sm); }
+.team { display: inline-block; min-width: 0; max-width: 100%; color: var(--color-text); font-weight: 700; overflow-wrap: anywhere; }
+.teamA { justify-self: end; text-align: right; }
+.teamB { justify-self: start; text-align: left; }
+.winner { color: var(--color-text); }
+.winMark { color: var(--color-primary); font-size: .72rem; font-weight: 900; line-height: 1; margin: 0 .25rem; }
 .vs { color: var(--color-primary); font-size: 1.1rem; font-weight: 800; text-align: center; }
+.score { display: inline-flex; align-items: center; gap: var(--space-sm); padding: var(--space-xs) var(--space-sm); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-elevated); }
+.scoreDone { border-color: var(--color-primary); }
+.scoreWin, .scoreLose { font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.scoreWin { color: var(--color-primary); }
+.scoreLose { color: var(--color-text-secondary); }
+.scoreDash { color: var(--color-text-muted); font-size: .8rem; font-weight: 800; }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .legend { margin: 0; padding: var(--space-lg); color: var(--color-text-secondary); line-height: 1.65; background: var(--color-surface); border-left: 3px solid var(--color-primary); border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
 .finalsSection { display: flex; flex-direction: column; gap: var(--space-lg); padding-top: var(--space-md); }
 
@@ -81,6 +113,7 @@
 
 @media (max-width: 640px) {
     .groupsGrid { grid-template-columns: 1fr; }
+    .groupCard { padding: var(--space-lg); }
     .matchRow { grid-template-columns: 1fr; gap: var(--space-sm); padding: var(--space-md); }
     .matchContext { justify-content: space-between; }
     .matchGroup { margin-left: auto; font-size: .68rem; }
@@ -88,4 +121,10 @@
     .team { font-size: .88rem; }
     .bracketCard { padding: var(--space-md); }
     .cardName, .cardTeam { font-size: .9rem; }
+}
+
+@media (max-width: 420px) {
+    .qualifiedText { display: none; }
+    .statHead, .statCell, .pointsCell { width: 2rem; }
+    .posHead, .posCell { width: 2.4rem; }
 }
