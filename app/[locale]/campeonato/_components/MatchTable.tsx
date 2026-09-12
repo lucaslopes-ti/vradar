@@ -75,7 +75,7 @@ const groups: GroupDefinition[] = [
 const matches: GroupMatch[] = [
     { time: '17h00', group: 'A', teamA: 'Octopus', teamB: 'Nectune NTC', scoreA: 12, scoreB: 14 },
     { time: '17h45', group: 'B', teamA: 'Z7', teamB: 'Mãos de Aço', scoreA: 13, scoreB: 10 },
-    { time: '18h30', group: 'A', teamA: 'Nectune NTC', teamB: 'Eixo 61' },
+    { time: '18h30', group: 'A', teamA: 'Nectune NTC', teamB: 'Eixo 61', scoreA: 10, scoreB: 13 },
     { time: '19h35', group: 'B', teamA: 'Mãos de Aço', teamB: 'TyrannoClan' },
     { time: '20h20', group: 'A', teamA: 'Octopus', teamB: 'Eixo 61' },
     { time: '21h05', group: 'B', teamA: 'Z7', teamB: 'TyrannoClan' },
