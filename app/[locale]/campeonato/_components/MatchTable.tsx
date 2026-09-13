@@ -275,7 +275,7 @@ export default async function MatchTable({ strings }: Props) {
         title: strings.grandFinalLabel,
         time: '21h00',
         format: strings.md3,
-        teamA: `${strings.winner} ${strings.semiLabel} 1`,
+        teamA: 'Mãos de Aço',
         teamB: `${strings.winner} ${strings.semiLabel} 2`,
     };
 
@@ -283,7 +283,7 @@ export default async function MatchTable({ strings }: Props) {
         title: strings.thirdPlaceLabel,
         time: '18h45',
         format: strings.md3,
-        teamA: `${strings.loser} ${strings.semiLabel} 1`,
+        teamA: 'Octopus',
         teamB: `${strings.loser} ${strings.semiLabel} 2`,
         note: strings.definesThird,
     };
