@@ -643,7 +643,7 @@
       "saturdayLabel": "Saturday",
       "groupStageLabel": "Group stage",
       "matchLabel": "matchup",
-      "formatNote": "Standings are decided by wins. In case of a tie, the official tiebreakers apply: head-to-head result, map difference, total round difference, and the initial seed set by the organization.",
+      "formatNote": "Standings are decided by points. In case of a tie, teams are ranked by round differential (rounds won − rounds lost), then rounds won, and, if still tied, by a draw by lot.",
       "sundayLabel": "Sunday · 13/09/2026",
       "finalsTitle": "Knockout stage",
       "semiLabel": "Semifinal",
@@ -660,10 +660,10 @@
       "tiebreakers": {
         "title": "Tiebreaker criteria",
         "items": [
-          "Head-to-head result between tied teams",
-          "Map win/loss difference",
-          "Total round difference",
-          "Initial seed set by the organization"
+          "Points",
+          "Round differential (rounds won − rounds lost)",
+          "Rounds won",
+          "Draw by lot if still tied"
         ]
       }
     },
@@ -762,7 +762,7 @@
         },
         {
           "question": "What is the tournament format?",
-          "answer": "There are two groups of three teams. Within each group, everyone plays each opponent once, for two matches per team. Standings use wins and the official tiebreaker criteria."
+          "answer": "There are two groups of three teams. Within each group, everyone plays each opponent once, for two matches per team. Standings use points and the official tiebreaker criteria."
         },
         {
           "question": "How do prizes work?",

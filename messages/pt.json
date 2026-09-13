@@ -645,7 +645,7 @@
       "saturdayLabel": "Sábado",
       "groupStageLabel": "Fase de grupos",
       "matchLabel": "confronto",
-      "formatNote": "A classificação é definida por vitórias. Em caso de empate, valem os critérios de desempate oficiais: confronto direto, diferença de mapas, diferença total de rounds e seed inicial definida pela organização.",
+      "formatNote": "A classificação é definida por pontos. Em caso de empate, as equipes são classificadas por saldo de rounds (rounds vencidos − rounds perdidos), depois por rounds vencidos e, se ainda houver empate, por sorteio.",
       "sundayLabel": "Domingo · 13/09/2026",
       "finalsTitle": "Fase eliminatória",
       "semiLabel": "Semifinal",
@@ -662,10 +662,10 @@
       "tiebreakers": {
         "title": "Critérios de desempate",
         "items": [
-          "Confronto direto entre as equipes empatadas",
-          "Diferença de mapas vencidos e perdidos",
-          "Diferença total de rounds",
-          "Seed inicial definido pela organização"
+          "Pontos",
+          "Saldo de rounds (rounds vencidos − rounds perdidos)",
+          "Rounds vencidos",
+          "Sorteio se o empate persistir"
         ]
       }
     },
@@ -764,7 +764,7 @@
         },
         {
           "question": "Qual é o formato do campeonato?",
-          "answer": "São dois grupos de três equipes. Dentro de cada grupo, todos jogam uma vez contra cada adversário, totalizando duas partidas por equipe. A classificação considera vitórias e os critérios oficiais de desempate."
+          "answer": "São dois grupos de três equipes. Dentro de cada grupo, todos jogam uma vez contra cada adversário, totalizando duas partidas por equipe. A classificação considera pontos e os critérios oficiais de desempate."
         },
         {
           "question": "Como funciona a premiação?",

@@ -23,6 +23,8 @@
 .posNumber { display: inline-flex; align-items: center; justify-content: center; min-width: 1.65rem; height: 1.65rem; padding: 0 .3rem; border: 1px solid var(--color-border); border-radius: var(--radius-full); font-size: .75rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .teamCell { color: var(--color-text); font-weight: 650; overflow-wrap: anywhere; }
 .statCell { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.roundsWonCell { color: var(--color-text); font-weight: 700; }
+.diffCell { color: var(--color-text); font-weight: 750; }
 .pointsCell { color: var(--color-text); font-weight: 800; font-variant-numeric: tabular-nums; }
 .qualifiedRow td, .qualifiedRow th { background: color-mix(in srgb, var(--color-primary) 7%, transparent); }
 .qualifiedRow .posCell { border-left: 2px solid var(--color-primary); }
@@ -30,6 +32,7 @@
 .qualifiedRow .pointsCell { color: var(--color-primary); }
 .qualifiedBadge { display: inline-flex; align-items: center; gap: .3rem; margin-left: var(--space-sm); padding: .1rem var(--space-sm); border: 1px solid var(--color-primary); border-radius: var(--radius-full); color: var(--color-primary); font-size: .6rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; vertical-align: middle; }
 .qualifiedBadge::before { content: '✓'; font-size: .7rem; }
+.standingsNotes { display: flex; flex-direction: column; gap: var(--space-xs); }
 .qualifierNote { margin: 0; color: var(--color-text-secondary); font-size: .82rem; }
 .qualifierNote span { color: var(--color-primary); font-weight: 800; margin-right: .25rem; }
 
@@ -125,6 +128,7 @@
 
 @media (max-width: 420px) {
     .qualifiedText { display: none; }
-    .statHead, .statCell, .pointsCell { width: 2rem; }
-    .posHead, .posCell { width: 2.4rem; }
+    .statHead, .statCell, .pointsCell { width: 1.8rem; }
+    .posHead, .posCell { width: 2.2rem; }
+    .standings tbody td, .standings tbody th { padding: var(--space-sm) var(--space-xs); }
 }
