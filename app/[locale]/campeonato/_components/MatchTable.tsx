@@ -276,7 +276,7 @@ export default async function MatchTable({ strings }: Props) {
         time: '21h00',
         format: strings.md3,
         teamA: 'Mãos de Aço',
-        teamB: `${strings.winner} ${strings.semiLabel} 2`,
+        teamB: 'Z7',
     };
 
     const thirdPlace: BracketMatchData = {
@@ -284,7 +284,7 @@ export default async function MatchTable({ strings }: Props) {
         time: '18h45',
         format: strings.md3,
         teamA: 'Octopus',
-        teamB: `${strings.loser} ${strings.semiLabel} 2`,
+        teamB: 'Nectune NTC',
         note: strings.definesThird,
     };
 
