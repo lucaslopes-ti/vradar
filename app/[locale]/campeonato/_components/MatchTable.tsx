@@ -83,7 +83,7 @@ const matches: GroupMatch[] = [
     { time: '18h30', group: 'A', teamA: 'Nectune NTC', teamB: 'Eixo 61', scoreA: 10, scoreB: 13 },
     { time: '19h35', group: 'B', teamA: 'Mãos de Aço', teamB: 'TyrannoClan', scoreA: 13, scoreB: 7 },
     { time: '20h20', group: 'A', teamA: 'Octopus', teamB: 'Eixo 61', scoreA: 13, scoreB: 7 },
-    { time: '21h05', group: 'B', teamA: 'Z7', teamB: 'TyrannoClan' },
+    { time: '21h05', group: 'B', teamA: 'Z7', teamB: 'TyrannoClan', scoreA: 12, scoreB: 3 },
 ];
 
 const POINTS_PER_WIN = 3;
@@ -242,28 +242,31 @@ export default async function MatchTable({ strings }: Props) {
         ),
     }));
 
-    // Confirmed Group A qualifiers, read straight from the computed table so the
-    // bracket can never drift from the standings. Group B is still pending, so
-    // its semifinal slots keep the localized placeholders.
-    const groupARows = standings.find((group) => group.name === 'A')?.rows ?? [];
-    const groupAFirst = groupARows[0]?.team;
-    const groupASecond = groupARows[1]?.team;
+    // Confirmed qualifiers are read straight from the computed table so the
+    // bracket can never drift from the standings. Both groups are now complete,
+    // so each semifinal slot resolves to a real team.
+    const qualifiersFor = (name: GroupName) =>
+        standings.find((group) => group.name === name)?.rows ?? [];
+    const groupA = qualifiersFor('A');
+    const groupB = qualifiersFor('B');
 
     const semiMatches: BracketMatchData[] = [
         {
             title: `${strings.semiLabel} 1`,
             time: '17h00',
             format: strings.md1,
-            teamA: groupAFirst ?? `${strings.firstPlace} ${strings.groupLabel} A`,
-            teamB: `${strings.secondPlace} ${strings.groupLabel} B`,
+            // 1st Group A vs 2nd Group B
+            teamA: groupA[0]?.team ?? `${strings.firstPlace} ${strings.groupLabel} A`,
+            teamB: groupB[1]?.team ?? `${strings.secondPlace} ${strings.groupLabel} B`,
             note: strings.goesToFinal,
         },
         {
             title: `${strings.semiLabel} 2`,
             time: '17h45',
             format: strings.md1,
-            teamA: `${strings.firstPlace} ${strings.groupLabel} B`,
-            teamB: groupASecond ?? `${strings.secondPlace} ${strings.groupLabel} A`,
+            // 1st Group B vs 2nd Group A
+            teamA: groupB[0]?.team ?? `${strings.firstPlace} ${strings.groupLabel} B`,
+            teamB: groupA[1]?.team ?? `${strings.secondPlace} ${strings.groupLabel} A`,
             note: strings.goesToFinal,
         },
     ];
