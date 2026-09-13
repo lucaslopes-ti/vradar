@@ -31,12 +31,15 @@ interface Props {
     strings: MatchTableStrings;
 }
 
+/** A knockout fixture. Completed matches carry a final score; pending ones do not. */
 interface BracketMatchData {
     title: string;
     time: string;
     format: string;
     teamA: string;
     teamB: string;
+    scoreA?: number;
+    scoreB?: number;
     note?: string;
 }
 
@@ -173,21 +176,47 @@ function BracketMatch({
     strings: MatchTableStrings;
     grand?: boolean;
 }) {
+    const scoreA = match.scoreA;
+    const scoreB = match.scoreB;
+    const scored = typeof scoreA === 'number' && typeof scoreB === 'number';
+    const aWon = scored && scoreA > scoreB;
+    const bWon = scored && scoreB > scoreA;
+    const winner = aWon ? match.teamA : match.teamB;
+    const description = scored
+        ? `${match.teamA} ${scoreA} – ${scoreB} ${match.teamB}. ${strings.winner}: ${winner}`
+        : `${match.teamA} ${strings.matchLabel} ${match.teamB}`;
+
     return (
         <article className={`${styles.bracketCard}${grand ? ` ${styles.grandFinal}` : ''}`}>
             <header className={styles.cardHeader}>
                 <strong className={styles.cardName}>{match.title}</strong>
                 <span className={styles.cardTime}>{match.time} · {match.format}</span>
             </header>
-            <div
-                className={styles.cardTeams}
-                aria-label={`${match.teamA} ${strings.matchLabel} ${match.teamB}`}
-            >
-                <span className={styles.cardTeam}>{match.teamA}</span>
-                <span className={styles.cardVs} aria-hidden="true">×</span>
-                <span className={styles.cardTeam}>{match.teamB}</span>
+            <div className={styles.cardTeams} aria-label={description}>
+                <span className={styles.cardTeam}>
+                    {match.teamA}
+                    {aWon ? <span className={styles.winMark} aria-hidden="true">✓</span> : null}
+                </span>
+                {scored ? (
+                    <span className={styles.cardVs} aria-hidden="true">
+                        <span className={`${styles.score} ${styles.scoreDone}`}>
+                            <span className={aWon ? styles.scoreWin : styles.scoreLose}>{scoreA}</span>
+                            <span className={styles.scoreDash}>–</span>
+                            <span className={bWon ? styles.scoreWin : styles.scoreLose}>{scoreB}</span>
+                        </span>
+                    </span>
+                ) : (
+                    <span className={styles.cardVs} aria-hidden="true">×</span>
+                )}
+                <span className={styles.cardTeam}>
+                    {match.teamB}
+                    {bWon ? <span className={styles.winMark} aria-hidden="true">✓</span> : null}
+                </span>
             </div>
             {match.note ? <p className={styles.cardNote}>{match.note}</p> : null}
+            {scored ? (
+                <p className={styles.cardNote}>{strings.winner}: {winner}</p>
+            ) : null}
         </article>
     );
 }
@@ -285,7 +314,8 @@ export default async function MatchTable({ strings }: Props) {
         format: strings.md3,
         teamA: 'Octopus',
         teamB: 'Nectune NTC',
-        note: strings.definesThird,
+        scoreA: 2,
+        scoreB: 0,
     };
 
     return (
