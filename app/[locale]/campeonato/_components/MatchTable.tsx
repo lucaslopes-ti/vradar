@@ -306,6 +306,8 @@ export default async function MatchTable({ strings }: Props) {
         format: strings.md3,
         teamA: 'Mãos de Aço',
         teamB: 'Z7',
+        scoreA: 0,
+        scoreB: 2,
     };
 
     const thirdPlace: BracketMatchData = {
