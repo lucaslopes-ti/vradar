@@ -6,29 +6,28 @@
 }
 
 .inner {
-    max-width: 1200px;
+    width: calc(100% - 2 * var(--page-gutter));
+    max-width: calc(var(--page-max) - 2 * var(--page-gutter));
     margin: 0 auto;
-    padding: var(--space-4xl) var(--space-xl);
+    padding: var(--space-4xl) clamp(24px, 5vw, 80px);
     position: relative;
     overflow: hidden;
     background:
-        radial-gradient(ellipse 60% 80% at 50% 110%, rgba(182, 240, 156, 0.16), transparent 70%),
+        radial-gradient(ellipse 60% 80% at 85% 110%, rgba(182, 240, 156, 0.16), transparent 70%),
         linear-gradient(var(--hud-grid) 1px, transparent 1px) 0 0 / 40px 40px,
         linear-gradient(90deg, var(--hud-grid) 1px, transparent 1px) 0 0 / 40px 40px,
         var(--hud-panel);
     border: 1px solid rgba(182, 240, 156, 0.35);
     border-radius: var(--radius-panel);
-    text-align: center;
 }
 
 /* Concentric radar rings behind the copy */
 .radarGlyph {
     position: absolute;
-    left: 50%;
+    right: -200px;
     bottom: -360px;
     width: 720px;
     height: 720px;
-    transform: translateX(-50%);
     border-radius: 50%;
     background: repeating-radial-gradient(circle, transparent 0 58px, rgba(182, 240, 156, 0.12) 58px 59px);
     pointer-events: none;
@@ -49,8 +48,8 @@
     position: relative;
     font-size: 1.15rem;
     color: var(--factory-support);
-    max-width: 600px;
-    margin: 0 auto var(--space-2xl);
+    max-width: 62ch;
+    margin: 0 0 var(--space-2xl);
     line-height: 1.65;
 }
 
@@ -59,7 +58,6 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
     gap: var(--space-md) var(--space-xl);
 }
 
@@ -105,7 +103,6 @@
 
     .inner {
         padding: var(--space-3xl) var(--space-lg);
-        margin: 0 var(--space-md);
     }
 
     .button {
