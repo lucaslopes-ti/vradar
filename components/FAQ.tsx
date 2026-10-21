@@ -20,6 +20,7 @@ export default function FAQ() {
         >
             <div className={styles.inner}>
                 <div className={styles.header}>
+                    <p className="hud-eyebrow">{t('eyebrow')}</p>
                     <h2 className={styles.title}>{t('title')}</h2>
                     <p className={styles.subtitle}>{t('subtitle')}</p>
                 </div>
@@ -32,7 +33,11 @@ export default function FAQ() {
                             style={{ animationDelay: `${index * 0.08}s` }}
                         >
                             <button
+                                type="button"
+                                id={`faq-question-${key}`}
                                 className={styles.question}
+                                aria-expanded={openIndex === index}
+                                aria-controls={`faq-answer-${key}`}
                                 onClick={() => setOpenIndex(openIndex === index ? null : index)}
                             >
                                 {t(`items.${key}.question`)}
@@ -42,11 +47,18 @@ export default function FAQ() {
                                     fill="none"
                                     stroke="currentColor"
                                     strokeWidth="2"
+                                    aria-hidden="true"
                                 >
                                     <path d="M6 9l6 6 6-6" />
                                 </svg>
                             </button>
-                            <div className={`${styles.answer} ${openIndex === index ? styles.answerOpen : ''}`}>
+                            <div
+                                id={`faq-answer-${key}`}
+                                role="region"
+                                aria-labelledby={`faq-question-${key}`}
+                                className={`${styles.answer} ${openIndex === index ? styles.answerOpen : ''}`}
+                                inert={openIndex !== index}
+                            >
                                 <p className={styles.answerContent}>{t(`items.${key}.answer`)}</p>
                             </div>
                         </div>

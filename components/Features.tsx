@@ -58,6 +58,7 @@ export default function Features() {
         >
             <div className={styles.featuresInner}>
                 <div className={styles.header} data-home-reveal="header">
+                    <p className="hud-eyebrow">{t('eyebrow')}</p>
                     <h2 className={styles.title}>
                         {t('title').split('VRadar').map((part, index) => (
                             index === 0 ? (

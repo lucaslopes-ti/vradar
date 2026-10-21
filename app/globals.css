@@ -5,7 +5,8 @@
    Light surface #eeeeee / text #101010, Action light #fafafa
    Signals: #ee6018 (orange), #a0ca92 (green)
    Fonts: Geist Sans / Geist Mono via next/font/google
-   No gradients, shadows, glow or blur.
+   Landing page (data-homepage) adds a HUD/gaming layer on top of the same
+   dark canvas: cue colors, scanline grid and restrained neon accents.
    ========================================================================== */
 
 :root {
@@ -24,6 +25,16 @@
   --factory-action-light: #fafafa;
   --factory-signal-orange: #ee6018;
   --factory-signal-green: #a0ca92;
+
+  /* Gaming HUD layer — sound-cue colors. Every cue also has its own shape
+     and text label, so color is never the only signal. */
+  --hud-green: #b6f09c;
+  --hud-orange: #ff7a2f;
+  --hud-yellow: #ffd23f;
+  --hud-cyan: #5ee7ff;
+  --hud-grid: rgba(182, 240, 156, 0.06);
+  --hud-panel: #141312;
+  --hud-panel-border: #2c2a28;
 
   /* Legacy variable mapping so non-landing pages keep working */
   --color-primary: var(--factory-signal-green);
@@ -92,6 +103,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 80px;
 }
 
 html,
@@ -201,6 +213,30 @@ h2,
 
 p {
   color: var(--factory-text-secondary);
+}
+
+/* Landing page HUD helpers */
+.hud-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hud-green);
+  margin-bottom: var(--space-md);
+}
+
+.hud-eyebrow::before {
+  content: "";
+  width: 18px;
+  height: 2px;
+  background: currentColor;
+}
+
+[data-homepage] h2 {
+  text-wrap: balance;
 }
 
 /* Utility classes */

@@ -1,18 +1,29 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import styles from './TrialPopup.module.css';
 
 const DISMISS_KEY = 'vradar_trial_popup_dismissed_at';
-const SHOW_DELAY_MS = 4500;
+// Only show to engaged visitors: never on the first screen (Google Ads
+// penalizes intrusive interstitials), after scrolling and some dwell time.
+const MIN_DWELL_MS = 15000;
+const MIN_SCROLL_RATIO = 0.45;
 const DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 
 export default function TrialPopup() {
     const t = useTranslations('trialPopup');
     const locale = useLocale();
     const [isOpen, setIsOpen] = useState(false);
+    const primaryRef = useRef<HTMLAnchorElement>(null);
+    const previousFocusRef = useRef<HTMLElement | null>(null);
+
+    const closePopup = () => {
+        globalThis.localStorage.setItem(DISMISS_KEY, String(Date.now()));
+        setIsOpen(false);
+        previousFocusRef.current?.focus?.();
+    };
 
     useEffect(() => {
         const lastDismissedAt = Number(globalThis.localStorage.getItem(DISMISS_KEY) ?? 0);
@@ -22,12 +33,34 @@ export default function TrialPopup() {
             return;
         }
 
-        const timer = globalThis.setTimeout(() => {
-            setIsOpen(true);
-        }, SHOW_DELAY_MS);
+        const startedAt = Date.now();
+        let timer: ReturnType<typeof setTimeout> | undefined;
 
-        return () => globalThis.clearTimeout(timer);
+        const maybeOpen = () => {
+            const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+            const ratio = scrollable > 0 ? window.scrollY / scrollable : 0;
+            if (ratio < MIN_SCROLL_RATIO) return;
+
+            window.removeEventListener('scroll', maybeOpen);
+            const remaining = Math.max(0, MIN_DWELL_MS - (Date.now() - startedAt));
+            timer = setTimeout(() => {
+                previousFocusRef.current = document.activeElement as HTMLElement | null;
+                setIsOpen(true);
+            }, remaining);
+        };
+
+        window.addEventListener('scroll', maybeOpen, { passive: true });
+        return () => {
+            window.removeEventListener('scroll', maybeOpen);
+            if (timer) clearTimeout(timer);
+        };
     }, []);
+
+    useEffect(() => {
+        if (isOpen) {
+            primaryRef.current?.focus();
+        }
+    }, [isOpen]);
 
     useEffect(() => {
         if (!isOpen) {
@@ -43,11 +76,6 @@ export default function TrialPopup() {
         globalThis.addEventListener('keydown', handleKeyDown);
         return () => globalThis.removeEventListener('keydown', handleKeyDown);
     }, [isOpen]);
-
-    const closePopup = () => {
-        globalThis.localStorage.setItem(DISMISS_KEY, String(Date.now()));
-        setIsOpen(false);
-    };
 
     const handleExplorePlans = () => {
         closePopup();
@@ -74,6 +102,7 @@ export default function TrialPopup() {
                 className={styles.popup}
                 aria-labelledby="trial-popup-title"
                 aria-describedby="trial-popup-description"
+                aria-modal="true"
                 open
             >
                 <button
@@ -82,7 +111,7 @@ export default function TrialPopup() {
                     onClick={closePopup}
                     aria-label={t('close')}
                 >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                         <path d="M18 6L6 18M6 6l12 12" />
                     </svg>
                 </button>
@@ -103,7 +132,7 @@ export default function TrialPopup() {
                 </ul>
 
                 <div className={styles.actions}>
-                    <Link href={`/${locale}/registro`} className={styles.primaryButton} onClick={closePopup}>
+                    <Link ref={primaryRef} href={`/${locale}/registro`} className={styles.primaryButton} onClick={closePopup}>
                         {t('primaryCta')}
                     </Link>
                     <button type="button" className={styles.secondaryButton} onClick={handleExplorePlans}>

@@ -13,8 +13,9 @@
 }
 
 .headerScrolled {
-    background: rgba(16, 16, 16, 0.95);
-    border-bottom-color: var(--factory-border);
+    background: rgba(12, 12, 11, 0.92);
+    border-bottom-color: var(--hud-panel-border);
+    backdrop-filter: saturate(140%) blur(10px);
 }
 
 .headerContent {
@@ -56,7 +57,7 @@
 .navLinks {
     display: flex;
     align-items: center;
-    gap: var(--space-lg);
+    gap: var(--space-sm);
     list-style: none;
 }
 
@@ -75,7 +76,7 @@
 }
 
 .navLink:hover {
-    color: var(--factory-text);
+    color: var(--hud-green);
 }
 
 .navActions {
@@ -105,19 +106,47 @@
 }
 
 .loginButton {
-    padding: var(--space-sm) var(--space-lg);
-    background: var(--factory-action-light);
-    border: 1px solid var(--factory-action-light);
-    border-radius: var(--radius-button);
-    color: var(--factory-surface-light-text);
+    padding: var(--space-sm) var(--space-md);
+    color: var(--factory-text);
     font-weight: 500;
+    font-size: 0.95rem;
     text-decoration: none;
-    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    border-radius: var(--radius-button);
+    transition: color var(--transition-fast);
 }
 
 .loginButton:hover {
-    background: var(--factory-surface-light);
-    border-color: var(--factory-surface-light);
+    color: var(--hud-green);
+}
+
+.trialButton,
+.mobileTrialButton {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 var(--space-lg);
+    background: var(--hud-green);
+    border: 1px solid var(--hud-green);
+    border-radius: var(--radius-button);
+    color: #0b0f08;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.trialButton:hover,
+.mobileTrialButton:hover {
+    background: #c9f7b4;
+    border-color: #c9f7b4;
+}
+
+.mobileTrialButton {
+    display: none;
+    min-height: 40px;
+    padding: 0 var(--space-md);
+    font-size: 0.9rem;
 }
 
 .mobileMenuButton {
@@ -227,6 +256,13 @@
     border-color: var(--factory-surface-light);
 }
 
+@media (max-width: 1100px) and (min-width: 901px) {
+    .navLink {
+        font-size: 0.875rem;
+        padding: var(--space-xs);
+    }
+}
+
 @media (max-width: 900px) {
     .navLinks {
         display: none;
@@ -238,6 +274,14 @@
 
     .mobileMenuButton {
         display: flex;
+    }
+
+    .mobileTrialButton {
+        display: inline-flex;
+    }
+
+    .nav {
+        gap: var(--space-sm);
     }
 
     .mobileMenu {

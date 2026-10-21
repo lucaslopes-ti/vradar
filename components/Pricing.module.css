@@ -20,23 +20,26 @@
 }
 
 .title {
-    font-size: 36px;
+    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
     line-height: 1.1;
-    letter-spacing: -1.12px;
-    font-weight: 400;
+    letter-spacing: -0.02em;
+    font-weight: 700;
     margin-bottom: var(--space-lg);
     color: var(--factory-text);
 }
 
 .subtitle {
     font-size: 1.125rem;
-    color: var(--factory-text-secondary);
+    color: var(--factory-support);
     line-height: 1.7;
 }
 
 .card {
-    background: var(--factory-carbon);
-    border: 1px solid var(--factory-border);
+    background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(182, 240, 156, 0.08), transparent 70%),
+        var(--hud-panel);
+    border: 1px solid rgba(182, 240, 156, 0.45);
+    box-shadow: 0 30px 80px -40px rgba(182, 240, 156, 0.35);
     border-radius: var(--radius-card);
     padding: var(--space-3xl);
     width: 100%;
@@ -49,17 +52,18 @@
 }
 
 .card:hover {
-    border-color: var(--factory-border-hover);
+    border-color: var(--hud-green);
 }
 
 .popularBadge {
     position: absolute;
-    top: -12px;
+    top: -13px;
     left: 50%;
     transform: translateX(-50%);
-    background: var(--factory-carbon-elevated);
-    border: 1px solid var(--factory-border);
-    color: var(--factory-support);
+    background: var(--hud-green);
+    border: 1px solid var(--hud-green);
+    color: #0b0f08;
+    font-weight: 700;
     padding: 4px 16px;
     border-radius: var(--radius-full);
     font-size: 0.75rem;
@@ -73,11 +77,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 6px;
     margin: 0 auto var(--space-lg);
     padding: 6px 16px;
-    background: transparent;
-    color: var(--factory-signal-orange);
-    border: 1px solid var(--factory-signal-orange);
+    background: rgba(255, 122, 47, 0.1);
+    color: var(--hud-orange);
+    border: 1px solid var(--hud-orange);
     border-radius: var(--radius-full);
     font-size: 0.875rem;
     font-weight: 500;
@@ -118,8 +123,8 @@
     justify-content: center;
     gap: var(--space-xs);
     margin-bottom: var(--space-xs);
-    font-size: 4rem;
-    font-weight: 500;
+    font-size: 4.5rem;
+    font-weight: 800;
     color: var(--factory-text);
     line-height: 1;
     letter-spacing: -1.12px;
@@ -133,7 +138,7 @@
 }
 
 .priceNote {
-    color: var(--factory-signal-green);
+    color: var(--hud-green);
     font-size: 0.875rem;
     font-weight: 500;
     margin-top: var(--space-md);
@@ -157,7 +162,7 @@
 .checkIcon {
     width: 20px;
     height: 20px;
-    color: var(--factory-signal-green);
+    color: var(--hud-green);
     flex-shrink: 0;
 }
 
@@ -169,12 +174,13 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    min-height: 52px;
     padding: 0.875rem 2rem;
-    background: var(--factory-action-light);
-    color: var(--factory-surface-light-text);
-    font-size: 1rem;
-    font-weight: 500;
-    border: 1px solid var(--factory-action-light);
+    background: var(--hud-green);
+    color: #0b0f08;
+    font-size: 1.05rem;
+    font-weight: 700;
+    border: 1px solid var(--hud-green);
     border-radius: var(--radius-button);
     cursor: pointer;
     font-family: inherit;
@@ -184,8 +190,22 @@
 }
 
 .ctaButton:hover {
-    background: var(--factory-surface-light);
-    border-color: var(--factory-surface-light);
+    background: #c9f7b4;
+    border-color: #c9f7b4;
+}
+
+.trialLink {
+    display: block;
+    margin-top: var(--space-md);
+    text-align: center;
+    color: var(--factory-support);
+    font-size: 0.95rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.trialLink:hover {
+    color: var(--hud-green);
 }
 
 .guarantee {
@@ -202,7 +222,7 @@
 .shieldIcon {
     width: 20px;
     height: 20px;
-    color: var(--factory-signal-green);
+    color: var(--hud-green);
 }
 
 @media (max-width: 768px) {

@@ -53,13 +53,14 @@ export default function Testimonials() {
         >
             <div className={styles.inner}>
                 <div className={styles.header}>
+                    <p className="hud-eyebrow">{t('eyebrow')}</p>
                     <h2 className={styles.title}>{t('title')}</h2>
                     <p className={styles.subtitle}>{t('subtitle')}</p>
                 </div>
 
                 <div className={styles.carousel}>
-                    <button className={styles.navButton} onClick={prev} aria-label="Previous">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <button className={styles.navButton} onClick={prev} aria-label={t('prev')}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                             <path d="M15 18l-6-6 6-6" />
                         </svg>
                     </button>
@@ -76,11 +77,14 @@ export default function Testimonials() {
                                             <button
                                                 className={styles.videoFacade}
                                                 onClick={() => handlePlay(index)}
-                                                aria-label={`Play ${t(video.nameKey)}`}
+                                                aria-label={t('play', { name: t(video.nameKey) })}
                                             >
                                                 <img
-                                                    src={`https://img.youtube.com/vi/${video.id}/maxresdefault.jpg`}
-                                                    alt={t(video.nameKey)}
+                                                    src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+                                                    alt=""
+                                                    width={480}
+                                                    height={360}
+                                                    decoding="async"
                                                     className={styles.thumbnail}
                                                     loading="lazy"
                                                 />
@@ -95,7 +99,7 @@ export default function Testimonials() {
                                         ) : (
                                             <iframe
                                                 className={styles.videoEmbed}
-                                                src={`https://www.youtube.com/embed/${video.id}?rel=0&modestbranding=1&autoplay=1&cc_load_policy=1`}
+                                                src={`https://www.youtube-nocookie.com/embed/${video.id}?rel=0&modestbranding=1&autoplay=1&cc_load_policy=1`}
                                                 title={t(video.nameKey)}
                                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                                                 allowFullScreen
@@ -111,8 +115,8 @@ export default function Testimonials() {
                         ))}
                     </div>
 
-                    <button className={styles.navButton} onClick={next} aria-label="Next">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <button className={styles.navButton} onClick={next} aria-label={t('next')}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                             <path d="M9 18l6-6-6-6" />
                         </svg>
                     </button>
@@ -124,7 +128,8 @@ export default function Testimonials() {
                             key={index}
                             className={`${styles.dot} ${index === current ? styles.dotActive : ''}`}
                             onClick={() => goTo(index)}
-                            aria-label={`Go to video ${index + 1}`}
+                            aria-label={t('goTo', { index: index + 1 })}
+                            aria-current={index === current ? 'true' : undefined}
                         />
                     ))}
                 </div>

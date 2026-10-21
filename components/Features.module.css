@@ -20,10 +20,10 @@
 }
 
 .title {
-    font-size: 36px;
+    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
     line-height: 1.1;
-    letter-spacing: -1.12px;
-    font-weight: 400;
+    letter-spacing: -0.02em;
+    font-weight: 700;
     margin-bottom: var(--space-lg);
     color: var(--factory-text);
 }
@@ -34,7 +34,7 @@
 
 .subtitle {
     font-size: 1.125rem;
-    color: var(--factory-text-secondary);
+    color: var(--factory-support);
     line-height: 1.7;
 }
 
@@ -45,8 +45,8 @@
 }
 
 .card {
-    background: var(--factory-carbon);
-    border: 1px solid var(--factory-border);
+    background: var(--hud-panel);
+    border: 1px solid var(--hud-panel-border);
     border-radius: var(--radius-card);
     padding: var(--space-xl);
     transition: border-color var(--transition-fast);
@@ -58,24 +58,24 @@
 }
 
 .card:hover {
-    border-color: var(--factory-border-hover);
+    border-color: var(--hud-green);
 }
 
 .iconWrapper {
     width: 48px;
     height: 48px;
     border-radius: var(--radius-button);
-    background: var(--factory-carbon-elevated);
-    border: 1px solid var(--factory-border);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--hud-panel-border);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--factory-signal-green);
+    color: var(--hud-green);
     transition: border-color var(--transition-fast);
 }
 
 .card:hover .iconWrapper {
-    border-color: var(--factory-border-hover);
+    border-color: var(--hud-green);
 }
 
 .icon {

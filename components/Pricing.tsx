@@ -26,6 +26,7 @@ export default function Pricing() {
         >
             <div className={styles.inner}>
                 <div className={styles.header} data-home-reveal="header">
+                    <p className="hud-eyebrow">{t('eyebrow')}</p>
                     <h2 className={styles.title}>{t('title')}</h2>
                     <p className={styles.subtitle}>{t('subtitle')}</p>
                 </div>
@@ -35,7 +36,7 @@ export default function Pricing() {
 
                     {isBR && (
                         <div className={styles.promoBadge}>
-                            🔥 {t('promoBadge')}
+                            <span aria-hidden="true">🔥</span> {t('promoBadge')}
                         </div>
                     )}
 
@@ -66,7 +67,7 @@ export default function Pricing() {
                     <ul className={styles.features}>
                         {features.map((feature, index) => (
                             <li key={index} className={styles.feature}>
-                                <svg className={styles.checkIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                                <svg className={styles.checkIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
                                     <path d="M20 6L9 17l-5-5" />
                                 </svg>
                                 {feature}
@@ -77,10 +78,13 @@ export default function Pricing() {
                     <Link href={`/${locale}/registro`} className={styles.ctaButton}>
                         {t('lifetime.cta')}
                     </Link>
+                    <Link href={`/${locale}/registro`} className={styles.trialLink}>
+                        {t('trialLink')}
+                    </Link>
                 </div>
 
                 <div className={styles.guarantee} data-home-reveal="item">
-                    <svg className={styles.shieldIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <svg className={styles.shieldIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                     </svg>
                     {t('guarantee')}
