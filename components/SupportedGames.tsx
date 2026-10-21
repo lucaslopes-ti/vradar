@@ -78,6 +78,7 @@ export default function SupportedGames() {
         >
             <div className={styles.inner}>
                 <div className={styles.header} data-home-reveal="header">
+                    <p className="hud-eyebrow">{t('eyebrow')}</p>
                     <h2 className={styles.title}>{t('title')}</h2>
                     <p className={styles.subtitle}>{t('subtitle')}</p>
                 </div>

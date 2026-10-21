@@ -99,10 +99,6 @@ export default async function LocaleLayout({
                 <link rel="apple-touch-icon" href="/favicon.png" />
                 <meta name="apple-mobile-web-app-title" content="VRadar" />
                 <meta name="application-name" content="VRadar" />
-                <link rel="preconnect" href="https://fonts.googleapis.com" />
-                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-                <link rel="dns-prefetch" href="https://www.youtube.com" />
-                <link rel="preload" href="/images/logo-vradar.png" as="image" />
             </head>
             <body suppressHydrationWarning>
                 <a href="#main-content" className="skip-link">
@@ -119,13 +115,17 @@ export default async function LocaleLayout({
                             "@context": "https://schema.org",
                             "@type": "SoftwareApplication",
                             "name": "VRadar",
-                            "description": "Ferramenta de acessibilidade visual para jogadores surdos em jogos FPS",
-                            "url": "https://vradar.com.br",
+                            "description": locale === 'pt'
+                                ? "Radar visual que transforma passos, tiros e explosões em alertas na tela para jogadores surdos em jogos FPS"
+                                : "Visual sound radar that turns footsteps, gunshots and explosions into on-screen alerts for deaf gamers in FPS games",
+                            "url": `https://www.vradar.com.br/${locale}`,
                             "applicationCategory": "GameApplication",
+                            "operatingSystem": "Windows 10, Windows 11",
+                            "inLanguage": locale === 'pt' ? "pt-BR" : "en",
                             "offers": {
                                 "@type": "Offer",
-                                "price": "79",
-                                "priceCurrency": "BRL"
+                                "price": locale === 'pt' ? "79" : "20",
+                                "priceCurrency": locale === 'pt' ? "BRL" : "USD"
                             }
                         })
                     }}

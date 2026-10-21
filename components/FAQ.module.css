@@ -19,17 +19,17 @@
 }
 
 .title {
-    font-size: 36px;
+    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
     line-height: 1.1;
-    letter-spacing: -1.12px;
-    font-weight: 400;
+    letter-spacing: -0.02em;
+    font-weight: 700;
     margin-bottom: var(--space-lg);
     color: var(--factory-text);
 }
 
 .subtitle {
     font-size: 1.125rem;
-    color: var(--factory-text-secondary);
+    color: var(--factory-support);
     line-height: 1.7;
 }
 
@@ -40,19 +40,19 @@
 }
 
 .item {
-    background: var(--factory-carbon);
-    border: 1px solid var(--factory-border);
+    background: var(--hud-panel);
+    border: 1px solid var(--hud-panel-border);
     border-radius: var(--radius-card);
     overflow: hidden;
     transition: border-color var(--transition-fast);
 }
 
 .item:hover {
-    border-color: var(--factory-border-hover);
+    border-color: var(--hud-green);
 }
 
 .itemOpen {
-    background: var(--factory-carbon);
+    background: var(--hud-panel);
     border-color: var(--factory-support);
 }
 
@@ -66,7 +66,7 @@
     border: none;
     color: var(--factory-text);
     font-size: 1.125rem;
-    font-weight: 400;
+    font-weight: 600;
     font-family: inherit;
     text-align: left;
     cursor: pointer;
@@ -74,7 +74,7 @@
 }
 
 .question:hover {
-    color: var(--factory-support);
+    color: var(--hud-green);
 }
 
 .icon {
@@ -86,7 +86,7 @@
     flex-shrink: 0;
     margin-left: var(--space-xl);
     position: relative;
-    color: var(--factory-signal-orange);
+    color: var(--hud-green);
     transition: transform var(--transition-base);
 }
 
@@ -98,7 +98,7 @@
     max-height: 0;
     overflow: hidden;
     transition: max-height var(--transition-base), padding var(--transition-base);
-    color: var(--factory-text-secondary);
+    color: var(--factory-support);
     line-height: 1.6;
     padding: 0 var(--space-xl);
 }

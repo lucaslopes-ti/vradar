@@ -19,7 +19,8 @@ export default function Header() {
         const handleScroll = () => {
             setScrolled(window.scrollY > 50);
         };
-        window.addEventListener('scroll', handleScroll);
+        handleScroll();
+        window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
@@ -56,13 +57,17 @@ export default function Header() {
         globalThis.location.href = `/${newLocale}${mappedPath === '/' ? '' : mappedPath}`;
     };
 
-    const scrollToSection = (id: string) => {
-        setMobileMenuOpen(false);
-        const element = document.getElementById(id);
-        if (element) {
-            element.scrollIntoView({ behavior: 'smooth' });
-        }
-    };
+    // On the home page use bare hashes so the browser just scrolls; elsewhere
+    // go back to the home page section.
+    const isHome = pathname === '/' || pathname === `/${locale}`;
+    const sectionHref = (id: string) => (isHome ? `#${id}` : `/${locale}#${id}`);
+
+    const sectionLinks = [
+        { id: 'demo', label: t('demo') },
+        { id: 'features', label: t('features') },
+        { id: 'pricing', label: t('pricing') },
+        { id: 'faq', label: t('faq') },
+    ];
 
     const toggleMobileMenu = () => {
         setMobileMenuOpen(!mobileMenuOpen);
@@ -80,6 +85,13 @@ export default function Header() {
         };
     }, [mobileMenuOpen]);
 
+    const langIcon = (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+        </svg>
+    );
+
     return (
         <header className={`${styles.header} ${scrolled ? styles.headerScrolled : ''}`}>
             <div className={styles.headerContent}>
@@ -96,23 +108,15 @@ export default function Header() {
                     <span className={styles.logoText}>VRadar</span>
                 </Link>
 
-                <nav className={styles.nav}>
+                <nav className={styles.nav} aria-label={t('main')}>
                     <ul className={styles.navLinks}>
-                        <li>
-                            <button onClick={() => scrollToSection('features')} className={styles.navLink}>
-                                {t('features')}
-                            </button>
-                        </li>
-                        <li>
-                            <button onClick={() => scrollToSection('pricing')} className={styles.navLink}>
-                                {t('pricing')}
-                            </button>
-                        </li>
-                        <li>
-                            <button onClick={() => scrollToSection('faq')} className={styles.navLink}>
-                                {t('faq')}
-                            </button>
-                        </li>
+                        {sectionLinks.map(({ id, label }) => (
+                            <li key={id}>
+                                <a href={sectionHref(id)} className={styles.navLink}>
+                                    {label}
+                                </a>
+                            </li>
+                        ))}
                         <li>
                             <Link href={getChampionshipUrl(locale)} className={styles.navLink}>
                                 {t('valorantCup')}
@@ -126,21 +130,28 @@ export default function Header() {
                     </ul>
 
                     <div className={styles.navActions}>
-                        <button onClick={switchLocale} className={styles.langButton} aria-label={locale === 'pt' ? 'Switch to English' : 'Mudar para Português'} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            {locale === 'pt'
-                                ? <><img src="https://flagcdn.com/w20/br.png" alt="BR" width="20" height="15" /> PT</>
-                                : <><img src="https://flagcdn.com/w20/us.png" alt="US" width="20" height="15" /> EN</>}
+                        <button onClick={switchLocale} className={styles.langButton} aria-label={locale === 'pt' ? 'Switch to English' : 'Mudar para Português'}>
+                            {langIcon}
+                            {locale === 'pt' ? 'PT' : 'EN'}
                         </button>
                         <Link href={`/${locale}/login`} className={styles.loginButton}>
                             {t('login')}
                         </Link>
+                        <Link href={`/${locale}/registro`} className={styles.trialButton}>
+                            {t('freeTrial')}
+                        </Link>
                     </div>
+
+                    <Link href={`/${locale}/registro`} className={styles.mobileTrialButton}>
+                        {t('freeTrial')}
+                    </Link>
 
                     <button
                         className={`${styles.mobileMenuButton} ${mobileMenuOpen ? styles.mobileMenuButtonOpen : ''}`}
                         onClick={toggleMobileMenu}
-                        aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+                        aria-label={mobileMenuOpen ? t('closeMenu') : t('openMenu')}
                         aria-expanded={mobileMenuOpen}
+                        aria-controls="mobile-menu"
                     >
                         {mobileMenuOpen ? (
                             <svg className={styles.mobileMenuIcon} fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -157,23 +168,15 @@ export default function Header() {
 
             {/* Mobile Menu Overlay */}
             {mobileMenuOpen && (
-                <div className={styles.mobileMenu}>
+                <div id="mobile-menu" className={styles.mobileMenu}>
                     <ul className={styles.mobileNavLinks}>
-                        <li>
-                            <button onClick={() => scrollToSection('features')} className={styles.mobileNavLink}>
-                                {t('features')}
-                            </button>
-                        </li>
-                        <li>
-                            <button onClick={() => scrollToSection('pricing')} className={styles.mobileNavLink}>
-                                {t('pricing')}
-                            </button>
-                        </li>
-                        <li>
-                            <button onClick={() => scrollToSection('faq')} className={styles.mobileNavLink}>
-                                {t('faq')}
-                            </button>
-                        </li>
+                        {sectionLinks.map(({ id, label }) => (
+                            <li key={id}>
+                                <a href={sectionHref(id)} className={styles.mobileNavLink} onClick={() => setMobileMenuOpen(false)}>
+                                    {label}
+                                </a>
+                            </li>
+                        ))}
                         <li>
                             <Link href={getChampionshipUrl(locale)} className={styles.mobileNavLink} onClick={() => setMobileMenuOpen(false)}>
                                 {t('valorantCup')}
@@ -186,10 +189,9 @@ export default function Header() {
                         </li>
                     </ul>
                     <div className={styles.mobileActions}>
-                        <button onClick={switchLocale} className={styles.langButton} aria-label={locale === 'pt' ? 'Switch to English' : 'Mudar para Português'} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            {locale === 'pt'
-                                ? <><img src="https://flagcdn.com/w20/br.png" alt="BR" width="20" height="15" /> PT</>
-                                : <><img src="https://flagcdn.com/w20/us.png" alt="US" width="20" height="15" /> EN</>}
+                        <button onClick={switchLocale} className={styles.langButton} aria-label={locale === 'pt' ? 'Switch to English' : 'Mudar para Português'}>
+                            {langIcon}
+                            {locale === 'pt' ? 'PT' : 'EN'}
                         </button>
                         <Link href={`/${locale}/login`} className={styles.mobileLoginButton} onClick={() => setMobileMenuOpen(false)}>
                             {t('login')}

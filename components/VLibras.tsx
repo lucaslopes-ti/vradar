@@ -24,7 +24,8 @@ export default function VLibras() {
         container.appendChild(pluginWrapper);
         document.body.appendChild(container);
 
-        // Load VLibras script
+        // Load VLibras script once the page is idle so it never competes with
+        // the landing page's LCP / INP.
         const script = document.createElement('script');
         script.src = 'https://vlibras.gov.br/app/vlibras-plugin.js';
         script.defer = true;
@@ -32,10 +33,19 @@ export default function VLibras() {
             // @ts-expect-error - VLibras global
             new window.VLibras.Widget('https://vlibras.gov.br/app');
         };
-        document.body.appendChild(script);
+        const loadScript = () => document.body.appendChild(script);
+        const hasIdleCallback = 'requestIdleCallback' in window;
+        const idleId = hasIdleCallback
+            ? window.requestIdleCallback(loadScript, { timeout: 3000 })
+            : window.setTimeout(loadScript, 1500);
 
         // Cleanup
         return () => {
+            if (hasIdleCallback) {
+                window.cancelIdleCallback(idleId);
+            } else {
+                window.clearTimeout(idleId);
+            }
             container.remove();
             script.remove();
         };

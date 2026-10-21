@@ -7,16 +7,51 @@
     "login": "Entrar",
     "download": "Baixar",
     "installGuide": "Guia de Instalação",
-    "valorantCup": "Valorant Cup"
+    "valorantCup": "Valorant Cup",
+    "demo": "Demonstração",
+    "accessibility": "Acessibilidade",
+    "freeTrial": "Teste grátis",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu",
+    "main": "Navegação principal"
   },
   "hero": {
-    "title": "VRadar",
-    "subtitle": "Ouça com os olhos. Jogue sem limites.",
-    "description": "Chega de morrer por não ouvir os passos do inimigo. O VRadar transforma TODOS os sons do jogo em um radar visual preciso — saiba exatamente de onde vem cada tiro, cada passo, cada explosão. Desenvolvido para jogadores surdos que querem competir de igual para igual.",
-    "trialNote": "Experimente o VRadar grátis por 15 dias.",
-    "cta": "Quero Testar Agora",
-    "cta_secondary": "Ver Como Funciona",
-    "videoDemo": "Veja o VRadar em Ação"
+    "eyebrow": "VRadar · Acessibilidade para FPS",
+    "title": "O radar visual feito para <hl>jogadores surdos</hl>",
+    "description": "Veja cada passo, tiro e explosão em tempo real, com direção e distância na tela. Compita de igual para igual em CS2, Valorant, Warzone e muito mais.",
+    "cta": "Testar grátis por 15 dias",
+    "cta_secondary": "Ver demonstração",
+    "trust": [
+      "15 dias grátis",
+      "Pagamento único",
+      "Garantia de 7 dias",
+      "Windows 10 ou superior"
+    ],
+    "downloads": "downloads",
+    "radar": {
+      "live": "VRadar · ao vivo",
+      "mode": "Som → Visual",
+      "front": "FRENTE",
+      "back": "ATRÁS",
+      "feedTitle": "Legenda dos sons do jogo",
+      "cues": {
+        "steps": {
+          "short": "PASSOS 8m",
+          "name": "Passos",
+          "detail": "Inimigo à esquerda, 8 m"
+        },
+        "shot": {
+          "short": "TIRO",
+          "name": "Tiro",
+          "detail": "Disparo atrás, à direita"
+        },
+        "explosion": {
+          "short": "EXPLOSÃO",
+          "name": "Explosão",
+          "detail": "Granada à frente"
+        }
+      }
+    }
   },
   "trialPopup": {
     "badge": "Teste gratuito",
@@ -57,25 +92,27 @@
         "title": "Suporte Dedicado",
         "description": "Nossa equipe está pronta para ajudar. Atendimento em português e inglês."
       }
-    }
+    },
+    "eyebrow": "Recursos"
   },
   "howItWorks": {
-    "title": "Como Funciona",
-    "subtitle": "Configuração simples em 3 passos",
+    "title": "Comece a jogar em 3 passos",
+    "subtitle": "Do cadastro à primeira partida em poucos minutos",
     "steps": {
       "step1": {
-        "title": "1. Crie sua Conta",
-        "description": "Cadastre-se gratuitamente e acesse sua área de membro."
+        "title": "Crie sua conta grátis",
+        "description": "Cadastro rápido e acesso imediato à área de membro, com 15 dias de teste."
       },
       "step2": {
-        "title": "2. Faça o Pagamento",
-        "description": "Realize o pagamento seguro via Stripe e tenha acesso imediato ao download."
+        "title": "Baixe e ajuste o radar",
+        "description": "Instale no Windows e escolha cores, tamanho e posição dos alertas do seu jeito."
       },
       "step3": {
-        "title": "3. Jogue",
-        "description": "Baixe, instale, configure e tenha vantagem competitiva com informações visuais."
+        "title": "Jogue vendo cada som",
+        "description": "Abra seu FPS favorito e acompanhe passos, tiros e explosões na tela. Gostou? Licença vitalícia com pagamento único."
       }
-    }
+    },
+    "eyebrow": "Como funciona"
   },
   "pricing": {
     "title": "Planos e Preços",
@@ -93,7 +130,9 @@
       ],
       "cta": "Comprar Agora"
     },
-    "guarantee": "Garantia de 7 dias ou seu dinheiro de volta"
+    "guarantee": "Garantia de 7 dias ou seu dinheiro de volta",
+    "trialLink": "Ou teste grátis por 15 dias antes de comprar",
+    "eyebrow": "Preço"
   },
   "testimonials": {
     "title": "O que nossos usuários dizem",
@@ -109,7 +148,12 @@
     "video3": {
       "name": "Gameplay no CS2",
       "description": "Jogador surdo usando o VRadar no Counter-Strike 2 — radar visual em tempo real."
-    }
+    },
+    "prev": "Vídeo anterior",
+    "next": "Próximo vídeo",
+    "goTo": "Ir para o vídeo {index}",
+    "play": "Assistir: {name} (com legendas)",
+    "eyebrow": "Jogadores reais"
   },
   "faq": {
     "title": "Perguntas Frequentes",
@@ -135,12 +179,14 @@
         "question": "Posso usar em mais de um computador?",
         "answer": "Sim! Sua licença permite uso em até 2 computadores simultaneamente."
       }
-    }
+    },
+    "eyebrow": "Dúvidas"
   },
   "cta": {
-    "title": "Pronto para revolucionar sua gameplay?",
-    "description": "Junte-se a dezenas de jogadores surdos que já estão jogando no mesmo nível que jogadores ouvintes.",
-    "button": "Começar Agora"
+    "title": "Pronto para ver o que você não ouve?",
+    "description": "Junte-se aos jogadores surdos que já competem no mesmo nível dos ouvintes. Teste grátis por 15 dias.",
+    "button": "Começar teste grátis",
+    "secondary": "Ver planos"
   },
   "footer": {
     "description": "Ferramenta de acessibilidade visual para jogadores surdos. Transformando a experiência de games FPS.",
@@ -452,9 +498,9 @@
     }
   },
   "metadata": {
-    "title": "VRadar - Acessibilidade Visual para Gamers Surdos",
-    "description": "Ferramenta de acessibilidade visual para jogadores surdos em jogos FPS. Transforme sons do jogo em um radar visual preciso — passos, tiros e explosões.",
-    "keywords": "VRadar, acessibilidade, jogos fps, radar visual, jogadores surdos, accessibility, gaming, CS2, Valorant",
+    "title": "Radar Visual para Jogadores Surdos | VRadar – 15 Dias Grátis",
+    "description": "VRadar transforma passos, tiros e explosões em alertas visuais em tempo real para jogadores surdos e com deficiência auditiva. CS2, Valorant, Warzone e mais. Teste grátis por 15 dias.",
+    "keywords": "VRadar, radar visual, jogadores surdos, gamer surdo, deficiência auditiva, acessibilidade em jogos, jogos FPS, som visual, CS2, Valorant, Warzone, Fortnite",
     "ogTitle": "VRadar - Acessibilidade Visual para Gamers Surdos",
     "ogDescription": "Transforme todos os sons do jogo em um radar visual preciso. Saiba exatamente de onde vem cada tiro, cada passo, cada explosão.",
     "twitterTitle": "VRadar - Acessibilidade Visual para Gamers Surdos",
@@ -473,7 +519,8 @@
       "r6": "Rainbow Six Siege",
       "overwatch": "Overwatch 2"
     },
-    "more": "...e muitos outros jogos FPS!"
+    "more": "...e muitos outros jogos FPS!",
+    "eyebrow": "Jogos compatíveis"
   },
   "tutorial": {
     "title": "Guia de Instalação Passo a Passo – VRadar",
@@ -1103,6 +1150,49 @@
       "reject": "✗ Rejeitar",
       "modalLabel": "Vídeo em revisão",
       "close": "Fechar"
+    }
+  },
+  "demo": {
+    "eyebrow": "Demonstração",
+    "title": "Veja o VRadar em ação, sem precisar ouvir nada",
+    "subtitle": "Gameplay real com o radar visual ligado. O que o jogo diz em áudio, o VRadar mostra na tela.",
+    "points": [
+      "Direção de passos e tiros indicada na hora",
+      "Funciona por cima do jogo, sem modificar arquivos",
+      "Vídeo com legendas ativadas"
+    ],
+    "playerLabel": "Gameplay · VRadar ligado",
+    "videoTitle": "VRadar – demonstração do radar visual para jogadores surdos",
+    "play": "Assistir à demonstração do VRadar (com legendas)",
+    "captionNote": "▶ Assistir demonstração · legendas ativadas"
+  },
+  "deafFirst": {
+    "eyebrow": "Feito para quem joga no silêncio",
+    "title": "Cada som do jogo vira um sinal que você vê",
+    "subtitle": "Jogadores ouvintes reagem ao som. Com o VRadar, você reage ao que vê, com a mesma rapidez. Cores, tamanho, posição e sensibilidade do radar são ajustáveis.",
+    "cues": {
+      "steps": {
+        "sound": "Som: passos",
+        "title": "Passos inimigos",
+        "description": "Saiba de que lado o inimigo está vindo antes de ele aparecer na sua mira."
+      },
+      "shot": {
+        "sound": "Som: tiros",
+        "title": "Origem dos tiros",
+        "description": "Descubra de onde vem cada disparo para reagir, trocar de posição ou rotacionar."
+      },
+      "explosion": {
+        "sound": "Som: explosões",
+        "title": "Explosões e granadas",
+        "description": "Bombas, granadas e explosões aparecem como alerta, para você nunca ser pego de surpresa."
+      }
+    },
+    "accessTitle": "Acessível do início ao fim",
+    "access": {
+      "libras": "Site com tradução em Libras (VLibras)",
+      "captions": "Vídeos com legendas",
+      "text": "Suporte 100% por texto: chat e e-mail",
+      "silent": "Nenhuma etapa depende de áudio"
     }
   }
 }
