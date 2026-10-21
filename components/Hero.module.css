@@ -27,12 +27,12 @@
 
 .heroContainer {
     display: grid;
-    grid-template-columns: 1.05fr 1fr;
+    grid-template-columns: 1.15fr 1fr;
     gap: var(--space-3xl);
-    max-width: 1200px;
+    max-width: var(--page-max);
     width: 100%;
     margin: 0 auto;
-    padding: 0 var(--space-xl);
+    padding: 0 var(--page-gutter);
     position: relative;
     z-index: 1;
     align-items: center;
@@ -62,7 +62,7 @@
 .description {
     font-size: 1.2rem;
     color: var(--factory-support);
-    max-width: 540px;
+    max-width: 620px;
     margin-bottom: var(--space-xl);
     line-height: 1.6;
 }
@@ -177,9 +177,6 @@
         padding-bottom: var(--space-3xl);
     }
 
-    .heroContainer {
-        padding: 0 var(--space-md);
-    }
 
     .description {
         font-size: 1.05rem;

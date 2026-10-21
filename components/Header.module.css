@@ -23,9 +23,9 @@
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    max-width: 1200px;
+    max-width: var(--page-max);
     margin: 0 auto;
-    padding: 0 var(--space-lg);
+    padding: 0 var(--page-gutter);
 }
 
 .logo {

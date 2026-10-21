@@ -5,9 +5,9 @@
 }
 
 .inner {
-    max-width: 1200px;
+    max-width: var(--page-max);
     margin: 0 auto;
-    padding: 0 var(--space-xl);
+    padding: 0 var(--page-gutter);
 }
 
 .top {

@@ -7,17 +7,15 @@
 }
 
 .inner {
-    max-width: 1200px;
+    max-width: var(--page-max);
     margin: 0 auto;
-    padding: 0 var(--space-xl);
+    padding: 0 var(--page-gutter);
     position: relative;
     z-index: 1;
 }
 
 .header {
-    text-align: center;
-    max-width: 600px;
-    margin: 0 auto var(--space-3xl);
+    margin: 0 0 var(--space-3xl);
 }
 
 .title {
@@ -30,6 +28,7 @@
 }
 
 .subtitle {
+    max-width: 62ch;
     font-size: 1.125rem;
     color: var(--factory-support);
     line-height: 1.7;
@@ -37,8 +36,8 @@
 
 .gamesGrid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(220px, 1fr));
-    gap: var(--space-xl);
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: var(--space-md);
     margin-bottom: var(--space-2xl);
 }
 
@@ -46,7 +45,7 @@
     background: var(--hud-panel);
     border: 1px solid var(--hud-panel-border);
     border-radius: var(--radius-card);
-    padding: var(--space-xl);
+    padding: var(--space-lg) var(--space-md);
     transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
     display: flex;
     flex-direction: column;
@@ -102,7 +101,6 @@
 }
 
 .moreText {
-    text-align: center;
     color: var(--factory-text-secondary);
     font-size: 1rem;
     margin-top: var(--space-lg);
@@ -110,7 +108,7 @@
 
 @media (max-width: 1200px) {
     .gamesGrid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(4, 1fr);
     }
 }
 
@@ -133,6 +131,7 @@
 
 @media (max-width: 600px) {
     .gamesGrid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-sm);
     }
 }

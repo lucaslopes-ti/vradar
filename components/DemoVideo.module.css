@@ -5,9 +5,9 @@
 }
 
 .inner {
-    max-width: 1200px;
+    max-width: var(--page-max);
     margin: 0 auto;
-    padding: 0 var(--space-xl);
+    padding: 0 var(--page-gutter);
     display: grid;
     grid-template-columns: 0.9fr 1.1fr;
     gap: var(--space-3xl);
@@ -24,6 +24,7 @@
 }
 
 .subtitle {
+    max-width: 62ch;
     font-size: 1.1rem;
     color: var(--factory-support);
     line-height: 1.65;
@@ -165,9 +166,6 @@
         padding: var(--space-3xl) 0;
     }
 
-    .inner {
-        padding: 0 var(--space-md);
-    }
 
     .playButton {
         width: 68px;

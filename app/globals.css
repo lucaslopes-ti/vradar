@@ -36,6 +36,10 @@
   --hud-panel: #141312;
   --hud-panel-border: #2c2a28;
 
+  /* Landing page layout: wide content that still keeps text readable */
+  --page-max: 1440px;
+  --page-gutter: clamp(16px, 4vw, 64px);
+
   /* Legacy variable mapping so non-landing pages keep working */
   --color-primary: var(--factory-signal-green);
   --color-primary-hover: var(--factory-signal-green);
