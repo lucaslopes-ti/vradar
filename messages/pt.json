@@ -16,9 +16,27 @@
     "main": "Navegação principal"
   },
   "hero": {
-    "eyebrow": "VRadar · Acessibilidade para FPS",
-    "title": "O radar visual feito para <hl>jogadores surdos</hl>",
-    "description": "Veja cada passo, tiro e explosão em tempo real, com direção e distância na tela. Compita de igual para igual em CS2, Valorant, Warzone e muito mais.",
+    "eyebrow": "Radar visual para jogadores surdos",
+    "titleLead": "Veja cada",
+    "words": [
+      "passo",
+      "tiro",
+      "explosão"
+    ],
+    "wordsSr": "passo, tiro e explosão",
+    "titleTail": "antes de ser visto.",
+    "description": "O VRadar transforma o som do jogo em alertas na tela, com direção e distância. Feito para jogadores surdos e com deficiência auditiva competirem de igual para igual em CS2, Valorant, Warzone e mais.",
+    "video": {
+      "live": "Gameplay real · VRadar ligado",
+      "play": "Assistir à demonstração do VRadar (com legendas)",
+      "captionNote": "Assistir demonstração · com legendas",
+      "title": "VRadar – demonstração do radar visual para jogadores surdos",
+      "chips": {
+        "steps": "Passos · à esquerda",
+        "shot": "Tiro · atrás",
+        "explosion": "Explosão · à frente"
+      }
+    },
     "cta": "Testar grátis por 15 dias",
     "cta_secondary": "Ver demonstração",
     "trust": [
@@ -27,31 +45,7 @@
       "Garantia de 7 dias",
       "Windows 10 ou superior"
     ],
-    "downloads": "downloads",
-    "radar": {
-      "live": "VRadar · ao vivo",
-      "mode": "Som → Visual",
-      "front": "FRENTE",
-      "back": "ATRÁS",
-      "feedTitle": "Legenda dos sons do jogo",
-      "cues": {
-        "steps": {
-          "short": "PASSOS 8m",
-          "name": "Passos",
-          "detail": "Inimigo à esquerda, 8 m"
-        },
-        "shot": {
-          "short": "TIRO",
-          "name": "Tiro",
-          "detail": "Disparo atrás, à direita"
-        },
-        "explosion": {
-          "short": "EXPLOSÃO",
-          "name": "Explosão",
-          "detail": "Granada à frente"
-        }
-      }
-    }
+    "downloads": "downloads"
   },
   "trialPopup": {
     "badge": "Teste gratuito",
@@ -1151,20 +1145,6 @@
       "modalLabel": "Vídeo em revisão",
       "close": "Fechar"
     }
-  },
-  "demo": {
-    "eyebrow": "Demonstração",
-    "title": "Veja o VRadar em ação, sem precisar ouvir nada",
-    "subtitle": "Gameplay real com o radar visual ligado. O que o jogo diz em áudio, o VRadar mostra na tela.",
-    "points": [
-      "Direção de passos e tiros indicada na hora",
-      "Funciona por cima do jogo, sem modificar arquivos",
-      "Vídeo com legendas ativadas"
-    ],
-    "playerLabel": "Gameplay · VRadar ligado",
-    "videoTitle": "VRadar – demonstração do radar visual para jogadores surdos",
-    "play": "Assistir à demonstração do VRadar (com legendas)",
-    "captionNote": "▶ Assistir demonstração · legendas ativadas"
   },
   "deafFirst": {
     "eyebrow": "Feito para quem joga no silêncio",

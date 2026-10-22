@@ -1,6 +1,5 @@
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
-import DemoVideo from '@/components/DemoVideo';
 import DeafFirst from '@/components/DeafFirst';
 import Features from '@/components/Features';
 import SupportedGames from '@/components/SupportedGames';
@@ -50,7 +49,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <Header />
             <HomeScrollMotion>
                 <Hero />
-                <DemoVideo />
                 <DeafFirst />
                 <Features />
                 <SupportedGames />

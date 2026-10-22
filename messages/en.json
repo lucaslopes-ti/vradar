@@ -16,9 +16,27 @@
     "main": "Main navigation"
   },
   "hero": {
-    "eyebrow": "VRadar · FPS accessibility",
-    "title": "The visual sound radar built for <hl>deaf gamers</hl>",
-    "description": "See every footstep, gunshot and explosion in real time, with direction and distance on screen. Compete on equal footing in CS2, Valorant, Warzone and more.",
+    "eyebrow": "Visual sound radar for deaf gamers",
+    "titleLead": "See every",
+    "words": [
+      "footstep",
+      "gunshot",
+      "explosion"
+    ],
+    "wordsSr": "footstep, gunshot and explosion",
+    "titleTail": "before you're seen.",
+    "description": "VRadar turns game audio into on-screen alerts with direction and distance. Built so deaf and hard-of-hearing players can compete on equal footing in CS2, Valorant, Warzone and more.",
+    "video": {
+      "live": "Real gameplay · VRadar on",
+      "play": "Watch the VRadar demo (with captions)",
+      "captionNote": "Watch the demo · captions on",
+      "title": "VRadar – visual sound radar demo for deaf gamers",
+      "chips": {
+        "steps": "Steps · left",
+        "shot": "Gunshot · behind",
+        "explosion": "Explosion · ahead"
+      }
+    },
     "cta": "Try free for 15 days",
     "cta_secondary": "Watch the demo",
     "trust": [
@@ -27,31 +45,7 @@
       "7-day money-back guarantee",
       "Windows 10 or later"
     ],
-    "downloads": "downloads",
-    "radar": {
-      "live": "VRadar · live",
-      "mode": "Sound → Visual",
-      "front": "FRONT",
-      "back": "BACK",
-      "feedTitle": "Game sound captions",
-      "cues": {
-        "steps": {
-          "short": "STEPS 8m",
-          "name": "Steps",
-          "detail": "Enemy on your left, 8 m"
-        },
-        "shot": {
-          "short": "SHOT",
-          "name": "Gunshot",
-          "detail": "Fire behind you, right"
-        },
-        "explosion": {
-          "short": "BLAST",
-          "name": "Explosion",
-          "detail": "Grenade ahead"
-        }
-      }
-    }
+    "downloads": "downloads"
   },
   "trialPopup": {
     "badge": "Free trial",
@@ -1149,20 +1143,6 @@
       "modalLabel": "Video under review",
       "close": "Close"
     }
-  },
-  "demo": {
-    "eyebrow": "Demo",
-    "title": "See VRadar in action, no hearing required",
-    "subtitle": "Real gameplay with the visual radar on. What the game says in audio, VRadar shows on screen.",
-    "points": [
-      "Footstep and gunshot direction shown instantly",
-      "Runs on top of the game without modifying files",
-      "Video with captions turned on"
-    ],
-    "playerLabel": "Gameplay · VRadar on",
-    "videoTitle": "VRadar – visual sound radar demo for deaf gamers",
-    "play": "Watch the VRadar demo (with captions)",
-    "captionNote": "▶ Watch the demo · captions on"
   },
   "deafFirst": {
     "eyebrow": "Built for players who game in silence",
