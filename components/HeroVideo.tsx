@@ -37,19 +37,16 @@ export default function HeroVideo() {
                         alt=""
                         fill
                         priority
-                        sizes="(max-width: 1440px) 100vw, 1312px"
+                        sizes="(max-width: 1100px) 100vw, 740px"
                         className={styles.poster}
                     />
                     <span className={styles.shade} aria-hidden="true" />
 
-                    <span className={styles.liveBadge} aria-hidden="true">
-                        <span className={styles.liveDot} />
-                        {t('live')}
-                    </span>
+                    <span className={styles.liveBadge} aria-hidden="true">{t('live')}</span>
                     <span className={styles.ccBadge} aria-hidden="true">CC</span>
 
                     <span className={styles.play} aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="currentColor">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <path d="M8 5v14l11-7z" />
                         </svg>
                     </span>

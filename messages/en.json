@@ -16,7 +16,6 @@
     "main": "Main navigation"
   },
   "hero": {
-    "eyebrow": "Visual sound radar for deaf gamers",
     "titleLead": "See every",
     "words": [
       "footstep",
@@ -25,27 +24,20 @@
     ],
     "wordsSr": "footstep, gunshot and explosion",
     "titleTail": "before you're seen.",
-    "description": "VRadar turns game audio into on-screen alerts with direction and distance. Built so deaf and hard-of-hearing players can compete on equal footing in CS2, Valorant, Warzone and more.",
+    "description": "Visual radar for deaf gamers: every game sound becomes an on-screen alert.",
     "video": {
-      "live": "Real gameplay · VRadar on",
+      "live": "Real gameplay with VRadar on",
       "play": "Watch the VRadar demo (with captions)",
-      "captionNote": "Watch the demo · captions on",
+      "captionNote": "Watch with captions",
       "title": "VRadar – visual sound radar demo for deaf gamers",
       "chips": {
-        "steps": "Steps · left",
-        "shot": "Gunshot · behind",
-        "explosion": "Explosion · ahead"
+        "steps": "Steps on the left",
+        "shot": "Gunshot behind",
+        "explosion": "Explosion ahead"
       }
     },
     "cta": "Try free for 15 days",
-    "cta_secondary": "Watch the demo",
-    "trust": [
-      "15-day free trial",
-      "One-time payment",
-      "7-day money-back guarantee",
-      "Windows 10 or later"
-    ],
-    "downloads": "downloads"
+    "cta_secondary": "Watch the demo"
   },
   "trialPopup": {
     "badge": "Free trial",
@@ -59,35 +51,34 @@
     "close": "Close popup"
   },
   "features": {
-    "title": "Why Choose VRadar?",
-    "subtitle": "Developed with advanced technology to provide the best gaming experience",
+    "title": "Why deaf players choose VRadar",
+    "subtitle": "Built for people who play without relying on sound: precise, lightweight and tuned to the way you play.",
     "items": {
       "radar": {
-        "title": "Smart Visual Radar",
-        "description": "Radar system that converts game sounds into precise visual indicators. Know exactly where footsteps and shots come from."
+        "title": "Visual sound radar",
+        "description": "Footsteps, shots and explosions become on-screen markers with direction and distance. You know where the threat is before you see it."
       },
       "realtime": {
-        "title": "Real-Time",
-        "description": "Instant processing with no delay. Our technology ensures you receive information at the same time as hearing players."
+        "title": "Alerts in the same instant",
+        "description": "Sound becomes a visual cue with no delay, so you react at the same moment as a hearing player."
       },
       "games": {
-        "title": "Multiple Games",
-        "description": "Compatible with major FPS titles. CS2, Valorant, Fortnite, Warzone and more."
+        "title": "Works in your FPS games",
+        "description": "CS2, Valorant, Fortnite, Warzone, Apex and other competitive titles."
       },
       "customization": {
-        "title": "Full Customization",
-        "description": "Configure colors, position, size, and radar sensitivity. Perfectly adapt to your playstyle."
+        "title": "Your way",
+        "description": "Set the color, position, size and sensitivity of the alerts."
       },
       "lightweight": {
-        "title": "Lightweight & Optimized",
-        "description": "Developed for minimal performance impact. Play without FPS drops."
+        "title": "Light on your PC",
+        "description": "Minimal performance impact. Play without losing FPS."
       },
       "support": {
-        "title": "Dedicated Support",
-        "description": "Our team is ready to help. Support in Portuguese and English."
+        "title": "Text-based support",
+        "description": "Help by chat and email, in English and Portuguese."
       }
-    },
-    "eyebrow": "Features"
+    }
   },
   "howItWorks": {
     "title": "Start playing in 3 steps",
@@ -105,13 +96,11 @@
         "title": "Play while seeing every sound",
         "description": "Launch your favorite FPS and follow footsteps, gunshots and explosions on screen. Like it? Lifetime license, one-time payment."
       }
-    },
-    "eyebrow": "How it works"
+    }
   },
   "pricing": {
-    "title": "Plans & Pricing",
-    "subtitle": "Choose the ideal plan for you",
-    "popular": "Most Popular",
+    "title": "One price, no subscription",
+    "subtitle": "Try it first, pay once and keep VRadar for good.",
     "lifetime": {
       "title": "Lifetime License",
       "description": "Permanent access to VRadar",
@@ -123,9 +112,23 @@
       ],
       "cta": "Buy Now"
     },
-    "guarantee": "7-day money-back guarantee",
     "trialLink": "Or try it free for 15 days before buying",
-    "eyebrow": "Pricing"
+    "steps": [
+      {
+        "title": "Free for 15 days",
+        "text": "Create your account and use the full VRadar in your games."
+      },
+      {
+        "title": "Pay only once",
+        "text": "No subscription. The license is yours, updates included."
+      },
+      {
+        "title": "7-day guarantee",
+        "text": "If it is not for you, we refund your money."
+      }
+    ],
+    "oneTime": "One-time payment",
+    "requirements": "Requires Windows 10 or later."
   },
   "testimonials": {
     "title": "What Our Users Say",
@@ -145,8 +148,7 @@
     "prev": "Previous video",
     "next": "Next video",
     "goTo": "Go to video {index}",
-    "play": "Watch: {name} (with captions)",
-    "eyebrow": "Real players"
+    "play": "Watch: {name} (with captions)"
   },
   "faq": {
     "title": "Frequently Asked Questions",
@@ -172,14 +174,14 @@
         "question": "Can I use it on more than one computer?",
         "answer": "Yes! Your license allows use on up to 2 computers simultaneously."
       }
-    },
-    "eyebrow": "FAQ"
+    }
   },
   "cta": {
     "title": "Ready to see what you can't hear?",
     "description": "Join the deaf gamers already competing at the same level as hearing players. Try it free for 15 days.",
     "button": "Start free trial",
-    "secondary": "See pricing"
+    "secondary": "See pricing",
+    "downloads": "downloads"
   },
   "footer": {
     "description": "Visual accessibility tool for deaf gamers. Transforming the FPS gaming experience.",
@@ -311,7 +313,7 @@
     "goToDownload": "Go to Download"
   },
   "contact": {
-    "title": "Contact Us",
+    "title": "Talk to us in writing",
     "name": "Name",
     "namePlaceholder": "Your name",
     "email": "Email",
@@ -321,7 +323,12 @@
     "submit": "Send Message",
     "sending": "Sending...",
     "success": "Message sent successfully!",
-    "error": "Error sending message. Please try again."
+    "error": "Error sending message. Please try again.",
+    "eyebrow": "Support",
+    "subtitle": "No phone calls. Our team answers in writing, in English or Portuguese.",
+    "chat": "Chat in the corner of the screen",
+    "chatNote": "For quick questions about buying, access or installation.",
+    "emailLabel": "Email"
   },
   "terms": {
     "title": "Terms of Use",
@@ -512,8 +519,7 @@
       "r6": "Rainbow Six Siege",
       "overwatch": "Overwatch 2"
     },
-    "more": "...and many more FPS games!",
-    "eyebrow": "Supported games"
+    "more": "...and many more FPS games!"
   },
   "tutorial": {
     "title": "Step-by-Step Installation Guide – VRadar",
@@ -1145,7 +1151,6 @@
     }
   },
   "deafFirst": {
-    "eyebrow": "Built for players who game in silence",
     "title": "Every game sound becomes a signal you can see",
     "subtitle": "Hearing players react to sound. With VRadar you react to what you see, just as fast. Radar colors, size, position and sensitivity are all adjustable.",
     "cues": {

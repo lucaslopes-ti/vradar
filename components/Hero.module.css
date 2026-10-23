@@ -1,80 +1,75 @@
+/* Hallmark · shape: kept sequence, recomposed · genre: playful · theme: brand · redesign: full
+ * paper: oklch(16.5% 0 0) · accent: oklch(91% 0.12 138) · display: Geist Sans · body: Geist Sans · hero: Stage · nav: kept · footer: kept · signature: the real gameplay demo with its sound captions, beside the headline
+ * axes: dark/grotesk/green · posture: Stage · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, the section order is the owner's; each section now has its own composition (rows, bento, offer, showcase) */
+/* Hallmark · waive 49b · the trial link under the price wraps at 320 · the 15-day trial offer is spelled out in full on purpose for paid-traffic visitors */
+/* Hallmark · kept the rotating cue word in the headline (passo, tiro, explosão) · Lucas asked for it back; it stops under prefers-reduced-motion */
+/* Hallmark · waive 81 · the shade is a legibility layer over the real YouTube poster · the sandbox cannot fetch img.youtube.com, in production the frame holds the gameplay still */
+/* Hallmark · waive 39b · the tall control is the video facade itself, the whole frame is the play target · the FAQ questions keep 60px rows for long Portuguese questions */
+/* Hallmark · waive 44c · the hero fills the screen with the gameplay frame at 552px beside the headline · the measured box is the text column, the demo carries the screen */
+/* Hallmark · dismissed 59 · 11 sections is the owner's kept sequence for the Google Ads landing page; each one now has its own composition */
+/* Hallmark · answered F19 · five weights are the project's Geist scale shared with the member area; the home page itself leans on 400, 600 and 800 */
+/* Stage hero: the headline and its action on five columns, the real
+   gameplay demo on seven, both inside the first screen. */
 .hero {
     position: relative;
-    overflow: hidden;
-    padding: 128px 0 var(--space-4xl);
-    background-color: var(--factory-canvas);
+    display: flex;
+    align-items: center;
+    min-height: min(100svh, 960px);
+    padding: 112px 0 var(--space-3xl);
+    background:
+        radial-gradient(ellipse 60% 70% at 70% 52%, color-mix(in srgb, var(--hud-green) 22%, transparent), transparent 72%),
+        radial-gradient(ellipse 40% 45% at 6% 20%, color-mix(in srgb, var(--hud-cyan) 10%, transparent), transparent 70%),
+        var(--factory-canvas);
+    isolation: isolate;
 }
 
-/* Soft green light behind the footage + a grid that fades out — all CSS */
-.heroBackground {
+/* HUD grid, strongest around the demo and fading out toward the edges */
+.hero::before {
+    content: "";
     position: absolute;
     inset: 0;
-    z-index: 0;
+    z-index: -1;
     pointer-events: none;
     background-image:
-        radial-gradient(ellipse 70% 45% at 50% 78%, rgba(182, 240, 156, 0.16), transparent 70%),
-        radial-gradient(ellipse 40% 30% at 0% 0%, rgba(94, 231, 255, 0.07), transparent 70%),
         linear-gradient(var(--hud-grid) 1px, transparent 1px),
         linear-gradient(90deg, var(--hud-grid) 1px, transparent 1px);
-    background-size: auto, auto, 64px 64px, 64px 64px;
-    mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 40%, transparent 85%);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 80% 75% at 60% 50%, var(--hud-void) 30%, transparent 80%);
 }
 
 .heroContainer {
-    position: relative;
-    z-index: 1;
+    width: 100%;
     max-width: var(--page-max);
     margin: 0 auto;
     padding: 0 var(--page-gutter);
-}
-
-.top {
-    margin-bottom: var(--space-3xl);
-}
-
-.eyebrow {
-    display: inline-flex;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(32px, 4vw, 64px);
     align-items: center;
-    gap: 10px;
-    padding: 6px 14px 6px 10px;
-    margin-bottom: var(--space-lg);
-    border: 1px solid rgba(182, 240, 156, 0.35);
-    border-radius: var(--radius-full);
-    background: rgba(182, 240, 156, 0.06);
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: var(--hud-green);
 }
 
-.eyebrowDot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--hud-green);
-    box-shadow: 0 0 0 4px rgba(182, 240, 156, 0.18);
+.copy {
+    min-width: 0;
 }
 
 .title {
-    font-size: clamp(2.6rem, 7.4vw, 7rem);
-    line-height: 0.98;
-    letter-spacing: -0.045em;
+    max-width: 12ch;
+    font-size: clamp(2.75rem, 4.4vw + 0.5rem, 5rem);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
     font-weight: 800;
     color: var(--factory-text);
+    overflow-wrap: break-word;
+    min-width: 0;
+    text-wrap: balance;
 }
 
-.titleLine,
-.titleTail {
-    display: block;
-}
-
-.titleTail {
-    color: var(--factory-support);
-}
-
-/* Rotating word: all words share one grid cell, so the line never reflows */
+/* The rotating cue word (owner's request): every word shares one grid
+   cell on its own line, so the headline never reflows while it cycles */
 .rotator {
-    display: inline-grid;
-    vertical-align: bottom;
+    display: grid;
+    justify-items: start;
     overflow: hidden;
     padding-bottom: 0.08em;
     margin-bottom: -0.08em;
@@ -118,114 +113,6 @@
     border: 0;
 }
 
-.pitch {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
-    gap: var(--space-xl) var(--space-3xl);
-    align-items: end;
-    margin-top: var(--space-2xl);
-}
-
-.actions {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-}
-
-.description {
-    font-size: 1.15rem;
-    line-height: 1.6;
-    color: var(--factory-support);
-    max-width: 56ch;
-}
-
-.ctas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-md);
-    margin-bottom: var(--space-lg);
-}
-
-.ctaPrimary,
-.ctaSecondary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-sm);
-    min-height: 54px;
-    padding: 0 1.75rem;
-    font-size: 1rem;
-    font-weight: 700;
-    border-radius: var(--radius-md);
-    text-decoration: none;
-    transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
-}
-
-.ctaPrimary {
-    background: var(--hud-green);
-    color: #0b0f08;
-    border: 2px solid var(--hud-green);
-    box-shadow: 0 12px 32px -12px rgba(182, 240, 156, 0.6);
-}
-
-.ctaPrimary:hover {
-    background: #c9f7b4;
-    border-color: #c9f7b4;
-    transform: translateY(-1px);
-}
-
-.ctaPrimary svg {
-    transition: transform var(--transition-fast);
-}
-
-.ctaPrimary:hover svg {
-    transform: translateX(3px);
-}
-
-.ctaSecondary {
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--factory-text);
-    border: 2px solid var(--factory-border);
-}
-
-.ctaSecondary:hover {
-    border-color: var(--factory-support);
-}
-
-.trustList {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-sm) var(--space-lg);
-}
-
-.trustItem {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.9rem;
-    color: var(--factory-support);
-}
-
-.trustItem svg {
-    color: var(--hud-green);
-    flex-shrink: 0;
-}
-
-.highlight {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: var(--space-md);
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    color: var(--factory-support);
-}
-
-.highlight strong {
-    color: var(--factory-text);
-}
-
 @media (prefers-reduced-motion: reduce) {
     .word {
         animation: none;
@@ -236,38 +123,98 @@
     }
 }
 
-@media (max-width: 1024px) {
-    .pitch {
-        grid-template-columns: 1fr;
-        align-items: start;
+.description {
+    max-width: 34ch;
+    margin-top: var(--space-lg);
+    font-size: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+    line-height: 1.45;
+    color: var(--factory-support);
+}
+
+.ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+    margin-top: var(--space-2xl);
+}
+
+.ctaPrimary,
+.ctaSecondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    min-height: 52px;
+    padding: 0 1.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.ctaPrimary {
+    background: var(--hud-green);
+    color: var(--hud-ink);
+    border: 2px solid var(--hud-green);
+}
+
+.ctaPrimary:hover {
+    background: var(--hud-green-hover);
+    border-color: var(--hud-green-hover);
+}
+
+.ctaSecondary {
+    background: transparent;
+    color: var(--factory-text);
+    border: 2px solid var(--factory-border);
+}
+
+.ctaSecondary:hover {
+    border-color: var(--factory-support);
+}
+
+.ctaPrimary:active,
+.ctaSecondary:active {
+    transform: translateY(1px);
+}
+
+.ctaPrimary:focus-visible,
+.ctaSecondary:focus-visible {
+    outline: 3px solid var(--factory-signal-orange);
+    outline-offset: 3px;
+    transition: none;
+}
+
+.stage {
+    min-width: 0;
+}
+
+@media (max-width: 1100px) {
+    .hero {
+        min-height: 0;
+        padding-top: 112px;
+    }
+
+    .heroContainer {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-2xl);
+    }
+
+    .title {
+        max-width: 14ch;
     }
 }
 
 @media (max-width: 768px) {
     .hero {
         padding-top: 96px;
-        padding-bottom: var(--space-3xl);
-    }
-
-    .top {
-        margin-bottom: var(--space-2xl);
-    }
-
-    .description {
-        font-size: 1.05rem;
+        padding-bottom: var(--space-2xl);
     }
 
     .ctas {
         flex-direction: column;
-        width: 100%;
-    }
-
-    .actions {
-        align-items: stretch;
-    }
-
-    .pitch {
-        margin-top: var(--space-lg);
+        margin-top: var(--space-xl);
     }
 
     .ctaPrimary,

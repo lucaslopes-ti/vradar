@@ -18,12 +18,57 @@
 }
 
 .title {
-    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    font-weight: 700;
-    margin: 0;
+    font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    overflow-wrap: break-word;
+    min-width: 0;
+    margin: 0 0 var(--space-lg);
     color: var(--factory-text);
+}
+
+.subtitle {
+    max-width: 44ch;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--factory-support);
+}
+
+.channels {
+    margin-top: var(--space-2xl);
+    border-top: 1px solid var(--factory-border);
+}
+
+.channel {
+    padding: var(--space-lg) 0;
+    border-bottom: 1px solid var(--factory-border);
+}
+
+.channel dt {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--factory-text);
+    margin-bottom: var(--space-xs);
+}
+
+.channel dd {
+    color: var(--factory-support);
+}
+
+.mail {
+    color: var(--hud-green);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.mail:hover {
+    color: var(--hud-green-hover);
+}
+
+.mail:focus-visible {
+    outline: 3px solid var(--factory-signal-orange);
+    outline-offset: 3px;
 }
 
 .form {
@@ -38,9 +83,6 @@
     transition: border-color var(--transition-fast);
 }
 
-.form:hover {
-    border-color: var(--hud-green);
-}
 
 .inputGroup {
     display: flex;
@@ -49,31 +91,28 @@
 }
 
 .label {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    font-weight: 400;
+    font-size: 0.875rem;
+    font-weight: 600;
     color: var(--factory-support);
-    margin-left: 4px;
 }
 
 .input,
 .textarea {
     width: 100%;
     padding: var(--space-md) var(--space-lg);
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--hud-panel-border);
+    background: color-mix(in srgb, var(--hud-white) 4%, transparent);
+    border: 1px solid var(--factory-text-secondary);
     border-radius: var(--radius-button);
     color: var(--factory-text);
     font-family: inherit;
     font-size: 1rem;
     transition: border-color var(--transition-fast), background-color var(--transition-fast);
-    outline: none;
 }
 
 .input:focus,
 .textarea:focus {
+    outline: 2px solid var(--hud-green);
+    outline-offset: 1px;
     border-color: var(--factory-border-hover);
     background: var(--factory-carbon-hover);
 }
@@ -92,28 +131,38 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.875rem 2rem;
-    background: var(--factory-action-light);
-    color: var(--factory-surface-light-text);
+    min-height: 52px;
+    padding: 0 2rem;
+    background: var(--hud-green);
+    color: var(--hud-ink);
     font-size: 1rem;
-    font-weight: 500;
-    border: 1px solid var(--factory-action-light);
-    border-radius: var(--radius-button);
+    font-weight: 700;
+    border: 2px solid var(--hud-green);
+    border-radius: var(--radius-md);
     cursor: pointer;
     font-family: inherit;
-    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
     margin-top: var(--space-md);
 }
 
 .submitButton:hover:not(:disabled) {
-    background: var(--factory-surface-light);
-    border-color: var(--factory-surface-light);
+    background: var(--hud-green-hover);
+    border-color: var(--hud-green-hover);
+}
+
+.submitButton:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.submitButton:focus-visible {
+    outline: 3px solid var(--factory-signal-orange);
+    outline-offset: 3px;
 }
 
 .submitButton:disabled {
     opacity: 0.7;
     cursor: not-allowed;
-    background: rgba(255, 255, 255, 0.04);
+    background: color-mix(in srgb, var(--hud-white) 4%, transparent);
     border-color: var(--factory-border);
     color: var(--factory-text-secondary);
 }
@@ -151,8 +200,8 @@
     }
 
     .title {
-        font-size: 28px;
-        letter-spacing: -0.84px;
+        font-size: 2rem;
+        letter-spacing: -0.02em;
     }
 
     .form {

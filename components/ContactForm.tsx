@@ -53,7 +53,22 @@ export default function ContactForm() {
             id="contact"
         >
             <div className={styles.container}>
-                <h2 className={styles.title}>{t('title')}</h2>
+                <div className={styles.intro}>
+                    <h2 className={styles.title}>{t('title')}</h2>
+                    <p className={styles.subtitle}>{t('subtitle')}</p>
+                    <dl className={styles.channels}>
+                        <div className={styles.channel}>
+                            <dt>{t('chat')}</dt>
+                            <dd>{t('chatNote')}</dd>
+                        </div>
+                        <div className={styles.channel}>
+                            <dt>{t('emailLabel')}</dt>
+                            <dd>
+                                <a href="mailto:vradar.oficial@gmail.com" className={styles.mail}>vradar.oficial@gmail.com</a>
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
                 <form onSubmit={handleSubmit} className={styles.form}>
                     <div className={styles.inputGroup}>
                         <label htmlFor="name" className={styles.label}>{t('name')}</label>
@@ -106,10 +121,10 @@ export default function ContactForm() {
                     </button>
 
                     {status === 'success' && (
-                        <p className={styles.successMessage}>{t('success')}</p>
+                        <p className={styles.successMessage} role="status">{t('success')}</p>
                     )}
                     {status === 'error' && (
-                        <p className={styles.errorMessage}>{t('error')}</p>
+                        <p className={styles.errorMessage} role="alert">{t('error')}</p>
                     )}
                 </form>
             </div>

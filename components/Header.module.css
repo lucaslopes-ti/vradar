@@ -13,9 +13,8 @@
 }
 
 .headerScrolled {
-    background: rgba(12, 12, 11, 0.92);
+    background: var(--factory-canvas);
     border-bottom-color: var(--hud-panel-border);
-    backdrop-filter: saturate(140%) blur(10px);
 }
 
 .headerContent {
@@ -128,7 +127,7 @@
     background: var(--hud-green);
     border: 1px solid var(--hud-green);
     border-radius: var(--radius-button);
-    color: #0b0f08;
+    color: var(--hud-ink);
     font-weight: 700;
     font-size: 0.95rem;
     text-decoration: none;
@@ -138,8 +137,8 @@
 
 .trialButton:hover,
 .mobileTrialButton:hover {
-    background: #c9f7b4;
-    border-color: #c9f7b4;
+    background: var(--hud-green-hover);
+    border-color: var(--hud-green-hover);
 }
 
 .mobileTrialButton {

@@ -1,3 +1,4 @@
+/* Rows: one sound per row, its shape, its name and what it tells you */
 .section {
     padding: var(--space-4xl) 0;
     background:
@@ -15,136 +16,117 @@
 
 .header {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     column-gap: var(--space-3xl);
     align-items: end;
-    margin-bottom: var(--space-3xl);
-}
-
-.header :global(.hud-eyebrow) {
-    grid-column: 1 / -1;
+    margin-bottom: var(--space-2xl);
 }
 
 .title {
     margin: 0;
-    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    font-weight: 700;
+    max-width: 18ch;
+    font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    font-weight: 800;
     color: var(--factory-text);
-    margin-bottom: var(--space-md);
+    overflow-wrap: break-word;
+    min-width: 0;
 }
 
 .subtitle {
-    max-width: 62ch;
-    font-size: 1.1rem;
+    max-width: 52ch;
+    font-size: 1.125rem;
     color: var(--factory-support);
-    line-height: 1.65;
+    line-height: 1.6;
 }
 
 .cues {
     list-style: none;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-lg);
+    border-top: 1px solid var(--factory-border);
     margin-bottom: var(--space-2xl);
 }
 
 .cue {
     --cue: var(--hud-green);
-    position: relative;
-    background: var(--hud-panel);
-    border: 1px solid var(--hud-panel-border);
-    border-top: 3px solid var(--cue);
-    border-radius: var(--radius-card);
-    padding: var(--space-xl);
-    transition: border-color var(--transition-fast), transform var(--transition-fast);
-}
-
-.cue:hover {
-    border-color: var(--cue);
-    transform: translateY(-2px);
+    display: grid;
+    grid-template-columns: 96px minmax(0, 4fr) minmax(0, 6fr);
+    gap: var(--space-xl);
+    align-items: center;
+    padding: var(--space-xl) 0;
+    border-bottom: 1px solid var(--factory-border);
 }
 
 .steps { --cue: var(--hud-green); }
 .shot { --cue: var(--hud-orange); }
 .explosion { --cue: var(--hud-yellow); }
 
-.cueHead {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: var(--space-lg);
-}
-
 .cueIcon {
-    width: 52px;
-    height: 52px;
+    width: 72px;
+    height: 72px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-md);
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--hud-panel-border);
+    border-radius: var(--radius-card);
+    background: color-mix(in srgb, var(--cue) 10%, var(--hud-panel));
+    border: 1px solid color-mix(in srgb, var(--cue) 45%, transparent);
+}
+
+.cueName {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
 }
 
 .cueSound {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 0.875rem;
+    font-weight: 600;
     color: var(--cue);
 }
 
 .cueTitle {
-    font-size: 1.3rem;
+    font-size: clamp(1.5rem, 1.6vw + 0.75rem, 2rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
     font-weight: 700;
     color: var(--factory-text);
-    margin-bottom: var(--space-sm);
 }
 
 .cueText {
-    font-size: 1rem;
-    line-height: 1.6;
+    max-width: 48ch;
+    font-size: 1.125rem;
+    line-height: 1.55;
     color: var(--factory-support);
 }
 
 .access {
-    background: var(--hud-panel);
-    border: 1px solid var(--hud-panel-border);
-    border-radius: var(--radius-card);
-    padding: var(--space-xl);
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
     gap: var(--space-xl);
-    align-items: center;
+    align-items: start;
 }
 
 .accessTitle {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--hud-green);
-    max-width: 14ch;
-    line-height: 1.4;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--factory-text);
+    line-height: 1.3;
 }
 
 .accessList {
     list-style: none;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-lg);
 }
 
 .accessItem {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--space-sm);
     color: var(--factory-text);
-    font-size: 0.95rem;
-    line-height: 1.35;
+    font-size: 1rem;
+    line-height: 1.4;
 }
 
 .accessItem svg {
@@ -153,26 +135,23 @@
 }
 
 @media (max-width: 1024px) {
-    .cues {
-        grid-template-columns: 1fr;
-    }
-
-    .header {
+    .header,
+    .access {
         grid-template-columns: 1fr;
         row-gap: var(--space-md);
     }
 
-    .access {
-        grid-template-columns: 1fr;
-        gap: var(--space-lg);
+    .cue {
+        grid-template-columns: 72px minmax(0, 1fr);
+        gap: var(--space-md) var(--space-lg);
     }
 
-    .accessTitle {
-        max-width: none;
+    .cueText {
+        grid-column: 2;
     }
 
     .accessList {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
@@ -181,14 +160,16 @@
         padding: var(--space-3xl) 0;
     }
 
+    .cue {
+        grid-template-columns: 56px minmax(0, 1fr);
+    }
+
+    .cueIcon {
+        width: 56px;
+        height: 56px;
+    }
 
     .accessList {
         grid-template-columns: 1fr;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .cue:hover {
-        transform: none;
     }
 }

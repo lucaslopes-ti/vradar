@@ -20,7 +20,6 @@ export default function FAQ() {
         >
             <div className={styles.inner}>
                 <div className={styles.header}>
-                    <p className="hud-eyebrow">{t('eyebrow')}</p>
                     <h2 className={styles.title}>{t('title')}</h2>
                     <p className={styles.subtitle}>{t('subtitle')}</p>
                 </div>

@@ -13,32 +13,22 @@
     position: relative;
     overflow: hidden;
     background:
-        radial-gradient(ellipse 60% 80% at 85% 110%, rgba(182, 240, 156, 0.16), transparent 70%),
         linear-gradient(var(--hud-grid) 1px, transparent 1px) 0 0 / 40px 40px,
         linear-gradient(90deg, var(--hud-grid) 1px, transparent 1px) 0 0 / 40px 40px,
         var(--hud-panel);
-    border: 1px solid rgba(182, 240, 156, 0.35);
+    border: 1px solid color-mix(in srgb, var(--hud-green) 35%, transparent);
     border-radius: var(--radius-panel);
-}
-
-/* Concentric radar rings behind the copy */
-.radarGlyph {
-    position: absolute;
-    right: -200px;
-    bottom: -360px;
-    width: 720px;
-    height: 720px;
-    border-radius: 50%;
-    background: repeating-radial-gradient(circle, transparent 0 58px, rgba(182, 240, 156, 0.12) 58px 59px);
-    pointer-events: none;
 }
 
 .title {
     position: relative;
-    font-size: clamp(1.9rem, 3.6vw, 2.8rem);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    font-weight: 700;
+    max-width: 20ch;
+    font-size: clamp(2.25rem, 4.2vw, 3.75rem);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    font-weight: 800;
+    overflow-wrap: break-word;
+    min-width: 0;
     margin-bottom: var(--space-md);
     color: var(--factory-text);
     text-wrap: balance;
@@ -66,23 +56,46 @@
     align-items: center;
     justify-content: center;
     gap: var(--space-sm);
-    min-height: 56px;
+    min-height: 52px;
     padding: 0 2.25rem;
     background: var(--hud-green);
-    color: #0b0f08;
+    color: var(--hud-ink);
     font-size: 1.05rem;
     font-weight: 700;
     border: 2px solid var(--hud-green);
-    border-radius: var(--radius-button);
+    border-radius: var(--radius-md);
     text-decoration: none;
-    box-shadow: 0 10px 30px -10px rgba(182, 240, 156, 0.55);
     transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
 }
 
 .button:hover {
-    background: #c9f7b4;
-    border-color: #c9f7b4;
-    transform: translateY(-1px);
+    background: var(--hud-green-hover);
+    border-color: var(--hud-green-hover);
+}
+
+.button:active {
+    transform: translateY(1px);
+}
+
+.button:focus-visible,
+.secondary:focus-visible {
+    outline: 3px solid var(--factory-signal-orange);
+    outline-offset: 3px;
+}
+
+.downloads {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-top: var(--space-xl);
+    font-size: 0.875rem;
+    color: var(--factory-support);
+}
+
+.downloads strong {
+    color: var(--factory-text);
+    font-variant-numeric: tabular-nums;
 }
 
 .secondary {
@@ -111,7 +124,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .button:hover {
+    .button:active {
         transform: none;
     }
 }

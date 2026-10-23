@@ -16,7 +16,6 @@
     "main": "Navegação principal"
   },
   "hero": {
-    "eyebrow": "Radar visual para jogadores surdos",
     "titleLead": "Veja cada",
     "words": [
       "passo",
@@ -25,27 +24,20 @@
     ],
     "wordsSr": "passo, tiro e explosão",
     "titleTail": "antes de ser visto.",
-    "description": "O VRadar transforma o som do jogo em alertas na tela, com direção e distância. Feito para jogadores surdos e com deficiência auditiva competirem de igual para igual em CS2, Valorant, Warzone e mais.",
+    "description": "Radar visual para jogadores surdos: cada som do jogo vira alerta na tela.",
     "video": {
-      "live": "Gameplay real · VRadar ligado",
+      "live": "Gameplay real com o VRadar ligado",
       "play": "Assistir à demonstração do VRadar (com legendas)",
-      "captionNote": "Assistir demonstração · com legendas",
+      "captionNote": "Assistir com legendas",
       "title": "VRadar – demonstração do radar visual para jogadores surdos",
       "chips": {
-        "steps": "Passos · à esquerda",
-        "shot": "Tiro · atrás",
-        "explosion": "Explosão · à frente"
+        "steps": "Passos à esquerda",
+        "shot": "Tiro atrás",
+        "explosion": "Explosão à frente"
       }
     },
     "cta": "Testar grátis por 15 dias",
-    "cta_secondary": "Ver demonstração",
-    "trust": [
-      "15 dias grátis",
-      "Pagamento único",
-      "Garantia de 7 dias",
-      "Windows 10 ou superior"
-    ],
-    "downloads": "downloads"
+    "cta_secondary": "Ver demonstração"
   },
   "trialPopup": {
     "badge": "Teste gratuito",
@@ -59,35 +51,34 @@
     "close": "Fechar pop-up"
   },
   "features": {
-    "title": "Por que escolher o VRadar?",
-    "subtitle": "Desenvolvido com tecnologia avançada para proporcionar a melhor experiência de jogo",
+    "title": "Por que jogadores surdos escolhem o VRadar",
+    "subtitle": "Recursos pensados para quem joga sem depender do som: precisos, leves e ajustados ao seu jeito de jogar.",
     "items": {
       "radar": {
-        "title": "Radar Visual Inteligente",
-        "description": "Sistema de radar que converte sons do jogo em indicadores visuais precisos. Saiba exatamente de onde vêm os passos e tiros."
+        "title": "Radar visual de som",
+        "description": "Passos, tiros e explosões viram indicadores na tela, com direção e distância. Você sabe de onde vem a ameaça antes de vê-la."
       },
       "realtime": {
-        "title": "Tempo Real",
-        "description": "Processamento instantâneo sem delay. Nossa tecnologia garante que você receba as informações no mesmo momento que jogadores ouvintes."
+        "title": "Alerta no mesmo instante",
+        "description": "O som vira sinal visual sem delay, então você reage no mesmo momento que um jogador ouvinte."
       },
       "games": {
-        "title": "Múltiplos Jogos",
-        "description": "Compatível com os principais títulos FPS do mercado. CS2, Valorant, Fortnite, Warzone e muito mais."
+        "title": "Funciona nos seus FPS",
+        "description": "CS2, Valorant, Fortnite, Warzone, Apex e outros títulos competitivos."
       },
       "customization": {
-        "title": "Personalização Total",
-        "description": "Configure cores, posição, tamanho e sensibilidade do radar. Adapte perfeitamente ao seu estilo de jogo."
+        "title": "Do seu jeito",
+        "description": "Ajuste cor, posição, tamanho e sensibilidade dos alertas."
       },
       "lightweight": {
-        "title": "Leve e Otimizado",
-        "description": "Desenvolvido para ter impacto mínimo no desempenho. Jogue sem perda de FPS."
+        "title": "Leve no PC",
+        "description": "Impacto mínimo no desempenho. Jogue sem perder FPS."
       },
       "support": {
-        "title": "Suporte Dedicado",
-        "description": "Nossa equipe está pronta para ajudar. Atendimento em português e inglês."
+        "title": "Suporte por texto",
+        "description": "Atendimento por chat e e-mail, em português e inglês."
       }
-    },
-    "eyebrow": "Recursos"
+    }
   },
   "howItWorks": {
     "title": "Comece a jogar em 3 passos",
@@ -105,14 +96,12 @@
         "title": "Jogue vendo cada som",
         "description": "Abra seu FPS favorito e acompanhe passos, tiros e explosões na tela. Gostou? Licença vitalícia com pagamento único."
       }
-    },
-    "eyebrow": "Como funciona"
+    }
   },
   "pricing": {
-    "title": "Planos e Preços",
-    "subtitle": "Escolha o plano ideal para você",
-    "popular": "Mais Popular",
-    "promoBadge": "Promoção de Lançamento!",
+    "title": "Um preço só, sem mensalidade",
+    "subtitle": "Teste antes, pague uma vez e jogue com o VRadar para sempre.",
+    "promoBadge": "Promoção de lançamento",
     "lifetime": {
       "title": "Licença Vitalícia",
       "description": "Acesso permanente ao VRadar",
@@ -124,9 +113,23 @@
       ],
       "cta": "Comprar Agora"
     },
-    "guarantee": "Garantia de 7 dias ou seu dinheiro de volta",
     "trialLink": "Ou teste grátis por 15 dias antes de comprar",
-    "eyebrow": "Preço"
+    "steps": [
+      {
+        "title": "Teste grátis por 15 dias",
+        "text": "Crie sua conta e use o VRadar completo nos seus jogos."
+      },
+      {
+        "title": "Pague uma única vez",
+        "text": "Sem assinatura. A licença é sua, com atualizações incluídas."
+      },
+      {
+        "title": "Garantia de 7 dias",
+        "text": "Se não for para você, devolvemos seu dinheiro."
+      }
+    ],
+    "oneTime": "Pagamento único",
+    "requirements": "Requer Windows 10 ou superior."
   },
   "testimonials": {
     "title": "O que nossos usuários dizem",
@@ -146,8 +149,7 @@
     "prev": "Vídeo anterior",
     "next": "Próximo vídeo",
     "goTo": "Ir para o vídeo {index}",
-    "play": "Assistir: {name} (com legendas)",
-    "eyebrow": "Jogadores reais"
+    "play": "Assistir: {name} (com legendas)"
   },
   "faq": {
     "title": "Perguntas Frequentes",
@@ -173,14 +175,14 @@
         "question": "Posso usar em mais de um computador?",
         "answer": "Sim! Sua licença permite uso em até 2 computadores simultaneamente."
       }
-    },
-    "eyebrow": "Dúvidas"
+    }
   },
   "cta": {
     "title": "Pronto para ver o que você não ouve?",
     "description": "Junte-se aos jogadores surdos que já competem no mesmo nível dos ouvintes. Teste grátis por 15 dias.",
     "button": "Começar teste grátis",
-    "secondary": "Ver planos"
+    "secondary": "Ver planos",
+    "downloads": "downloads"
   },
   "footer": {
     "description": "Ferramenta de acessibilidade visual para jogadores surdos. Transformando a experiência de games FPS.",
@@ -312,7 +314,7 @@
     "goToDownload": "Ir para Download"
   },
   "contact": {
-    "title": "Entre em Contato",
+    "title": "Fale com a gente por texto",
     "name": "Nome",
     "namePlaceholder": "Seu nome",
     "email": "E-mail",
@@ -322,7 +324,12 @@
     "submit": "Enviar Mensagem",
     "sending": "Enviando...",
     "success": "Mensagem enviada com sucesso!",
-    "error": "Erro ao enviar. Tente novamente."
+    "error": "Erro ao enviar. Tente novamente.",
+    "eyebrow": "Suporte",
+    "subtitle": "Nada de ligação. Nossa equipe responde por escrito, em português ou inglês.",
+    "chat": "Chat no canto da tela",
+    "chatNote": "Para dúvidas rápidas sobre compra, acesso ou instalação.",
+    "emailLabel": "E-mail"
   },
   "terms": {
     "title": "Termos de Uso",
@@ -513,8 +520,7 @@
       "r6": "Rainbow Six Siege",
       "overwatch": "Overwatch 2"
     },
-    "more": "...e muitos outros jogos FPS!",
-    "eyebrow": "Jogos compatíveis"
+    "more": "...e muitos outros jogos FPS!"
   },
   "tutorial": {
     "title": "Guia de Instalação Passo a Passo – VRadar",
@@ -1147,7 +1153,6 @@
     }
   },
   "deafFirst": {
-    "eyebrow": "Feito para quem joga no silêncio",
     "title": "Cada som do jogo vira um sinal que você vê",
     "subtitle": "Jogadores ouvintes reagem ao som. Com o VRadar, você reage ao que vê, com a mesma rapidez. Cores, tamanho, posição e sensibilidade do radar são ajustáveis.",
     "cues": {

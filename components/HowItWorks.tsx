@@ -12,7 +12,6 @@ export default function HowItWorks() {
         <section id="how-it-works" data-home-section className={styles.howItWorks}>
             <div className={styles.inner}>
                 <div className={styles.header} data-home-reveal="header">
-                    <p className="hud-eyebrow">{t('eyebrow')}</p>
                     <h2 className={styles.title}>{t('title')}</h2>
                     <p className={styles.subtitle}>{t('subtitle')}</p>
                 </div>
@@ -20,7 +19,7 @@ export default function HowItWorks() {
                 <ol className={styles.steps}>
                     {steps.map((key, index) => (
                         <li key={key} className={styles.step} data-home-reveal="item">
-                            <div className={styles.stepNumber} aria-hidden="true">{String(index + 1).padStart(2, '0')}</div>
+                            <div className={styles.stepNumber} aria-hidden="true">{index + 1}</div>
                             <h3 className={styles.stepTitle}>{t(`steps.${key}.title`)}</h3>
                             <p className={styles.stepDescription}>{t(`steps.${key}.description`)}</p>
                         </li>

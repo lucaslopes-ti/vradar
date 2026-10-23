@@ -23,10 +23,12 @@
 }
 
 .title {
-    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    font-weight: 700;
+    font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    overflow-wrap: break-word;
+    min-width: 0;
     margin-bottom: var(--space-lg);
     color: var(--factory-text);
 }
@@ -100,17 +102,21 @@
 }
 
 .answer {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height var(--transition-base), padding var(--transition-base);
+    display: none;
     color: var(--factory-support);
     line-height: 1.6;
     padding: 0 var(--space-xl);
 }
 
 .answerOpen {
+    display: block;
     padding-bottom: var(--space-xl);
-    max-height: 500px;
+    animation: answerIn var(--transition-base) both;
+}
+
+@keyframes answerIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 .answerContent {
@@ -140,8 +146,8 @@
     }
 
     .title {
-        font-size: 28px;
-        letter-spacing: -0.84px;
+        font-size: 2rem;
+        letter-spacing: -0.02em;
     }
 
     .question {
@@ -151,5 +157,16 @@
 
     .answer {
         padding: 0 var(--space-lg);
+    }
+}
+
+@media (max-width: 480px) {
+    .question {
+        padding: var(--space-md) var(--space-lg);
+        font-size: 1rem;
+    }
+
+    .icon {
+        margin-left: var(--space-md);
     }
 }

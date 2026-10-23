@@ -18,10 +18,12 @@
 }
 
 .title {
-    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    font-weight: 700;
+    font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    overflow-wrap: break-word;
+    min-width: 0;
     margin-bottom: var(--space-lg);
     color: var(--factory-text);
 }
@@ -132,13 +134,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(16, 16, 16, 0.4);
+    background: color-mix(in srgb, var(--factory-canvas) 40%, transparent);
     transition: background-color var(--transition-base);
 }
 
 .videoFacade:hover .playButtonWrapper,
 .videoFacade:focus-visible .playButtonWrapper {
-    background: rgba(16, 16, 16, 0.2);
+    background: color-mix(in srgb, var(--factory-canvas) 20%, transparent);
 }
 
 .playButton {
@@ -149,21 +151,21 @@
     justify-content: center;
     background: var(--hud-green);
     border-radius: 50%;
-    color: #0b0f08;
-    box-shadow: 0 0 0 8px rgba(182, 240, 156, 0.18);
+    color: var(--hud-ink);
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--hud-green) 18%, transparent);
     transition: transform var(--transition-base), background-color var(--transition-base);
 }
 
 .videoFacade:hover .playButton,
 .videoFacade:focus-visible .playButton {
     transform: scale(1.08);
-    background: #c9f7b4;
+    background: var(--hud-green-hover);
 }
 
 .playButton svg {
     width: 28px;
     height: 28px;
-    margin-left: 3px;
+    margin-left: 4px;
 }
 
 .videoInfo {
@@ -244,8 +246,8 @@
     }
 
     .title {
-        font-size: 28px;
-        letter-spacing: -0.84px;
+        font-size: 2rem;
+        letter-spacing: -0.02em;
     }
 
     .carousel {
