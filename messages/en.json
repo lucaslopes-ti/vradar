@@ -16,7 +16,14 @@
     "main": "Main navigation"
   },
   "hero": {
-    "title": "See every step before you're seen.",
+    "titleLead": "See every",
+    "words": [
+      "footstep",
+      "gunshot",
+      "explosion"
+    ],
+    "wordsSr": "footstep, gunshot and explosion",
+    "titleTail": "before you're seen.",
     "description": "Visual radar for deaf gamers: every game sound becomes an on-screen alert.",
     "video": {
       "live": "Real gameplay with VRadar on",

@@ -16,7 +16,14 @@
     "main": "Navegação principal"
   },
   "hero": {
-    "title": "Veja cada passo antes de ser visto.",
+    "titleLead": "Veja cada",
+    "words": [
+      "passo",
+      "tiro",
+      "explosão"
+    ],
+    "wordsSr": "passo, tiro e explosão",
+    "titleTail": "antes de ser visto.",
     "description": "Radar visual para jogadores surdos: cada som do jogo vira alerta na tela.",
     "video": {
       "live": "Gameplay real com o VRadar ligado",

@@ -9,12 +9,22 @@ import styles from './Hero.module.css';
 export default function Hero() {
     const t = useTranslations('hero');
     const locale = useLocale();
+    const words = t.raw('words') as string[];
 
     return (
         <section className={styles.hero} aria-labelledby="hero-title">
             <div className={styles.heroContainer}>
                 <div className={styles.copy}>
-                    <h1 id="hero-title" className={styles.title}>{t('title')}</h1>
+                    <h1 id="hero-title" className={styles.title}>
+                        {t('titleLead')}{' '}
+                        <span className={styles.rotator} aria-hidden="true">
+                            {words.map((word) => (
+                                <span key={word} className={styles.word}>{word}</span>
+                            ))}
+                        </span>
+                        <span className={styles.srOnly}>{t('wordsSr')}</span>{' '}
+                        {t('titleTail')}
+                    </h1>
                     <p className={styles.description}>{t('description')}</p>
 
                     <div className={styles.ctas}>
