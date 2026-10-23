@@ -33,7 +33,7 @@
   --hud-orange: #ff7a2f;
   --hud-yellow: #ffd23f;
   --hud-cyan: #5ee7ff;
-  --hud-grid: color-mix(in srgb, var(--hud-green) 6%, transparent);
+  --hud-grid: color-mix(in srgb, var(--hud-green) 7%, transparent);
   --hud-green-hover: #c9f7b4;
   --hud-ink: #0b0f08;
   --hud-void: #050605;

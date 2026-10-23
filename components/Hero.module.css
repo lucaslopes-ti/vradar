@@ -16,7 +16,25 @@
     align-items: center;
     min-height: min(100svh, 960px);
     padding: 112px 0 var(--space-3xl);
-    background-color: var(--factory-canvas);
+    background:
+        radial-gradient(ellipse 60% 70% at 70% 52%, color-mix(in srgb, var(--hud-green) 22%, transparent), transparent 72%),
+        radial-gradient(ellipse 40% 45% at 6% 20%, color-mix(in srgb, var(--hud-cyan) 10%, transparent), transparent 70%),
+        var(--factory-canvas);
+    isolation: isolate;
+}
+
+/* HUD grid, strongest around the demo and fading out toward the edges */
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+        linear-gradient(var(--hud-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--hud-grid) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 80% 75% at 60% 50%, var(--hud-void) 30%, transparent 80%);
 }
 
 .heroContainer {
