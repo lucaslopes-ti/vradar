@@ -18,10 +18,12 @@
 }
 
 .title {
-    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    font-weight: 700;
+    font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    overflow-wrap: break-word;
+    min-width: 0;
     margin-bottom: var(--space-lg);
     color: var(--factory-text);
 }
@@ -33,65 +35,46 @@
     line-height: 1.7;
 }
 
+/* Steps: three stages on a shared rule, each led by its numeral */
 .steps {
     list-style: none;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-xl);
-    position: relative;
-}
-
-/* HUD connector line between the steps */
-.steps::before {
-    content: "";
-    position: absolute;
-    top: 56px;
-    left: 8%;
-    right: 8%;
-    height: 2px;
-    background: repeating-linear-gradient(90deg, var(--hud-green) 0 8px, transparent 8px 16px);
-    opacity: 0.35;
 }
 
 .step {
-    background: var(--hud-panel);
-    border: 1px solid var(--hud-panel-border);
-    border-radius: var(--radius-card);
-    padding: var(--space-xl);
+    padding-top: var(--space-lg);
+    border-top: 2px solid var(--factory-border);
     position: relative;
-    transition: border-color var(--transition-fast);
 }
 
-.step:hover {
-    border-color: var(--hud-green);
+.step:first-child {
+    border-top-color: var(--hud-green);
 }
 
 .stepNumber {
-    position: relative;
-    width: 52px;
-    height: 52px;
-    border-radius: var(--radius-md);
-    background: var(--hud-panel);
-    border: 2px solid var(--hud-green);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.1rem;
-    font-weight: 700;
+    font-size: clamp(3rem, 4vw, 4.5rem);
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -0.04em;
     color: var(--hud-green);
+    font-variant-numeric: tabular-nums;
     margin-bottom: var(--space-lg);
-    font-family: var(--font-mono);
 }
 
 .stepTitle {
-    font-size: 1.25rem;
+    text-wrap: balance;
+    font-size: 1.5rem;
     font-weight: 700;
     color: var(--factory-text);
     margin-bottom: var(--space-sm);
 }
 
 .stepDescription {
-    color: var(--factory-text-secondary);
+    max-width: 40ch;
+    font-size: 1.0625rem;
+    color: var(--factory-support);
     line-height: 1.6;
 }
 
@@ -100,9 +83,6 @@
         grid-template-columns: 1fr;
     }
 
-    .steps::before {
-        display: none;
-    }
 }
 
 @media (max-width: 768px) {
@@ -111,7 +91,7 @@
     }
 
     .title {
-        font-size: 28px;
-        letter-spacing: -0.84px;
+        font-size: 2rem;
+        letter-spacing: -0.02em;
     }
 }

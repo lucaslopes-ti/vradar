@@ -19,10 +19,12 @@
 }
 
 .title {
-    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    font-weight: 700;
+    font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    overflow-wrap: break-word;
+    min-width: 0;
     margin-bottom: var(--space-lg);
     color: var(--factory-text);
 }
@@ -62,7 +64,6 @@
     border-color: var(--hud-green);
     background-color: var(--factory-carbon-elevated);
     transform: translateY(-4px);
-    outline: none;
 }
 
 .gameIcon,
@@ -124,8 +125,8 @@
     }
 
     .title {
-        font-size: 28px;
-        letter-spacing: -0.84px;
+        font-size: 2rem;
+        letter-spacing: -0.02em;
     }
 }
 

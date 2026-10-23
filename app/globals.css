@@ -1,3 +1,4 @@
+/* Hallmark · system tokens for the home redesign; the page stamp is in components/Hero.module.css */
 /* ==========================================================================
    VRadar — Factory Design System
    Canvas #101010, Carbon #1d1a18, Border #3d3a39
@@ -32,7 +33,12 @@
   --hud-orange: #ff7a2f;
   --hud-yellow: #ffd23f;
   --hud-cyan: #5ee7ff;
-  --hud-grid: rgba(182, 240, 156, 0.06);
+  --hud-grid: color-mix(in srgb, var(--hud-green) 6%, transparent);
+  --hud-green-hover: #c9f7b4;
+  --hud-ink: #0b0f08;
+  --hud-void: #050605;
+  --hud-white: #f6f7f4;
+  --hud-live: #ff4d4d;
   --hud-panel: #141312;
   --hud-panel-border: #2c2a28;
 
@@ -112,8 +118,7 @@ html {
 
 html,
 body {
-  max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -150,8 +155,8 @@ a {
 /* Skip link */
 .skip-link {
   position: absolute;
-  top: -9999px;
-  left: -9999px;
+  top: -200px;
+  left: var(--space-sm);
   background: var(--factory-surface-light);
   color: var(--factory-surface-light-text);
   padding: var(--space-md) var(--space-lg);
@@ -166,7 +171,6 @@ a {
 
 .skip-link:focus {
   top: var(--space-sm);
-  left: var(--space-sm);
 }
 
 /* Focus visible */
@@ -184,6 +188,12 @@ select:focus-visible {
 }
 
 /* Typography scale */
+.display,
+h1,
+h2 {
+  text-wrap: balance;
+}
+
 .display {
   font-size: 72px;
   line-height: 1;
@@ -208,94 +218,12 @@ h2,
 }
 
 .label {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-weight: 400;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 p {
   color: var(--factory-text-secondary);
-}
-
-/* Landing page HUD helpers */
-.hud-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--hud-green);
-  margin-bottom: var(--space-md);
-}
-
-.hud-eyebrow::before {
-  content: "";
-  width: 18px;
-  height: 2px;
-  background: currentColor;
-}
-
-[data-homepage] h2 {
-  text-wrap: balance;
-}
-
-/* Utility classes */
-.container {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 var(--space-lg);
-}
-
-.section {
-  padding: var(--space-4xl) 0;
-}
-
-/* Button primitives */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-  padding: var(--space-md) var(--space-xl);
-  font-size: 1rem;
-  font-weight: 400;
-  border-radius: var(--radius-button);
-  border: 1px solid transparent;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
-}
-
-.btn-primary {
-  background: var(--factory-action-light);
-  color: var(--factory-surface-light-text);
-  border-color: var(--factory-action-light);
-}
-
-.btn-primary:hover {
-  background: var(--factory-surface-light);
-  border-color: var(--factory-surface-light);
-}
-
-.btn-secondary {
-  background: transparent;
-  color: var(--factory-text);
-  border-color: var(--factory-border);
-}
-
-.btn-secondary:hover {
-  border-color: var(--factory-border-hover);
-  color: var(--factory-text);
-}
-
-.btn-lg {
-  padding: var(--space-lg) var(--space-2xl);
-  font-size: 1.125rem;
 }
 
 /* Inputs */
@@ -309,10 +237,11 @@ p {
   border: 1px solid var(--factory-border);
   border-radius: var(--radius-button);
   transition: border-color var(--transition-fast), background-color var(--transition-fast);
-  outline: none;
 }
 
 .input:focus {
+  outline: 2px solid var(--hud-green);
+  outline-offset: 1px;
   border-color: var(--factory-border-hover);
   background: var(--factory-carbon-elevated);
 }
@@ -324,6 +253,7 @@ p {
 /* Card primitive */
 .card {
   background: var(--factory-carbon);
+  color: var(--factory-text);
   border: 1px solid var(--factory-border);
   border-radius: var(--radius-card);
   padding: var(--space-xl);

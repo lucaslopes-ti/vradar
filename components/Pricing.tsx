@@ -16,6 +16,7 @@ export default function Pricing() {
     const promoPrice = isBR ? '79' : '20';
 
     const features = t.raw('lifetime.features') as string[];
+    const steps = t.raw('steps') as Array<{ title: string; text: string }>;
 
     return (
         <section
@@ -26,18 +27,13 @@ export default function Pricing() {
         >
             <div className={styles.inner}>
                 <div className={styles.header} data-home-reveal="header">
-                    <p className="hud-eyebrow">{t('eyebrow')}</p>
                     <h2 className={styles.title}>{t('title')}</h2>
                     <p className={styles.subtitle}>{t('subtitle')}</p>
                 </div>
 
                 <div className={styles.card} data-home-reveal="item">
-                    <div className={styles.popularBadge}>{t('popular')}</div>
-
                     {isBR && (
-                        <div className={styles.promoBadge}>
-                            <span aria-hidden="true">🔥</span> {t('promoBadge')}
-                        </div>
+                        <p className={styles.promoBadge}>{t('promoBadge')}</p>
                     )}
 
                     <h3 className={styles.planTitle}>{t('lifetime.title')}</h3>
@@ -60,7 +56,7 @@ export default function Pricing() {
                             </span>
                         </div>
                         <p className={styles.priceNote}>
-                            {isBR ? 'Pagamento único' : 'One-time payment'}
+                            {t('oneTime')}
                         </p>
                     </div>
 
@@ -83,11 +79,19 @@ export default function Pricing() {
                     </Link>
                 </div>
 
-                <div className={styles.guarantee} data-home-reveal="item">
-                    <svg className={styles.shieldIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                    </svg>
-                    {t('guarantee')}
+                <div className={styles.terms} data-home-reveal="item">
+                    <ol className={styles.steps}>
+                        {steps.map((step, index) => (
+                            <li key={step.title} className={styles.step}>
+                                <span className={styles.stepNumber} aria-hidden="true">{index + 1}</span>
+                                <div>
+                                    <h3 className={styles.stepTitle}>{step.title}</h3>
+                                    <p className={styles.stepText}>{step.text}</p>
+                                </div>
+                            </li>
+                        ))}
+                    </ol>
+                    <p className={styles.requirements}>{t('requirements')}</p>
                 </div>
             </div>
         </section>

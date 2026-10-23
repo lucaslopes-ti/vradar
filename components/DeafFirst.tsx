@@ -34,7 +34,6 @@ export default function DeafFirst() {
         <section id="acessibilidade" data-home-section className={styles.section} aria-labelledby="deaf-first-title">
             <div className={styles.inner}>
                 <div className={styles.header} data-home-reveal="header">
-                    <p className="hud-eyebrow">{t('eyebrow')}</p>
                     <h2 id="deaf-first-title" className={styles.title}>{t('title')}</h2>
                     <p className={styles.subtitle}>{t('subtitle')}</p>
                 </div>
@@ -42,13 +41,13 @@ export default function DeafFirst() {
                 <ul className={styles.cues}>
                     {cueKinds.map((kind) => (
                         <li key={kind} className={`${styles.cue} ${styles[kind]}`} data-home-reveal="item">
-                            <div className={styles.cueHead}>
-                                <span className={styles.cueIcon}>
-                                    <CueShape kind={kind} size={28} />
-                                </span>
+                            <span className={styles.cueIcon}>
+                                <CueShape kind={kind} size={32} />
+                            </span>
+                            <div className={styles.cueName}>
+                                <h3 className={styles.cueTitle}>{t(`cues.${kind}.title`)}</h3>
                                 <span className={styles.cueSound}>{t(`cues.${kind}.sound`)}</span>
                             </div>
-                            <h3 className={styles.cueTitle}>{t(`cues.${kind}.title`)}</h3>
                             <p className={styles.cueText}>{t(`cues.${kind}.description`)}</p>
                         </li>
                     ))}

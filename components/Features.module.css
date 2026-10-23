@@ -18,10 +18,12 @@
 }
 
 .title {
-    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    font-weight: 700;
+    font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    overflow-wrap: break-word;
+    min-width: 0;
     margin-bottom: var(--space-lg);
     color: var(--factory-text);
 }
@@ -37,13 +39,16 @@
     line-height: 1.7;
 }
 
+/* Bento: the radar leads on seven columns, the rest in mixed spans */
 .grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(250px, 1fr));
-    gap: var(--space-xl);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: minmax(240px, auto);
+    gap: var(--space-lg);
 }
 
 .card {
+    grid-column: span 4;
     background: var(--hud-panel);
     border: 1px solid var(--hud-panel-border);
     border-radius: var(--radius-card);
@@ -51,30 +56,45 @@
     transition: border-color var(--transition-fast);
     display: flex;
     flex-direction: column;
-    gap: var(--space-lg);
+    gap: var(--space-md);
     position: relative;
     overflow: hidden;
 }
 
 .card:hover {
-    border-color: var(--hud-green);
+    border-color: color-mix(in srgb, var(--hud-green) 60%, transparent);
+}
+
+.radar {
+    grid-column: span 7;
+    grid-row: span 2;
+    padding: var(--space-2xl);
+    background: color-mix(in srgb, var(--hud-green) 6%, var(--hud-panel));
+    border-color: color-mix(in srgb, var(--hud-green) 35%, transparent);
+}
+
+.realtime,
+.games {
+    grid-column: span 5;
+}
+
+.customization,
+.lightweight,
+.support {
+    background: transparent;
 }
 
 .iconWrapper {
     width: 48px;
     height: 48px;
-    border-radius: var(--radius-button);
-    background: rgba(255, 255, 255, 0.04);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--hud-white) 4%, transparent);
     border: 1px solid var(--hud-panel-border);
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--hud-green);
-    transition: border-color var(--transition-fast);
-}
-
-.card:hover .iconWrapper {
-    border-color: var(--hud-green);
+    margin-bottom: var(--space-sm);
 }
 
 .icon {
@@ -84,21 +104,67 @@
 }
 
 .cardTitle {
-    font-size: 1.25rem;
-    font-weight: 500;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    font-weight: 700;
     color: var(--factory-text);
-    margin-bottom: var(--space-sm);
+}
+
+.radar .cardTitle {
+    font-size: clamp(2rem, 2.4vw + 0.5rem, 2.75rem);
+    letter-spacing: -0.03em;
+    max-width: 14ch;
 }
 
 .cardDescription {
     font-size: 1rem;
-    color: var(--factory-text-secondary);
+    color: var(--factory-support);
     line-height: 1.6;
+    max-width: 52ch;
 }
 
+.radar .cardDescription {
+    font-size: 1.125rem;
+}
+
+.cueList {
+    list-style: none;
+    margin-top: auto;
+    padding-top: var(--space-xl);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+.cueItem {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: 8px 16px;
+    border-radius: var(--radius-md);
+    background: var(--factory-canvas);
+    border: 1px solid color-mix(in srgb, var(--cue) 55%, transparent);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--factory-text);
+}
+
+.cue_steps { --cue: var(--hud-green); }
+.cue_shot { --cue: var(--hud-orange); }
+.cue_explosion { --cue: var(--hud-yellow); }
+
 @media (max-width: 1024px) {
-    .grid {
-        grid-template-columns: repeat(2, 1fr);
+    .card,
+    .radar,
+    .realtime,
+    .games {
+        grid-column: span 6;
+        grid-row: auto;
+    }
+
+    .radar {
+        grid-column: 1 / -1;
     }
 }
 
@@ -107,12 +173,19 @@
         padding: var(--space-3xl) 0;
     }
 
-    .title {
-        font-size: 28px;
-        letter-spacing: -0.84px;
+    .grid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-auto-rows: auto;
     }
 
-    .grid {
-        grid-template-columns: 1fr;
+    .card,
+    .radar,
+    .realtime,
+    .games {
+        grid-column: 1 / -1;
+    }
+
+    .radar {
+        padding: var(--space-xl);
     }
 }

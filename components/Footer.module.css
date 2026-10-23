@@ -54,12 +54,9 @@
 }
 
 .columnTitle {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 400;
-    color: var(--factory-support);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--factory-text);
     margin-bottom: var(--space-lg);
 }
 
