@@ -27,8 +27,8 @@
     "description": "Visual radar for deaf gamers: every game sound becomes an on-screen alert.",
     "video": {
       "live": "Real gameplay with VRadar on",
-      "play": "Watch the VRadar demo (with captions)",
-      "captionNote": "Watch with captions",
+      "play": "Watch the VRadar demo",
+      "captionNote": "Watch the demo",
       "title": "VRadar – visual sound radar demo for deaf gamers",
       "chips": {
         "steps": "Steps on the left",
@@ -51,32 +51,19 @@
     "close": "Close popup"
   },
   "features": {
-    "title": "Why deaf players choose VRadar",
-    "subtitle": "Built for people who play without relying on sound: precise, lightweight and tuned to the way you play.",
+    "title": "Why VRadar?",
     "items": {
-      "radar": {
-        "title": "Visual sound radar",
-        "description": "Footsteps, shots and explosions become on-screen markers with direction and distance. You know where the threat is before you see it."
-      },
       "realtime": {
-        "title": "Alerts in the same instant",
-        "description": "Sound becomes a visual cue with no delay, so you react at the same moment as a hearing player."
-      },
-      "games": {
-        "title": "Works in your FPS games",
-        "description": "CS2, Valorant, Fortnite, Warzone, Apex and other competitive titles."
+        "title": "Instant alerts"
       },
       "customization": {
-        "title": "Your way",
-        "description": "Set the color, position, size and sensitivity of the alerts."
+        "title": "Your way"
       },
       "lightweight": {
-        "title": "Light on your PC",
-        "description": "Minimal performance impact. Play without losing FPS."
+        "title": "Light on your PC"
       },
       "support": {
-        "title": "Text-based support",
-        "description": "Help by chat and email, in English and Portuguese."
+        "title": "Text support"
       }
     }
   },
@@ -100,10 +87,8 @@
   },
   "pricing": {
     "title": "One price, no subscription",
-    "subtitle": "Try it first, pay once and keep VRadar for good.",
     "lifetime": {
       "title": "Lifetime License",
-      "description": "Permanent access to VRadar",
       "features": [
         "Free updates forever",
         "Priority support",
@@ -112,19 +97,16 @@
       ],
       "cta": "Buy Now"
     },
-    "trialLink": "Or try it free for 15 days before buying",
+    "trialLink": "Or try it free for 15 days",
     "steps": [
       {
-        "title": "Free for 15 days",
-        "text": "Create your account and use the full VRadar in your games."
+        "title": "Free for 15 days"
       },
       {
-        "title": "Pay only once",
-        "text": "No subscription. The license is yours, updates included."
+        "title": "Pay only once"
       },
       {
-        "title": "7-day guarantee",
-        "text": "If it is not for you, we refund your money."
+        "title": "7-day guarantee"
       }
     ],
     "oneTime": "One-time payment",
@@ -178,7 +160,7 @@
   },
   "cta": {
     "title": "Ready to see what you can't hear?",
-    "description": "Join the deaf gamers already competing at the same level as hearing players. Try it free for 15 days.",
+    "description": "Try it free for 15 days.",
     "button": "Start free trial",
     "secondary": "See pricing",
     "downloads": "downloads"
@@ -499,16 +481,15 @@
   },
   "metadata": {
     "title": "Visual Sound Radar for Deaf Gamers | VRadar – 15-Day Free Trial",
-    "description": "VRadar turns footsteps, gunshots and explosions into real-time visual alerts for deaf and hard-of-hearing gamers. CS2, Valorant, Warzone and more. Try it free for 15 days.",
+    "description": "Visual radar for deaf gamers: see on-screen alerts for the sounds around you in the game. Discover VRadar, check the supported games and try it free for 15 days.",
     "keywords": "VRadar, visual radar, deaf gamers, hard of hearing gamers, gaming accessibility, FPS games, visual sound, CS2, Valorant, Warzone, Fortnite",
     "ogTitle": "VRadar - Visual Accessibility for Deaf Gamers",
-    "ogDescription": "Transform all game sounds into a precise visual radar. Know exactly where every shot, step, and explosion comes from.",
+    "ogDescription": "Turn the sounds of your game into a visual radar. See where each shot, step and explosion comes from.",
     "twitterTitle": "VRadar - Visual Accessibility for Deaf Gamers",
-    "twitterDescription": "Transform game sounds into visual indicators. Play FPS games without limits."
+    "twitterDescription": "Game sounds become visual indicators on screen so you can follow what's happening around you."
   },
   "supportedGames": {
-    "title": "Compatible with your favorite games",
-    "subtitle": "VRadar works with the top FPS titles on the market",
+    "title": "Works in your games",
     "games": {
       "cs2": "Counter-Strike 2",
       "valorant": "Valorant",
@@ -519,7 +500,7 @@
       "r6": "Rainbow Six Siege",
       "overwatch": "Overwatch 2"
     },
-    "more": "...and many more FPS games!"
+    "more": "+ more FPS games"
   },
   "tutorial": {
     "title": "Step-by-Step Installation Guide – VRadar",
@@ -1148,34 +1129,6 @@
       "reject": "✗ Reject",
       "modalLabel": "Video under review",
       "close": "Close"
-    }
-  },
-  "deafFirst": {
-    "title": "Every game sound becomes a signal you can see",
-    "subtitle": "Hearing players react to sound. With VRadar you react to what you see, just as fast. Radar colors, size, position and sensitivity are all adjustable.",
-    "cues": {
-      "steps": {
-        "sound": "Sound: steps",
-        "title": "Enemy footsteps",
-        "description": "Know which side the enemy is coming from before they show up in your crosshair."
-      },
-      "shot": {
-        "sound": "Sound: gunfire",
-        "title": "Gunshot direction",
-        "description": "See where every shot comes from so you can react, reposition or rotate."
-      },
-      "explosion": {
-        "sound": "Sound: blasts",
-        "title": "Explosions and grenades",
-        "description": "Bombs, grenades and blasts show up as alerts, so you are never caught off guard."
-      }
-    },
-    "accessTitle": "Accessible from start to finish",
-    "access": {
-      "libras": "Brazilian Sign Language (VLibras) on the site",
-      "captions": "Captioned videos",
-      "text": "Text-only support: chat and email",
-      "silent": "No step depends on audio"
     }
   }
 }

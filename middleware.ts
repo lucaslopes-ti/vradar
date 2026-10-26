@@ -5,7 +5,12 @@ import { locales, defaultLocale } from './i18n/request';
 const intlMiddleware = createIntlMiddleware({
     locales,
     defaultLocale,
-    localePrefix: 'as-needed'
+    localePrefix: 'as-needed',
+    // Metadata (alternates.languages) is the single source of truth for
+    // hreflang. next-intl's Link headers would derive alternates by prefix
+    // swapping, which is wrong for translated tournament slugs
+    // (/torneio-valorant vs /en/valorant-tournament).
+    alternateLinks: false
 });
 
 // Protected routes that require normal user authentication

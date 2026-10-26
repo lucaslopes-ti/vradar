@@ -38,13 +38,6 @@
     color: var(--factory-text);
 }
 
-.subtitle {
-    max-width: 62ch;
-    font-size: 1.125rem;
-    color: var(--factory-support);
-    line-height: 1.7;
-}
-
 .card {
     background:
         radial-gradient(ellipse 80% 60% at 50% 0%, color-mix(in srgb, var(--hud-green) 8%, transparent), transparent 70%),
@@ -81,11 +74,6 @@
     font-size: 1.5rem;
     font-weight: 700;
     color: var(--factory-text);
-    margin-bottom: var(--space-sm);
-}
-
-.planDescription {
-    color: var(--factory-support);
     margin-bottom: var(--space-xl);
 }
 
@@ -190,7 +178,10 @@
 }
 
 .trialLink {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
     margin-top: var(--space-md);
     text-align: center;
     color: var(--factory-support);
@@ -212,6 +203,7 @@
 .steps {
     list-style: none;
     border-top: 1px solid var(--factory-border);
+    position: relative;
 }
 
 .step {
@@ -221,14 +213,53 @@
     align-items: baseline;
     padding: var(--space-lg) 0;
     border-bottom: 1px solid var(--factory-border);
+    position: relative;
 }
 
+/* A thread runs down through the step numbers, so the three offers read
+   as one path instead of three unrelated rows. It draws itself in when
+   the section comes into view and then holds still.
+
+   The thread only draws while the section carries the `visible` class,
+   which the scroll observer adds on entry. */
+.steps::before {
+    content: "";
+    position: absolute;
+    left: 27px;
+    top: var(--space-lg);
+    bottom: var(--space-lg);
+    width: 2px;
+    background: linear-gradient(
+        to bottom,
+        var(--hud-green),
+        color-mix(in srgb, var(--hud-green) 45%, transparent)
+    );
+    transform-origin: top center;
+    transform: scaleY(0);
+    opacity: 0;
+}
+
+.visible .steps::before {
+    animation: drawThread 1.5s cubic-bezier(0.4, 0, 0.2, 1) 0.2s forwards;
+}
+
+@keyframes drawThread {
+    from { transform: scaleY(0); opacity: 0; }
+    to { transform: scaleY(1); opacity: 1; }
+}
+/* The number sits on the thread, so it reads as a waypoint. */
 .stepNumber {
+    position: relative;
+    z-index: 1;
     font-size: 2.25rem;
     line-height: 1;
     font-weight: 800;
     color: var(--hud-green);
     font-variant-numeric: tabular-nums;
+    background: var(--factory-canvas);
+    width: 56px;
+    text-align: center;
+    border-radius: var(--radius-full);
 }
 
 .stepTitle {
@@ -236,13 +267,6 @@
     line-height: 1.2;
     font-weight: 700;
     color: var(--factory-text);
-    margin-bottom: var(--space-xs);
-}
-
-.stepText {
-    max-width: 48ch;
-    color: var(--factory-support);
-    line-height: 1.55;
 }
 
 .requirements {
@@ -281,5 +305,20 @@
 
     .price {
         font-size: 3rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* The thread is simply drawn in full, with no drawing animation, once
+       the section is reached. */
+    .steps::before {
+        animation: none;
+        transform: scaleY(0);
+        opacity: 0;
+    }
+
+    .visible .steps::before {
+        transform: scaleY(1);
+        opacity: 1;
     }
 }

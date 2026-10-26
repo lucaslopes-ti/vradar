@@ -7,14 +7,19 @@ import { getTranslations } from 'next-intl/server';
 import { Metadata } from 'next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { SEO_ROUTES, buildPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale, namespace: 'tutorial' });
 
-    return {
-        title: `${t('title')} | VRadar`,
-    };
+    return buildPageMetadata({
+        locale,
+        route: SEO_ROUTES.tutorial,
+        // The translated title already carries the brand ("… – VRadar").
+        title: t('title'),
+        description: t('subtitle'),
+    });
 }
 
 export default function TutorialPage() {

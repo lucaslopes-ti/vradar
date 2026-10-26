@@ -1,0 +1,216 @@
+/* Radar scope: the explanatory motion of the landing page.
+   A marker leaves the player and travels outward to where the sound came
+   from, then a ring fades where it landed. That is the product's promise
+   drawn as movement, so a deaf player reads direction from the motion
+   itself instead of from a paragraph of text.
+
+   Motion rules for this file:
+   - nothing blinks (a blinking cue is unreadable and can trigger photosensitivity)
+   - the sequence is FINITE and it plays once
+   - the whole scope moves for about 3.3s: the sweep turns once across
+     that time and is the last thing still moving
+   - each cue has its own window of 1.1s, starting at 0s, 1.1s and 2.2s.
+     Inside its window the marker travels, the landing ring fades and the
+     label comes in, and the cue then stops on its landed frame
+   - from about 3.3s on, the picture holds: all three markers landed and
+     all three labels visible, and nothing moves again. That keeps the
+     page within WCAG 2.2.2 (moving content needs a way to pause)
+     without adding a control or a word of copy
+   - nothing animates faster than 1s, nothing hides text
+   - every animation is switched off under prefers-reduced-motion */
+
+/* The sweep turns once and is the last thing still moving in the scope,
+   so it runs for the whole sequence. The cues have their own shorter
+   windows (see --cue-duration in RadarScope.tsx). */
+.scope {
+    --scope-duration: 3.3s;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at center,
+            color-mix(in srgb, var(--hud-green) 9%, transparent) 0%,
+            color-mix(in srgb, var(--hud-green) 3%, transparent) 52%,
+            transparent 72%);
+}
+
+/* The sweep: a slow radar arm that turns once while the cues arrive. */
+.scope::before {
+    content: "";
+    position: absolute;
+    inset: 2%;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg,
+        color-mix(in srgb, var(--hud-green) 22%, transparent),
+        transparent 18%,
+        transparent 100%);
+    will-change: transform;
+    pointer-events: none;
+}
+
+.radar {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.ring {
+    fill: none;
+    stroke: color-mix(in srgb, var(--hud-green) 20%, transparent);
+    stroke-width: 1;
+}
+
+.axis {
+    stroke: color-mix(in srgb, var(--hud-green) 12%, transparent);
+    stroke-width: 1;
+    stroke-dasharray: 4 7;
+}
+
+.compass {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    fill: var(--factory-text-secondary);
+}
+
+/* The player marker sits in the middle the whole time. */
+.player {
+    fill: var(--factory-text);
+}
+
+/* Each cue carries its own colour, shared by its marker, its ring and
+   its label. */
+.cue {
+    --cue-color: var(--hud-green);
+}
+
+.steps { --cue-color: var(--hud-green); }
+.shot { --cue-color: var(--hud-orange); }
+.explosion { --cue-color: var(--hud-yellow); }
+
+/* The marker travels outward along the direction its parent group sets.
+   The animation is added by the scope once it is on screen, and each
+   cue starts at its own moment inside the shared timeline. */
+.marker {
+    transform: translate(var(--cue-radius, 84px), 0);
+}
+
+/* The ring that marks where the sound landed. */
+.pulse {
+    fill: none;
+    stroke: var(--cue-color);
+    stroke-width: 2;
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+}
+
+/* The label fades in with its marker and stays. */
+.cueLabel {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    paint-order: stroke;
+    stroke: var(--hud-panel);
+    stroke-width: 5px;
+    fill: var(--cue-color);
+    opacity: 0;
+}
+
+/* --- The playing state ---------------------------------------------
+   The scope only animates while it carries the `playing` class, which
+   the component adds when the section scrolls into view. Every rule
+   below ends on the final picture: all three markers landed, all three
+   labels visible, the rings resting as faint circles. */
+
+/* The `playing` class sits on the scope root itself, so the sweep has to
+   be selected as `.scope.playing::before`. A descendant selector
+   (`.playing .scope::before`) would never match. */
+.scope.playing::before {
+    animation: sweep var(--scope-duration) cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Each cue's animation lasts only its own window: the delay plus the
+   duration is the real end of that cue's movement, so no timeline is
+   left running on a still frame. `--cue-duration` is how long that cue
+   needs to travel, land and show its label. */
+.playing .marker {
+    animation: travel var(--cue-duration) cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    animation-delay: var(--cue-delay, 0s);
+}
+
+.playing .pulse {
+    animation: land var(--cue-duration) ease-out forwards;
+    animation-delay: var(--cue-delay, 0s);
+}
+
+.playing .cueLabel {
+    animation: labelIn var(--cue-duration) ease-out forwards;
+    animation-delay: var(--cue-delay, 0s);
+}
+
+/* The sweep turns once across the whole timeline and settles at about
+   4.1s. It is the last thing still moving in the scope. */
+@keyframes sweep {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(200deg); }
+}
+
+/* The marker starts at the player, flies out to the edge of the ring and
+   stays there.
+
+   The percentages are relative to that cue's own window, so the travel
+   always takes the same slice of it: it is over at 100% of the window,
+   which is about 1.1s for the first cue, 1.1s for the second and 1.1s
+   for the third. */
+@keyframes travel {
+    0% { transform: translate(0, 0); opacity: 0; }
+    3% { opacity: 1; }
+    100% { transform: translate(var(--cue-radius, 84px), 0); opacity: 1; }
+}
+
+/* The landing ring expands once and fades, leaving the marker in place.
+   It peaks at 22% of the window and is gone by 38%. */
+@keyframes land {
+    0%, 18% { opacity: 0; transform: scale(0.5); }
+    22% { opacity: 0.85; transform: scale(0.9); }
+    38% { opacity: 0; transform: scale(2.2); }
+    100% { opacity: 0; transform: scale(2.2); }
+}
+
+/* The label fades in as the marker leaves and then stays readable.
+   It is fully in by 11% of the window. */
+@keyframes labelIn {
+    0%, 4% { opacity: 0; }
+    11% { opacity: 1; }
+    100% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* No movement at all: every cue is drawn in its final position, so
+       the picture still explains direction without any animation. */
+    .scope::before,
+    .player,
+    .marker,
+    .pulse,
+    .cueLabel {
+        animation: none !important;
+    }
+
+    .marker {
+        transform: translate(var(--cue-radius, 84px), 0);
+        opacity: 1;
+    }
+
+    .pulse {
+        opacity: 0.4;
+        transform: scale(1.6);
+    }
+
+    .cueLabel {
+        opacity: 1;
+    }
+}

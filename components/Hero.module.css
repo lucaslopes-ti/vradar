@@ -9,8 +9,9 @@
 /* Hallmark · waive 44c · the hero fills the screen with the gameplay frame at 552px beside the headline · the measured box is the text column, the demo carries the screen */
 /* Hallmark · dismissed 59 · 11 sections is the owner's kept sequence for the Google Ads landing page; each one now has its own composition */
 /* Hallmark · answered F19 · five weights are the project's Geist scale shared with the member area; the home page itself leans on 400, 600 and 800 */
-/* Stage hero: the headline and its action on five columns, the real
-   gameplay demo on seven, both inside the first screen. */
+/* Stage hero: the headline and its action on four columns, the real
+   gameplay demo on eight, both inside the first screen. The video is the
+   main message for deaf visitors, so it gets the larger share. */
 .hero {
     position: relative;
     display: flex;
@@ -44,7 +45,7 @@
     margin: 0 auto;
     padding: 0 var(--page-gutter);
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
     gap: clamp(32px, 4vw, 64px);
     align-items: center;
 }
@@ -54,8 +55,8 @@
 }
 
 .title {
-    max-width: 12ch;
-    font-size: clamp(2.75rem, 4.4vw + 0.5rem, 5rem);
+    max-width: 11ch;
+    font-size: clamp(2.5rem, 3.6vw + 0.5rem, 4.25rem);
     line-height: 1.02;
     letter-spacing: -0.04em;
     font-weight: 800;
@@ -65,8 +66,15 @@
     text-wrap: balance;
 }
 
-/* The rotating cue word (owner's request): every word shares one grid
-   cell on its own line, so the headline never reflows while it cycles */
+/* The rotating cue word: every word shares one grid cell on its own line,
+   so the headline never reflows while it cycles.
+
+   The cycle is FINITE and every word's animation lasts only as long as
+   its own turn. The whole sequence moves for about 3.3s and then stops
+   on the last word, which stays on screen. A loop that never stops would
+   be moving content for longer than five seconds, which WCAG 2.2.2 asks
+   to be pausable; ending on a still word needs no control and no extra
+   copy. */
 .rotator {
     display: grid;
     justify-items: start;
@@ -75,30 +83,44 @@
     margin-bottom: -0.08em;
 }
 
+/* Each word appears, holds, and hands over. The animation is exactly as
+   long as that turn, so no timeline is left running on a static frame. */
 .word {
     grid-area: 1 / 1;
     color: var(--hud-green);
     opacity: 0;
-    animation: wordCycle 7.5s infinite;
+    animation: wordCycle 1.4s ease-in-out forwards;
 }
 
 .word:nth-child(1) {
-    opacity: 1;
-    animation-delay: -0.5s;
+    animation-delay: 0s;
 }
 
 .word:nth-child(2) {
-    animation-delay: 2s;
+    animation-delay: 1.4s;
 }
 
 .word:nth-child(3) {
-    animation-delay: 4.5s;
+    animation-delay: 2.8s;
 }
 
 @keyframes wordCycle {
     0% { opacity: 0; transform: translateY(45%); }
-    5%, 30% { opacity: 1; transform: translateY(0); }
-    35%, 100% { opacity: 0; transform: translateY(-45%); }
+    10% { opacity: 1; transform: translateY(0); }
+    70% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-45%); }
+}
+
+/* The last word is the one the headline finishes on, so it comes in and
+   stays: its animation is as long as its entrance and no longer. */
+.word:last-child {
+    animation: wordCycleFinal 0.5s ease-in-out forwards;
+    animation-delay: 2.8s;
+}
+
+@keyframes wordCycleFinal {
+    0% { opacity: 0; transform: translateY(45%); }
+    100% { opacity: 1; transform: translateY(0); }
 }
 
 .srOnly {
@@ -114,12 +136,23 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .word {
+    /* The `animation` shorthand is used on every word, including the
+       last one, so nothing is left running. */
+    .word,
+    .word:last-child {
         animation: none;
     }
 
-    .word:not(:first-child) {
+    /* The sequence ends on the last word, so that is the word shown when
+       there is no movement at all: the headline reads the same either
+       way, only the journey is missing. */
+    .word:not(:last-child) {
         visibility: hidden;
+    }
+
+    .word:last-child {
+        opacity: 1;
+        transform: none;
     }
 }
 
@@ -206,6 +239,22 @@
     }
 }
 
+/* One column: the gameplay demo leads, because for a deaf visitor the
+   video is the message and the headline only frames it. The headline
+   still reads first for screen readers, which follow the DOM order. */
+@media (max-width: 900px) {
+    .heroContainer {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xl);
+    }
+
+    .stage {
+        order: -1;
+        width: 100%;
+    }
+}
+
 @media (max-width: 768px) {
     .hero {
         padding-top: 96px;
@@ -220,5 +269,11 @@
     .ctaPrimary,
     .ctaSecondary {
         width: 100%;
+    }
+
+    /* The demo is already the first thing on screen, so the shortcut
+       to it would just repeat what the visitor sees. */
+    .ctaSecondary {
+        display: none;
     }
 }

@@ -8,14 +8,17 @@ import { getChampionshipRegisterUrl } from '@/lib/championship-urls';
 import styles from './times.module.css';
 import { Metadata } from 'next';
 import TeamRoster, { type PublicPlayer } from './TeamRoster';
+import { SEO_ROUTES, buildPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale, namespace: 'championship' });
-    return {
+    return buildPageMetadata({
+        locale,
+        route: SEO_ROUTES.tournamentTeams,
         title: `${t('teams.title')} | VRadar`,
         description: t('teams.subtitle'),
-    };
+    });
 }
 
 interface Captain {

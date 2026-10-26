@@ -79,10 +79,9 @@ export default function SupportedGames() {
             <div className={styles.inner}>
                 <div className={styles.header} data-home-reveal="header">
                     <h2 className={styles.title}>{t('title')}</h2>
-                    <p className={styles.subtitle}>{t('subtitle')}</p>
                 </div>
 
-                <div className={styles.gamesGrid}>
+                <div className={styles.gamesGrid} data-home-reveal="item">
                     {games.map((game, index) => (
                         <div
                             key={game.key}

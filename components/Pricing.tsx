@@ -16,7 +16,7 @@ export default function Pricing() {
     const promoPrice = isBR ? '79' : '20';
 
     const features = t.raw('lifetime.features') as string[];
-    const steps = t.raw('steps') as Array<{ title: string; text: string }>;
+    const steps = t.raw('steps') as Array<{ title: string }>;
 
     return (
         <section
@@ -28,7 +28,6 @@ export default function Pricing() {
             <div className={styles.inner}>
                 <div className={styles.header} data-home-reveal="header">
                     <h2 className={styles.title}>{t('title')}</h2>
-                    <p className={styles.subtitle}>{t('subtitle')}</p>
                 </div>
 
                 <div className={styles.card} data-home-reveal="item">
@@ -37,7 +36,6 @@ export default function Pricing() {
                     )}
 
                     <h3 className={styles.planTitle}>{t('lifetime.title')}</h3>
-                    <p className={styles.planDescription}>{t('lifetime.description')}</p>
 
                     <div className={styles.priceWrapper}>
                         {originalPrice && (
@@ -84,10 +82,7 @@ export default function Pricing() {
                         {steps.map((step, index) => (
                             <li key={step.title} className={styles.step}>
                                 <span className={styles.stepNumber} aria-hidden="true">{index + 1}</span>
-                                <div>
-                                    <h3 className={styles.stepTitle}>{step.title}</h3>
-                                    <p className={styles.stepText}>{step.text}</p>
-                                </div>
+                                <h3 className={styles.stepTitle}>{step.title}</h3>
                             </li>
                         ))}
                     </ol>

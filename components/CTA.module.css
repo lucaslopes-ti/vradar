@@ -20,6 +20,37 @@
     border-radius: var(--radius-panel);
 }
 
+/* A single radar arm crosses the panel when the section comes into view,
+   the same sweep the scope uses. It runs once and stops, so the call to
+   action is never sitting behind a moving background.
+
+   The animation only exists while the section carries the `visible`
+   class, which the scroll observer adds on entry. Without that class
+   the panel is simply still. */
+.inner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg,
+        transparent 38%,
+        color-mix(in srgb, var(--hud-green) 9%, transparent) 50%,
+        transparent 62%);
+    transform: translateX(-100%);
+    pointer-events: none;
+    opacity: 0;
+}
+
+.visible .inner::after {
+    animation: ctaSweep 2.2s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards;
+}
+
+@keyframes ctaSweep {
+    from { transform: translateX(-100%); opacity: 0; }
+    25% { opacity: 1; }
+    75% { opacity: 1; }
+    to { transform: translateX(100%); opacity: 0; }
+}
+
 .title {
     position: relative;
     max-width: 20ch;
@@ -99,6 +130,9 @@
 }
 
 .secondary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--factory-text);
     font-weight: 500;
     text-decoration: underline;
@@ -126,5 +160,11 @@
 @media (prefers-reduced-motion: reduce) {
     .button:active {
         transform: none;
+    }
+
+    /* The sweep is decoration, so it is not drawn at all. */
+    .inner::after {
+        animation: none;
+        display: none;
     }
 }

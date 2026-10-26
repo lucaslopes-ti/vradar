@@ -9,12 +9,14 @@ import { verifyToken, AUTH_COOKIE_NAME } from '@/lib/auth';
 import { getChampionshipTeamsUrl } from '@/lib/championship-urls';
 import styles from './sucesso.module.css';
 import { Metadata } from 'next';
+import { buildNoIndexMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale, namespace: 'championship' });
     return {
-        title: `${t('success.title')} | VRadar`,
+        // Post-checkout confirmation screen: private, never indexed.
+        ...buildNoIndexMetadata(`${t('success.title')} | VRadar`),
     };
 }
 

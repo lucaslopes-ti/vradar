@@ -33,8 +33,8 @@
 }
 
 .logoIcon {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border-radius: var(--radius-button);
 }
 
@@ -70,6 +70,9 @@
 }
 
 .columnLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     font-size: 0.95rem;
     color: var(--factory-text-secondary);
     text-decoration: none;
@@ -99,8 +102,8 @@
 }
 
 .social {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;

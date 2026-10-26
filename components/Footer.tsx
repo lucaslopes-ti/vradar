@@ -46,9 +46,6 @@ export default function Footer() {
                         <h3 className={styles.columnTitle}>{t('links.support')}</h3>
                         <ul className={styles.columnLinks}>
                             <li>
-                                <a href="#faq" className={styles.columnLink}>{t('links.faq')}</a>
-                            </li>
-                            <li>
                                 <Link href={`/${locale}/tutorial`} className={styles.columnLink}>{t('links.tutorial')}</Link>
                             </li>
                             <li>

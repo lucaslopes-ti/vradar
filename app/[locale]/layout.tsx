@@ -6,6 +6,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { locales } from '@/i18n/request';
 import VLibras from '@/components/VLibras';
 import SupportChatbot from '@/components/SupportChatbot';
+import { ogImage, SITE_NAME, absoluteUrl, normalizeLocale, SEO_ROUTES } from '@/lib/seo';
 
 const geistSans = Geist({
     subsets: ["latin"],
@@ -27,43 +28,33 @@ export function generateStaticParams() {
     return locales.map((locale) => ({ locale }));
 }
 
+// Site-wide fallback metadata only. Route-specific values (canonical, hreflang,
+// OG url) live in each page's generateMetadata — a layout canonical is inherited
+// by every child and points all of them at the home page, which is not valid.
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale, namespace: 'metadata' });
+    const normalized = normalizeLocale(locale);
 
     return {
         title: t('title'),
         description: t('description'),
         keywords: t('keywords').split(',').map((k) => k.trim()),
-        metadataBase: new URL('https://vradar.com.br'),
-        alternates: {
-            canonical: `https://www.vradar.com.br/${locale}`,
-            languages: {
-                'en': 'https://www.vradar.com.br/en',
-                'pt': 'https://www.vradar.com.br/pt',
-            },
-        },
         openGraph: {
             title: t('ogTitle'),
             description: t('ogDescription'),
             type: "website",
-            locale: locale === 'pt' ? 'pt_BR' : 'en_US',
-            siteName: "VRadar",
-            url: `https://www.vradar.com.br/${locale}`,
-            images: [
-                {
-                    url: 'https://www.vradar.com.br/images/og-image.png',
-                    width: 1200,
-                    height: 630,
-                    alt: 'VRadar - Visual Accessibility for Deaf Gamers',
-                },
-            ],
+            locale: normalized === 'pt' ? 'pt_BR' : 'en_US',
+            alternateLocale: normalized === 'pt' ? ['en_US'] : ['pt_BR'],
+            siteName: SITE_NAME,
+            url: absoluteUrl(SEO_ROUTES.home, normalized),
+            images: [ogImage(normalized)],
         },
         twitter: {
-            card: "summary_large_image",
+            card: "summary",
             title: t('twitterTitle'),
             description: t('twitterDescription'),
-            images: ['https://www.vradar.com.br/images/og-image.png'],
+            images: [ogImage(normalized).url],
         },
         robots: {
             index: true,
@@ -108,28 +99,6 @@ export default async function LocaleLayout({
                     {children}
                     <SupportChatbot />
                 </NextIntlClientProvider>
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{
-                        __html: JSON.stringify({
-                            "@context": "https://schema.org",
-                            "@type": "SoftwareApplication",
-                            "name": "VRadar",
-                            "description": locale === 'pt'
-                                ? "Radar visual que transforma passos, tiros e explosões em alertas na tela para jogadores surdos em jogos FPS"
-                                : "Visual sound radar that turns footsteps, gunshots and explosions into on-screen alerts for deaf gamers in FPS games",
-                            "url": `https://www.vradar.com.br/${locale}`,
-                            "applicationCategory": "GameApplication",
-                            "operatingSystem": "Windows 10, Windows 11",
-                            "inLanguage": locale === 'pt' ? "pt-BR" : "en",
-                            "offers": {
-                                "@type": "Offer",
-                                "price": locale === 'pt' ? "79" : "20",
-                                "priceCurrency": locale === 'pt' ? "BRL" : "USD"
-                            }
-                        })
-                    }}
-                />
                 <VLibras />
             </body>
         </html>

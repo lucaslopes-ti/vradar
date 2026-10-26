@@ -42,8 +42,13 @@ export default function HeroVideo() {
                     />
                     <span className={styles.shade} aria-hidden="true" />
 
+                    {/* No CC badge here. The captions on this video have
+                        not been checked in either language, so showing a
+                        closed-caption mark would promise something we
+                        cannot confirm. The player still asks YouTube for
+                        captions with cc_load_policy=1, and if the track
+                        exists the viewer gets it. */}
                     <span className={styles.liveBadge} aria-hidden="true">{t('live')}</span>
-                    <span className={styles.ccBadge} aria-hidden="true">CC</span>
 
                     <span className={styles.play} aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

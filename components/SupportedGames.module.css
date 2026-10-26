@@ -36,11 +36,42 @@
     line-height: 1.7;
 }
 
+/* The grid sits under a scan line that crosses it once when the section
+   comes into view. It says "the radar reaches every game here" without
+   adding a word, and it runs a single time instead of looping forever.
+
+   The line only moves while the section carries the `visible` class,
+   which the scroll observer adds on entry. */
 .gamesGrid {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
     gap: var(--space-md);
     margin-bottom: var(--space-2xl);
+    overflow: hidden;
+}
+
+.gamesGrid::after {
+    content: "";
+    position: absolute;
+    inset: -40% -10%;
+    background: linear-gradient(100deg,
+        transparent 42%,
+        color-mix(in srgb, var(--hud-green) 12%, transparent) 50%,
+        transparent 58%);
+    pointer-events: none;
+    opacity: 0;
+}
+
+.visible .gamesGrid::after {
+    animation: scan 1.9s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes scan {
+    0% { opacity: 0; transform: translateX(-42%); }
+    25% { opacity: 1; }
+    75% { opacity: 1; }
+    100% { opacity: 0; transform: translateX(42%); }
 }
 
 .gameCard {
@@ -134,5 +165,14 @@
     .gamesGrid {
         grid-template-columns: repeat(2, 1fr);
         gap: var(--space-sm);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* The scan line is decoration, so it is simply not drawn. The games
+       stay fully visible either way. */
+    .gamesGrid::after {
+        animation: none;
+        display: none;
     }
 }

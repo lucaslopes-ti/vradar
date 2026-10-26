@@ -38,8 +38,8 @@
 }
 
 .logoIcon {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border-radius: var(--radius-button);
 }
 
@@ -61,6 +61,9 @@
 }
 
 .navLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--factory-support);
     text-decoration: none;
     font-weight: 400;
@@ -88,6 +91,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-xs);
+    min-height: 44px;
     padding: var(--space-sm) var(--space-md);
     background: transparent;
     border: 1px solid var(--factory-border);
@@ -105,6 +109,9 @@
 }
 
 .loginButton {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     padding: var(--space-sm) var(--space-md);
     color: var(--factory-text);
     font-weight: 500;
@@ -122,7 +129,7 @@
 .mobileTrialButton {
     display: inline-flex;
     align-items: center;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 var(--space-lg);
     background: var(--hud-green);
     border: 1px solid var(--hud-green);
@@ -143,13 +150,17 @@
 
 .mobileTrialButton {
     display: none;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 var(--space-md);
     font-size: 0.9rem;
 }
 
 .mobileMenuButton {
     display: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
     padding: var(--space-sm);
     background: transparent;
     border: 1px solid transparent;

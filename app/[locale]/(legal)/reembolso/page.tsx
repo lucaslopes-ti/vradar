@@ -7,14 +7,18 @@ import { getTranslations } from 'next-intl/server';
 import { Metadata } from 'next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { SEO_ROUTES, buildPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale, namespace: 'refund' });
 
-    return {
+    return buildPageMetadata({
+        locale,
+        route: SEO_ROUTES.refund,
         title: `${t('title')} | VRadar`,
-    };
+        description: t('summary'),
+    });
 }
 
 export default function ReembolsoPage() {

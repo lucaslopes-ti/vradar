@@ -66,7 +66,6 @@ export default function Header() {
         { id: 'demo', label: t('demo') },
         { id: 'features', label: t('features') },
         { id: 'pricing', label: t('pricing') },
-        { id: 'faq', label: t('faq') },
     ];
 
     const toggleMobileMenu = () => {

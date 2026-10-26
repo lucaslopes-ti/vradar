@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
+import { SITE_URL } from "@/lib/seo";
 
 export const viewport: Viewport = {
   themeColor: '#0A0A0A',
@@ -10,7 +11,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://vradar.com.br'),
+  metadataBase: new URL(SITE_URL),
   authors: [{ name: "VRadar" }],
   icons: {
     icon: [

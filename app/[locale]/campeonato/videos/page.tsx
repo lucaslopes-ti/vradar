@@ -4,9 +4,16 @@ import { verifyToken, AUTH_COOKIE_NAME } from '@/lib/auth';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import VideosClient from './VideosClient';
+import type { Metadata } from 'next';
+import { buildNoIndexMetadata } from '@/lib/seo';
 
 interface VideosPageParams {
     params: Promise<{ locale: string }>;
+}
+
+// Authenticated upload dashboard: private, never indexed.
+export async function generateMetadata(): Promise<Metadata> {
+    return buildNoIndexMetadata();
 }
 
 // /[locale]/campeonato/videos — leader's video upload dashboard.

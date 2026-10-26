@@ -12,14 +12,18 @@ import PrizeSimulator from './_components/PrizeSimulator';
 import MatchTable from './_components/MatchTable';
 import styles from './campeonato.module.css';
 import { Metadata } from 'next';
+import { SEO_ROUTES, buildPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale, namespace: 'campeonato' });
-    return {
+    return buildPageMetadata({
+        locale,
+        route: SEO_ROUTES.tournament,
         title: `${t('title')} | VRadar`,
         description: t('description'),
-    };
+        ogTitle: t('subtitle'),
+    });
 }
 
 interface ChampionshipInfo {
