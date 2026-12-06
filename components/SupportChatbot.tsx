@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
@@ -19,6 +19,8 @@ type Action = {
     onClick?: () => void;
 };
 
+type ActionId = 'menu' | 'pricing' | 'buy' | 'download' | 'faq' | 'refund' | 'support';
+
 export default function SupportChatbot() {
     const locale = useLocale();
     const pathname = usePathname();
@@ -36,6 +38,22 @@ export default function SupportChatbot() {
 
     const messagesRef = useRef<HTMLDivElement | null>(null);
     const hasShownScrollNudge = useRef(false);
+    const actionHandlers = useRef<Partial<Record<ActionId, () => void>>>({});
+
+    // Actions are built before all handlers exist (they reference each other),
+    // so menus call through a stable dispatcher instead of closing over each
+    // handler identity.
+    const dispatch = useCallback((id: ActionId) => {
+        actionHandlers.current[id]?.();
+    }, []);
+
+    const pushBotMessage = useCallback((text: string) => {
+        setMessages((prev) => [...prev, { id: Date.now() + Math.random(), from: 'bot', text }]);
+    }, []);
+
+    const pushUserMessage = useCallback((text: string) => {
+        setMessages((prev) => [...prev, { id: Date.now() + Math.random(), from: 'user', text }]);
+    }, []);
 
     const copy = useMemo(() => {
         if (locale === 'pt') {
@@ -132,90 +150,94 @@ export default function SupportChatbot() {
                 pushBotMessage(tFaq(`items.${key}.answer`));
                 setShowForm(false);
                 setActions([
-                    { id: 'faq-back', label: copy.actionBackFaq, onClick: showFaqMenu },
-                    { id: 'menu', label: copy.actionMenu, onClick: showMainMenu }
+                    { id: 'faq-back', label: copy.actionBackFaq, onClick: () => dispatch('faq') },
+                    { id: 'menu', label: copy.actionMenu, onClick: () => dispatch('menu') }
                 ]);
             }
         }));
-    }, [copy.actionBackFaq, copy.actionMenu, tFaq]);
+    }, [copy.actionBackFaq, copy.actionMenu, tFaq, dispatch, pushBotMessage, pushUserMessage]);
 
-    function pushBotMessage(text: string) {
-        setMessages((prev) => [...prev, { id: Date.now() + Math.random(), from: 'bot', text }]);
-    }
-
-    function pushUserMessage(text: string) {
-        setMessages((prev) => [...prev, { id: Date.now() + Math.random(), from: 'user', text }]);
-    }
-
-    function showMainMenu() {
+    const showMainMenu = useCallback(() => {
         setShowForm(false);
         pushBotMessage(copy.menuPrompt);
         setActions([
-            { id: 'pricing', label: copy.actionPricing, onClick: showPricing },
-            { id: 'buy', label: copy.actionBuy, onClick: showBuyFlow },
-            { id: 'download', label: copy.actionDownload, onClick: showDownloadHelp },
-            { id: 'faq', label: copy.actionFaq, onClick: showFaqMenu },
-            { id: 'refund', label: copy.actionRefund, onClick: showRefund },
-            { id: 'support', label: copy.actionSupport, onClick: showSupportForm }
+            { id: 'pricing', label: copy.actionPricing, onClick: () => dispatch('pricing') },
+            { id: 'buy', label: copy.actionBuy, onClick: () => dispatch('buy') },
+            { id: 'download', label: copy.actionDownload, onClick: () => dispatch('download') },
+            { id: 'faq', label: copy.actionFaq, onClick: () => dispatch('faq') },
+            { id: 'refund', label: copy.actionRefund, onClick: () => dispatch('refund') },
+            { id: 'support', label: copy.actionSupport, onClick: () => dispatch('support') }
         ]);
-    }
+    }, [copy, dispatch, pushBotMessage]);
 
-    function showPricing() {
+    const showPricing = useCallback(() => {
         pushUserMessage(copy.actionPricing);
         const features = (tPricing.raw('lifetime.features') as string[]).slice(0, 3).join(' • ');
         pushBotMessage(`${copy.pricingTitle}\n${copy.pricingBody}\n${features}`);
         setShowForm(false);
         setActions([
             { id: 'go-buy', label: copy.actionBuyNow, href: `/${locale}/registro` },
-            { id: 'menu', label: copy.actionMenu, onClick: showMainMenu }
+            { id: 'menu', label: copy.actionMenu, onClick: () => dispatch('menu') }
         ]);
-    }
+    }, [copy, dispatch, locale, pushBotMessage, pushUserMessage, tPricing]);
 
-    function showBuyFlow() {
+    const showBuyFlow = useCallback(() => {
         pushUserMessage(copy.actionBuy);
         pushBotMessage(copy.buyFlow);
         setShowForm(false);
         setActions([
             { id: 'go-buy', label: copy.actionBuyNow, href: `/${locale}/registro` },
             { id: 'go-login', label: copy.actionLogin, href: `/${locale}/login` },
-            { id: 'menu', label: copy.actionMenu, onClick: showMainMenu }
+            { id: 'menu', label: copy.actionMenu, onClick: () => dispatch('menu') }
         ]);
-    }
+    }, [copy, dispatch, locale, pushBotMessage, pushUserMessage]);
 
-    function showDownloadHelp() {
+    const showDownloadHelp = useCallback(() => {
         pushUserMessage(copy.actionDownload);
         pushBotMessage(copy.downloadHelp);
         setShowForm(false);
         setActions([
             { id: 'go-login', label: copy.actionLogin, href: `/${locale}/login` },
-            { id: 'support', label: copy.actionSupport, onClick: showSupportForm },
-            { id: 'menu', label: copy.actionMenu, onClick: showMainMenu }
+            { id: 'support', label: copy.actionSupport, onClick: () => dispatch('support') },
+            { id: 'menu', label: copy.actionMenu, onClick: () => dispatch('menu') }
         ]);
-    }
+    }, [copy, dispatch, locale, pushBotMessage, pushUserMessage]);
 
-    function showRefund() {
+    const showRefund = useCallback(() => {
         pushUserMessage(copy.actionRefund);
         pushBotMessage(copy.refund);
         setShowForm(false);
         setActions([
-            { id: 'support', label: copy.actionSupport, onClick: showSupportForm },
-            { id: 'menu', label: copy.actionMenu, onClick: showMainMenu }
+            { id: 'support', label: copy.actionSupport, onClick: () => dispatch('support') },
+            { id: 'menu', label: copy.actionMenu, onClick: () => dispatch('menu') }
         ]);
-    }
+    }, [copy, dispatch, pushBotMessage, pushUserMessage]);
 
-    function showFaqMenu() {
+    const showFaqMenu = useCallback(() => {
         pushUserMessage(copy.actionFaq);
         pushBotMessage(copy.faqIntro);
         setShowForm(false);
-        setActions([...faqActions, { id: 'menu', label: copy.actionMenu, onClick: showMainMenu }]);
-    }
+        setActions([...faqActions, { id: 'menu', label: copy.actionMenu, onClick: () => dispatch('menu') }]);
+    }, [copy, dispatch, faqActions, pushBotMessage, pushUserMessage]);
 
-    function showSupportForm() {
+    const showSupportForm = useCallback(() => {
         pushUserMessage(copy.actionSupport);
         pushBotMessage(copy.supportIntro);
         setShowForm(true);
-        setActions([{ id: 'menu', label: copy.actionMenu, onClick: showMainMenu }]);
-    }
+        setActions([{ id: 'menu', label: copy.actionMenu, onClick: () => dispatch('menu') }]);
+    }, [copy, dispatch, pushBotMessage, pushUserMessage]);
+
+    useEffect(() => {
+        actionHandlers.current = {
+            menu: showMainMenu,
+            pricing: showPricing,
+            buy: showBuyFlow,
+            download: showDownloadHelp,
+            faq: showFaqMenu,
+            refund: showRefund,
+            support: showSupportForm
+        };
+    }, [showMainMenu, showPricing, showBuyFlow, showDownloadHelp, showFaqMenu, showRefund, showSupportForm]);
 
     useEffect(() => {
         if (hasShownScrollNudge.current) {
@@ -262,24 +284,14 @@ export default function SupportChatbot() {
 
         pushBotMessage(copy.welcome);
         setActions([
-            { id: 'pricing', label: copy.actionPricing, onClick: showPricing },
-            { id: 'buy', label: copy.actionBuy, onClick: showBuyFlow },
-            { id: 'download', label: copy.actionDownload, onClick: showDownloadHelp },
-            { id: 'faq', label: copy.actionFaq, onClick: showFaqMenu },
-            { id: 'refund', label: copy.actionRefund, onClick: showRefund },
-            { id: 'support', label: copy.actionSupport, onClick: showSupportForm }
+            { id: 'pricing', label: copy.actionPricing, onClick: () => dispatch('pricing') },
+            { id: 'buy', label: copy.actionBuy, onClick: () => dispatch('buy') },
+            { id: 'download', label: copy.actionDownload, onClick: () => dispatch('download') },
+            { id: 'faq', label: copy.actionFaq, onClick: () => dispatch('faq') },
+            { id: 'refund', label: copy.actionRefund, onClick: () => dispatch('refund') },
+            { id: 'support', label: copy.actionSupport, onClick: () => dispatch('support') }
         ]);
-    }, [
-        copy.actionBuy,
-        copy.actionDownload,
-        copy.actionFaq,
-        copy.actionPricing,
-        copy.actionRefund,
-        copy.actionSupport,
-        copy.welcome,
-        isOpen,
-        messages.length
-    ]);
+    }, [copy, dispatch, isOpen, messages.length, pushBotMessage]);
 
     useEffect(() => {
         if (messagesRef.current) {

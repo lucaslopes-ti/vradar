@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
-import { sql, getSql } from '@/lib/db';
+import { getSql } from '@/lib/db';
 import { del } from '@vercel/blob';
 import { audit } from '@/lib/audit';
 

@@ -14,7 +14,9 @@ import { neon } from '@neondatabase/serverless';
 import postgres from 'postgres';
 import { config } from './env';
 
-type SqlLike = <T = Record<string, any>>(
+type DbRow = Record<string, unknown>;
+
+type SqlLike = <T = DbRow>(
   strings: TemplateStringsArray,
   ...values: unknown[]
 ) => Promise<T[]>;

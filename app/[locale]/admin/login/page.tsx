@@ -33,7 +33,7 @@ export default function AdminLoginPage() {
             } else {
                 setError(data.message || 'Senha incorreta');
             }
-        } catch (err) {
+        } catch {
             setError('Erro ao conectar com o servidor');
         } finally {
             setLoading(false);

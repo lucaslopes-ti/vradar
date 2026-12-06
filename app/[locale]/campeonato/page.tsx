@@ -85,17 +85,6 @@ async function getChampionshipInfo(): Promise<ChampionshipInfo> {
     };
 }
 
-function formatDate(dateStr: string | null, locale: string): string | null {
-    if (!dateStr) return null;
-    const date = new Date(dateStr);
-    if (Number.isNaN(date.getTime())) return null;
-    return date.toLocaleDateString(locale === 'pt' ? 'pt-BR' : 'en-US', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-    });
-}
-
 function daysUntil(dateStr: string | null): number | null {
     if (!dateStr) return null;
     const end = new Date(dateStr);
@@ -182,7 +171,6 @@ export default async function ChampionshipPage({ params }: { params: Promise<{ l
     const currentPoolCents = applyPrizePoolShare(info.registered_count * pricing.amount);
     const slotsLeft = Math.max(0, info.max_teams - info.registered_count);
     const daysLeft = daysUntil(info.registration_closes_at);
-    const tournamentDate = formatDate(info.starts_at, locale);
     const steps = t.raw('registration.steps') as Array<{ title: string; text: string }>;
     const phases = t.raw('schedule.phases') as Array<{ title: string; text: string }>;
     const faqItems = t.raw('faq.items') as Array<{ question: string; answer: string }>;

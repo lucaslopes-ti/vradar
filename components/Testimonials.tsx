@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useScrollAnimation } from './useScrollAnimation';
 import styles from './Testimonials.module.css';
@@ -78,12 +79,12 @@ export default function Testimonials() {
                                                 onClick={() => handlePlay(index)}
                                                 aria-label={t('play', { name: t(video.nameKey) })}
                                             >
-                                                <img
+                                                <Image
                                                     src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
                                                     alt=""
                                                     width={480}
                                                     height={360}
-                                                    decoding="async"
+                                                    sizes="(max-width: 768px) 100vw, 480px"
                                                     className={styles.thumbnail}
                                                     loading="lazy"
                                                 />

@@ -55,15 +55,6 @@ export default function VideoUploader({
 
     const t = (pt: string, en: string) => (locale === 'pt' ? pt : en);
 
-    const resetFile = () => {
-        if (previewUrl) URL.revokeObjectURL(previewUrl);
-        setFile(null);
-        setPreviewUrl(null);
-        setFileError(null);
-        setDuration(null);
-        if (fileInputRef.current) fileInputRef.current.value = '';
-    };
-
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selected = e.target.files?.[0] ?? null;
         setFileError(null);
